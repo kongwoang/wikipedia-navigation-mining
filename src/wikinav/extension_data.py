@@ -75,8 +75,9 @@ def source_panels(prepared, original_ids):
 
 class PeriodStore:
     """Isolated DB: old canonical mapping immutable; call period only when authorized by stage."""
-    def __init__(self, prepared, raw, path):
+    def __init__(self, prepared, raw, path, edition='eswiki'):
         self.raw=raw;self.prepared=prepared
+        self.edition=edition
         self.con=duckdb.connect(str(path));self.con.execute("SET memory_limit='1GB'")
         self.con.execute('SET threads=2');self.con.execute("SET TimeZone='UTC'")
         self.con.execute(f'ATTACH {literal(prepared/"study.duckdb")} AS historical (READ_ONLY)')
@@ -89,9 +90,9 @@ class PeriodStore:
         existing=self.con.execute('SELECT audit FROM loaded WHERE month=?',[month]).fetchone()
         if existing:
             audit=json.loads(existing[0])
-            if audit['input_sha256']!=file_digest(self.raw/f'clickstream-eswiki-{month}.tsv.gz'):raise ValueError('Raw period changed')
+            if audit['input_sha256']!=file_digest(self.raw/f'clickstream-{self.edition}-{month}.tsv.gz'):raise ValueError('Raw period changed')
         else:
-            path=self.raw/f'clickstream-eswiki-{month}.tsv.gz'
+            path=self.raw/f'clickstream-{self.edition}-{month}.tsv.gz'
             # Transaction keeps parsed monthly counts and audit atomic.
             self.con.execute('BEGIN TRANSACTION')
             try:

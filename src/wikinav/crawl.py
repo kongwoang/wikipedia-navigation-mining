@@ -206,22 +206,38 @@ def api_article(client,title):
     params={'prop':'revisions|links','titles':title,'redirects':'1','rvprop':'ids|timestamp|content',
             'rvslots':'main','plnamespace':'0','pllimit':'500'}
     links=set();observations=[];revision=None;page=None;seen=set()
+    check_latest=False
     while True:
         result,info=client.api(**params);observations.append(info)
         pages=result.get('query',{}).get('pages',[])
         if len(pages)!=1 or pages[0].get('missing') or pages[0].get('invalid'):raise ValueError('Missing or invalid API source')
         p=pages[0]
         if p['ns']!=0:raise ValueError('Source is not main namespace')
-        r=p.get('revisions',[{}])[0]
-        if not r.get('revid') or 'content' not in r.get('slots',{}).get('main',{}):raise ValueError('Revision unavailable')
-        if revision is not None and r['revid']!=revision['revid']:raise ValueError('Revision changed during API pagination')
-        revision=r;page=p
+        if page is not None and (p['pageid'],p['title'])!=(page['pageid'],page['title']):
+            raise ValueError('Source changed during API pagination')
+        if p.get('revisions'):
+            r=p['revisions'][0]
+            if not r.get('revid') or 'content' not in r.get('slots',{}).get('main',{}):raise ValueError('Revision unavailable')
+            if revision is not None and r['revid']!=revision['revid']:raise ValueError('Revision changed during API pagination')
+            revision=r
+        elif revision is None:
+            raise ValueError('Revision unavailable')
+        else:
+            # MediaWiki omits exhausted property modules on continuation.
+            check_latest=True
+        page=p
         links.update(title_key(x['title']) for x in p.get('links',[]) if x['ns']==0)
         continuation=result.get('continue')
         if not continuation:break
         marker=json.dumps(continuation,sort_keys=True)
         if marker in seen:raise ValueError('Repeated API continuation')
         seen.add(marker);params.update(continuation)
+    if check_latest:
+        result,info=client.api(prop='info',pageids=str(page['pageid']))
+        observations.append(info)
+        current=result.get('query',{}).get('pages',[])
+        if len(current)!=1 or current[0].get('pageid')!=page['pageid'] or current[0].get('lastrevid')!=revision['revid']:
+            raise ValueError('Revision changed during API pagination')
     links.discard(title_key(page['title']))
     return {'page_id':page['pageid'],'title':page['title'],'revision_id':revision['revid'],
             'revision_timestamp':revision['timestamp'],'wikitext':revision['slots']['main']['content'],

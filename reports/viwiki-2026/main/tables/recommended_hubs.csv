@@ -1,0 +1,71 @@
+model,target,title,top10_appearances,induced_indegree,full_training_inbound_mass
+M0_global,151863,Việt Nam,72,1501,23635
+M0_global,1529,Trung Quốc,49,991,8331
+M0_global,80,Hà Nội,30,561,7609
+M0_global,57,Hoa Kỳ,27,859,4287
+M0_global,39,Thành phố Hồ Chí Minh,20,346,11582
+M1_local,151863,Việt Nam,36,1501,23635
+M1_local,1529,Trung Quốc,17,991,8331
+M1_local,57,Hoa Kỳ,14,859,4287
+M1_local,2860,Pháp,13,777,1252
+M1_local,362397,Nhật Bản,8,607,2085
+M1B_backoff,151863,Việt Nam,25,1501,23635
+M1B_backoff,1529,Trung Quốc,14,991,8331
+M1B_backoff,2860,Pháp,11,777,1252
+M1B_backoff,57,Hoa Kỳ,9,859,4287
+M1B_backoff,5331,Chữ Hán,8,572,1114
+M2_uniform,151863,Việt Nam,27,1501,23635
+M2_uniform,1529,Trung Quốc,15,991,8331
+M2_uniform,2860,Pháp,11,777,1252
+M2_uniform,5331,Chữ Hán,10,572,1114
+M2_uniform,57,Hoa Kỳ,10,859,4287
+M2D_indegree,151863,Việt Nam,72,1501,23635
+M2D_indegree,1529,Trung Quốc,51,991,8331
+M2D_indegree,2860,Pháp,38,777,1252
+M2D_indegree,57,Hoa Kỳ,36,859,4287
+M2D_indegree,80,Hà Nội,36,561,7609
+M3_ppr_h,151863,Việt Nam,68,1501,23635
+M3_ppr_h,1529,Trung Quốc,50,991,8331
+M3_ppr_h,57,Hoa Kỳ,36,859,4287
+M3_ppr_h,2860,Pháp,33,777,1252
+M3_ppr_h,80,Hà Nội,31,561,7609
+M4C_ppr_c,151863,Việt Nam,33,1501,23635
+M4C_ppr_c,1529,Trung Quốc,22,991,8331
+M4C_ppr_c,57,Hoa Kỳ,12,859,4287
+M4C_ppr_c,80,Hà Nội,12,561,7609
+M4C_ppr_c,2860,Pháp,9,777,1252
+M4CH_ppr_ch,151863,Việt Nam,33,1501,23635
+M4CH_ppr_ch,1529,Trung Quốc,22,991,8331
+M4CH_ppr_ch,57,Hoa Kỳ,12,859,4287
+M4CH_ppr_ch,80,Hà Nội,12,561,7609
+M4CH_ppr_ch,81,Campuchia,9,277,2688
+M4H_ppr_wh,151863,Việt Nam,49,1501,23635
+M4H_ppr_wh,57,Hoa Kỳ,22,859,4287
+M4H_ppr_wh,1529,Trung Quốc,21,991,8331
+M4H_ppr_wh,80,Hà Nội,15,561,7609
+M4H_ppr_wh,2860,Pháp,14,777,1252
+M6B_fusion,151863,Việt Nam,25,1501,23635
+M6B_fusion,1529,Trung Quốc,14,991,8331
+M6B_fusion,2860,Pháp,11,777,1252
+M6B_fusion,57,Hoa Kỳ,9,859,4287
+M6B_fusion,5331,Chữ Hán,8,572,1114
+M6A_matrix,151863,Việt Nam,46,1501,23635
+M6A_matrix,1529,Trung Quốc,24,991,8331
+M6A_matrix,57,Hoa Kỳ,19,859,4287
+M6A_matrix,80,Hà Nội,14,561,7609
+M6A_matrix,2860,Pháp,11,777,1252
+HITS,151863,Việt Nam,72,1501,23635
+HITS,1529,Trung Quốc,51,991,8331
+HITS,2860,Pháp,38,777,1252
+HITS,57,Hoa Kỳ,36,859,4287
+HITS,80,Hà Nội,35,561,7609
+M5H_node2vec,2546,Đại Việt sử ký toàn thư,7,146,1681
+M5H_node2vec,56428,Cách mạng Tháng Tám,5,131,1015
+M5H_node2vec,514967,Phó Thủ tướng Chính phủ (Việt Nam),5,39,9708
+M5H_node2vec,66199,Ngô Thì Sĩ,4,40,260
+M5H_node2vec,114098,Phường (Việt Nam),4,81,815
+M5W_node2vec,1529,Trung Quốc,7,991,8331
+M5W_node2vec,6168,Nhà Trần,6,201,4506
+M5W_node2vec,151863,Việt Nam,5,1501,23635
+M5W_node2vec,57,Hoa Kỳ,5,859,4287
+M5W_node2vec,3849,Đảng Cộng sản Việt Nam,5,183,8983

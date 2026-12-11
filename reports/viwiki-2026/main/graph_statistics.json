@@ -1,0 +1,14 @@
+{
+  "dangling_nodes": 38,
+  "degree_popularity_spearman": 0.2791220058135535,
+  "edges": 152184,
+  "nodes": 3772,
+  "query_candidate_preservation": true,
+  "reciprocity": 0.24102402355043895,
+  "retained_outgoing_fraction_sample_nodes": 0.8261799546150422,
+  "strong_components": 45,
+  "strong_largest": 3727,
+  "unobserved_h_edge_fraction": 0.9311294222782946,
+  "weak_components": 1,
+  "weak_largest": 3772
+}

@@ -1,0 +1,100 @@
+{
+  "2026-07": {
+    "audit": {
+      "duplicate_key_groups": 0,
+      "file": "clickstream-viwiki-2026-07.tsv.gz",
+      "input_sha256": "182d945be2178689f1ed4a5fc7192f2da4e20bdddda1db2903f1fbcfc3427f05",
+      "ledger": {
+        "kept": {
+          "mass": 5746786,
+          "rows": 151030
+        },
+        "non_link": {
+          "mass": 28908338,
+          "rows": 178301
+        },
+        "self_loop": {
+          "mass": 1153,
+          "rows": 16
+        },
+        "unmapped": {
+          "mass": 263811,
+          "rows": 5169
+        }
+      },
+      "types": [
+        {
+          "mass": 28800744,
+          "max": 458958,
+          "min": 10,
+          "rows": 174445,
+          "type": "external"
+        },
+        {
+          "mass": 6011750,
+          "max": 6294,
+          "min": 10,
+          "rows": 156215,
+          "type": "link"
+        },
+        {
+          "mass": 107594,
+          "max": 1138,
+          "min": 10,
+          "rows": 3856,
+          "type": "other"
+        }
+      ]
+    },
+    "read_ns": 1796783410584556000
+  },
+  "2026-08": {
+    "audit": {
+      "duplicate_key_groups": 0,
+      "file": "clickstream-viwiki-2026-08.tsv.gz",
+      "input_sha256": "62dce40503a583ea8201a4d53445539360724ec3b2ef0294596e2503579cd75a",
+      "ledger": {
+        "kept": {
+          "mass": 5641491,
+          "rows": 149904
+        },
+        "non_link": {
+          "mass": 27182560,
+          "rows": 176598
+        },
+        "self_loop": {
+          "mass": 1981,
+          "rows": 31
+        },
+        "unmapped": {
+          "mass": 368391,
+          "rows": 6751
+        }
+      },
+      "types": [
+        {
+          "mass": 140827,
+          "max": 3070,
+          "min": 10,
+          "rows": 4681,
+          "type": "other"
+        },
+        {
+          "mass": 27041733,
+          "max": 490523,
+          "min": 10,
+          "rows": 171917,
+          "type": "external"
+        },
+        {
+          "mass": 6011863,
+          "max": 21366,
+          "min": 10,
+          "rows": 156686,
+          "type": "link"
+        }
+      ]
+    },
+    "read_ns": 1796783411405311000
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "2026-07": {
+    "A4_WH - A4_H": {
+      "ci95": [
+        0.2677648016920422,
+        0.36754836530534996
+      ],
+      "difference": 0.3171172535404413,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 131,
+      "unit": "source_article"
+    },
+    "A5_weighted_matched - M5H_node2vec": {
+      "ci95": [
+        0.09657751601660962,
+        0.16135503678596036
+      ],
+      "difference": 0.12846211057595613,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 131,
+      "unit": "source_article"
+    },
+    "M3_ppr_h - M1B_backoff": {
+      "ci95": [
+        -0.3601998248758076,
+        -0.25724530609437146
+      ],
+      "difference": -0.3071577325672647,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 131,
+      "unit": "source_article"
+    },
+    "M6B_fusion - M1B_backoff": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "difference": 0.0,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 131,
+      "unit": "source_article"
+    }
+  },
+  "2026-08": {
+    "A4_WH - A4_H": {
+      "ci95": [
+        0.30696651473530334,
+        0.4072838116216396
+      ],
+      "difference": 0.35858173190553644,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 127,
+      "unit": "source_article"
+    },
+    "A5_weighted_matched - M5H_node2vec": {
+      "ci95": [
+        0.1238358658486283,
+        0.18875108299868415
+      ],
+      "difference": 0.15603419140757482,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 127,
+      "unit": "source_article"
+    },
+    "M3_ppr_h - M1B_backoff": {
+      "ci95": [
+        -0.39620311627533433,
+        -0.2976432752841494
+      ],
+      "difference": -0.3477356538379947,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 127,
+      "unit": "source_article"
+    },
+    "M6B_fusion - M1B_backoff": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "difference": 0.0,
+      "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+      "method": "paired_percentile_bootstrap",
+      "resamples": 2000,
+      "seed": 2026,
+      "sources": 127,
+      "unit": "source_article"
+    }
+  }
+}

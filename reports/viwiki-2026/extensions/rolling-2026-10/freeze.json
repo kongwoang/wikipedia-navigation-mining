@@ -1,0 +1,82 @@
+{
+  "predictions_sha256": "9714cca4c44b55ee18b61144e089541bc2c22e3d5b13a1246bf788c6b33be3b0",
+  "scope": {
+    "test": "2026-10",
+    "train": [
+      "2026-06",
+      "2026-07",
+      "2026-08"
+    ],
+    "validation": "2026-09"
+  },
+  "selected": {
+    "CycleRank": {
+      "max_length": 3
+    },
+    "HITS": {},
+    "M0_global": {},
+    "M1B_backoff": {
+      "eta": 0.0,
+      "mu": 10.0
+    },
+    "M1_local": {},
+    "M2D_indegree": {},
+    "M2_uniform": {},
+    "M3_ppr_h": {
+      "damping": 0.15,
+      "mode": "H"
+    },
+    "M4C_ppr_c": {
+      "damping": 0.15,
+      "mode": "C"
+    },
+    "M4H_ppr_wh": {
+      "damping": 0.15,
+      "mode": "WH"
+    },
+    "M6B_fusion": {
+      "lambda": 0.75
+    },
+    "N2V_H_s17": {
+      "dimension": 32,
+      "p": 0.5,
+      "q": 2.0,
+      "seed": 17
+    },
+    "N2V_H_s29": {
+      "dimension": 32,
+      "p": 0.5,
+      "q": 2.0,
+      "seed": 29
+    },
+    "N2V_H_s43": {
+      "dimension": 32,
+      "p": 0.5,
+      "q": 2.0,
+      "seed": 43
+    },
+    "N2V_WH_s17": {
+      "dimension": 64,
+      "p": 0.5,
+      "q": 2.0,
+      "seed": 17
+    },
+    "N2V_WH_s29": {
+      "dimension": 64,
+      "p": 0.5,
+      "q": 2.0,
+      "seed": 29
+    },
+    "N2V_WH_s43": {
+      "dimension": 64,
+      "p": 0.5,
+      "q": 2.0,
+      "seed": 43
+    },
+    "adaptive_fusion": {
+      "tau": 10.0
+    },
+    "topology_tie": {}
+  },
+  "time_ns": 1796779728349656000
+}

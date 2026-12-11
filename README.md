@@ -14,6 +14,14 @@
 
 [Đối chiếu slide môn học](docs/COURSE_ALIGNMENT.md) · [Danh mục14 PDF/733 trang](docs/COURSE_SLIDE_INDEX.md).
 
+## Benchmark Wikipedia tiếng Việt 2026
+
+Dữ liệu dùng trong các thí nghiệm được phát hành tại [data-viwiki-v1.0.0](https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/data-viwiki-v1.0.0). [Danh mục, checksum và cách khôi phục](data/versions/viwiki-v1.0.0/README.md)
+
+[Corpus Wikipedia tiếng Việt](docs/VIWIKI_CORPUS.md) có toàn văn của 10.000 bài và 290.208 cạnh nối các bài trong mẫu. Trong đó 500 bài có thêm HTML để đối chiếu cách trích liên kết trên cùng phiên bản. [Bản ZIP đầy đủ](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/data-viwiki-v1.0.0/viwiki-10000.zip) · [Chỉ mục bài](data/corpora/viwiki-10000/pages.csv) · [Bảng cạnh](data/corpora/viwiki-10000/links.csv.gz).
+
+Đánh giá điều hướng dùng đồ thị ngày 01/05/2026 của 9.947 bài trong corpus, kết hợp với Clickstream tiếng Việt tháng 3–11. Có thể xem điểm của từng mô hình hoặc mở demo để tra bài nguồn và đối chiếu dự đoán với lượt chuyển tiếp thực tế. [Kết quả tiếng Việt](reports/viwiki-2026/RESULTS.md) · [Demo](reports/viwiki-2026/main/demo.html) · [Thiết kế thí nghiệm](docs/VIWIKI_BENCHMARK_PROTOCOL.md) · [Thí nghiệm mở rộng ứng viên và vị trí liên kết](reports/viwiki-2026/expansion/RESULTS.md)
+
 ## Phạm vi cô đọng
 
 - **Thu thập và kiểm tra dữ liệu:** MediaWiki API + HTML crawler, raw cache/revisions, main-body links/anchor/context extraction.
@@ -24,7 +32,7 @@ Benchmark eswiki 2018 đã hoàn tất: Jan–Mar train, April validation, May p
 
 **Đã tự crawl và audit 20 trang bằng API + HTML:** 20/20 revision matches, 1.397 API edges, 1.049 body edges sau sửa extraction. Rà 120 occurrences bằng agent phát hiện 2 lỗi context; raw captures được giữ nguyên, parser correction có provenance riêng. Đây là diagnostic audit, chưa có human gold hoặc held-out extraction accuracy. Current crawl 2026 tách khỏi ranking2018. [Audit và annotations](reports/crawl/audit-v2/AUDIT.md) · [Cách chạy crawler](docs/CRAWLING_EXTENSION.md).
 
-Không thêm model/dataset để mở rộng số lượng. CycleRank/adaptive/null/panel experiments đã có được giữ làm phụ lục; Global PR mới, content ranking, sentiment/NER/CF/RNN không còn backlog bản nộp.
+Trong benchmark eswiki 2018, các thí nghiệm CycleRank, adaptive, null và panel được giữ ở phụ lục. Phần tương ứng cho tiếng Việt nằm trong [báo cáo viwiki](reports/viwiki-2026/RESULTS.md).
 
 ## Kiểm tra nhanh
 

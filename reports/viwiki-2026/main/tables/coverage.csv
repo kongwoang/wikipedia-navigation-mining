@@ -1,0 +1,3 @@
+month,queries,q_all,q_conditional,label_pairs,label_mass,eligible_pairs,eligible_mass,pair_candidate_coverage,mass_candidate_coverage,service_coverage
+2026-07,200,131,93,1765,81350,601,29722,0.34050991501416433,0.365359557467732,1.0
+2026-08,200,127,99,1677,81239,594,31969,0.3542039355992844,0.3935178916530238,1.0

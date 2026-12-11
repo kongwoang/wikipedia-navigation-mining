@@ -1,0 +1,2 @@
+# Offline parsing of article source for the Vietnamese corpus.
+mwparserfromhell==0.7.2

@@ -80,7 +80,7 @@ def run(raw: Path, prepared: Path, output: Path, config_path: Path):
         raise FileExistsError("Test results exist; use analysis command, do not rerun/tune against test")
     signature = {"config":file_digest(config_path),"data":file_digest(prepared/"manifest.json"),
                  "code":algorithm_hash(),"python":platform.python_version(),
-                 "run_protocol":file_digest(Path(__file__).resolve().parents[2]/"docs/RUN_PROTOCOL.md"),
+                 "run_protocol":file_digest(Path(__file__).resolve().parents[2]/c.get("protocol_file","docs/RUN_PROTOCOL.md")),
                  "dependency_lock":file_digest(Path(__file__).resolve().parents[2]/"requirements-study.lock"),
                  "native_patch_installer":file_digest(Path(__file__).resolve().parents[2]/"scripts/install_gensim_fix.py"),
                  "dependencies":{name:importlib.metadata.version(name) for name in

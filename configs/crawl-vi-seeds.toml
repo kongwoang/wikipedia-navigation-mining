@@ -1,0 +1,16 @@
+# Starting articles for the Vietnamese collection. Topic balance applies to
+# the starting points only. One-hop neighbours are selected after discovery.
+edition = "vi"
+mode = "both"
+max_pages = 20
+max_depth = 0
+max_requests = 160
+max_response_bytes = 12000000
+delay_seconds = 1.0
+seeds = [
+  "Hồ Hoàn Kiếm", "Vịnh Hạ Long", "Vườn quốc gia Phong Nha – Kẻ Bàng", "Phố cổ Hội An",
+  "Trống đồng Đông Sơn", "Ca trù", "Quan họ", "Múa rối nước",
+  "Phở", "Bánh chưng", "Áo dài", "Tranh Đông Hồ",
+  "Sông Hồng", "Đồng bằng sông Cửu Long", "Đà Lạt", "Cần Thơ",
+  "Truyện Kiều", "Văn Miếu – Quốc Tử Giám", "Quốc ngữ", "Nhã nhạc cung đình Huế",
+]

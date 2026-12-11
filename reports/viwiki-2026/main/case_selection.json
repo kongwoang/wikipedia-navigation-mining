@@ -1,0 +1,38 @@
+[
+  {
+    "reason": "PPR_gain",
+    "selection_value": 0.5070270251063503,
+    "source": "107238",
+    "title": "Đông Phi"
+  },
+  {
+    "reason": "Markov_gain",
+    "selection_value": 1.0,
+    "source": "103157",
+    "title": "Long Xuyên (tỉnh)"
+  },
+  {
+    "reason": "Hybrid_failure",
+    "selection_value": 0.047393676252428296,
+    "source": "328009",
+    "title": "Do Thái giáo"
+  },
+  {
+    "reason": "Many_links",
+    "selection_value": 451.0,
+    "source": "2352568",
+    "title": "2020"
+  },
+  {
+    "reason": "Low_traffic",
+    "selection_value": -0.0,
+    "source": "1243528",
+    "title": "Điện Bàn Đông"
+  },
+  {
+    "reason": "Fixed_hash_example",
+    "selection_value": null,
+    "source": "75134",
+    "title": "Tiền tệ"
+  }
+]

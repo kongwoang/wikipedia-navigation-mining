@@ -11,6 +11,9 @@ dist/
 data/raw/
 data/interim/
 data/processed/
+# Full article text ships in versioned data releases. Git tracks the index, graph and checksums.
+data/corpora/*/articles.jsonl.gz
+data/corpora/*/html_articles.jsonl.gz
 results/
 .env
 .env.*

@@ -1,6 +1,6 @@
 # Bổ sung dữ liệu tự crawl: API, HTML và cấu trúc trang
 
-> **Scope hiện hành:** [PROJECT_PLAN](PROJECT_PLAN.md) giữ API/HTML và extraction audit20pages. Content/position ranking và scale corpus ở các mục thiết kế dưới đây đã được rút khỏi backlog bản nộp; chỉ giữ để truy nguyên. HTML parser không nhận là NER/relation extraction.
+> **Cập nhật 08/12/2026.** [Corpus tiếng Việt](VIWIKI_CORPUS.md) mở rộng phần thu thập lên 10.000 bài. Thiết kế và audit 20 trang eswiki dưới đây ghi lại giai đoạn trước. Phạm vi của hai bộ dữ liệu được ghi trong [PROJECT_PLAN](PROJECT_PLAN.md).
 
 Ngày 29/10/2026. Người dùng yêu cầu thực hiện **cả API collection lẫn HTML crawling**. Phần nghiên cứu2018 và các frozen results được giữ nguyên; crawler là nhánh dữ liệu mới. Pilot đã chạy thật, không chỉ là proposal: [kết quả pilot](../reports/crawl/pilot-v2/PILOT.md).
 

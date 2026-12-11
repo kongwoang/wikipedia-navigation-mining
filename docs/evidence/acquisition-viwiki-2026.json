@@ -1,0 +1,53 @@
+{
+  "clickstream-viwiki-2026-03.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-03/clickstream-viwiki-2026-03.tsv.gz",
+    "bytes": 4680486,
+    "sha256": "546b2bfb177e1cafa62c31a00e647f9f8549be38d6e47689ec7fbd172c408cc0"
+  },
+  "clickstream-viwiki-2026-04.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-04/clickstream-viwiki-2026-04.tsv.gz",
+    "bytes": 4767916,
+    "sha256": "299175e8f43b653ca1f1bfb24d2ca5ecc5f45fb9f3ca8455295dc7cd2facf049"
+  },
+  "clickstream-viwiki-2026-05.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-05/clickstream-viwiki-2026-05.tsv.gz",
+    "bytes": 4908190,
+    "sha256": "0fec9614f979d2825c5c122787c3c1bbe9d7a9001165cc9ffc73d57d55198418"
+  },
+  "clickstream-viwiki-2026-06.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-06/clickstream-viwiki-2026-06.tsv.gz",
+    "bytes": 5048079,
+    "sha256": "ee78b55ab2c9ca97d90eec05e069a3d03c0df9e3ddf421910b93b2e5ddb12fc1"
+  },
+  "clickstream-viwiki-2026-07.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-07/clickstream-viwiki-2026-07.tsv.gz",
+    "bytes": 4500895,
+    "sha256": "182d945be2178689f1ed4a5fc7192f2da4e20bdddda1db2903f1fbcfc3427f05"
+  },
+  "clickstream-viwiki-2026-08.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-08/clickstream-viwiki-2026-08.tsv.gz",
+    "bytes": 4492950,
+    "sha256": "62dce40503a583ea8201a4d53445539360724ec3b2ef0294596e2503579cd75a"
+  },
+  "clickstream-viwiki-2026-09.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-09/clickstream-viwiki-2026-09.tsv.gz",
+    "bytes": 4379212,
+    "sha256": "521adff03d7ed3134d2e64a32bdac7ef856dce970c3dbb15546a51481558e39f"
+  },
+  "clickstream-viwiki-2026-10.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-10/clickstream-viwiki-2026-10.tsv.gz",
+    "bytes": 4377062,
+    "sha256": "acc12a644061e796051da2882b4adf7c367676412367a7b391283a3a6bd97390"
+  },
+  "clickstream-viwiki-2026-11.tsv.gz": {
+    "url": "https://dumps.wikimedia.org/other/clickstream/2026-11/clickstream-viwiki-2026-11.tsv.gz",
+    "bytes": 4004004,
+    "sha256": "6d5d3ed1652dbfe7c47862ec17991d49a55eedf8056e906cdd91e475206d3249"
+  },
+  "viwiki-20260501-pages-articles-multistream.xml.bz2": {
+    "url": "https://dumps.wikimedia.org/viwiki/20260501/viwiki-20260501-pages-articles-multistream.xml.bz2",
+    "bytes": 1175447970,
+    "sha1": "110aa7d613783778af4b7cf9e08c17c50b8640b8",
+    "checksum_source": "https://dumps.wikimedia.org/viwiki/20260501/dumpstatus.json"
+  }
+}

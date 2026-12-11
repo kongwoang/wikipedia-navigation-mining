@@ -1,0 +1,16 @@
+{
+  "checked_source_model_scope_months": 11200,
+  "derived_files": {
+    "candidate_expansion.png": "6a5b7f54900ae86c7ff0ba9a52b2b1a46f89cd92d5cb8d727eb884a408be96a3",
+    "candidate_expansion.svg": "7f6c7c68344b22f20c8b76cfd5f15c83078155a00afe46a15ca0cde040388ab6",
+    "source_history.csv": "98363e1f6a6247578d96ed2cbd85684b5f428d375cb84eb99c49603ab7a7f13d"
+  },
+  "evaluation_manifest": "0e5b51415cb52fea0dd5d4ccdc83705559dd6fc89d52e8332b4356878ebfc9c8",
+  "models": 7,
+  "months": [
+    "2026-07",
+    "2026-08"
+  ],
+  "queries": 400,
+  "scopes": 2
+}

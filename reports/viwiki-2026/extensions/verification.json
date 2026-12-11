@@ -1,0 +1,11 @@
+{
+  "source_model_months": {
+    "boundary-cohort": 9600,
+    "boundary-induced": 3200,
+    "degree-null": 4800,
+    "rolling-2026-09": 3800,
+    "rolling-2026-10": 3800,
+    "rolling-2026-11": 3800
+  },
+  "total": 29000
+}

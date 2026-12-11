@@ -1,6 +1,10 @@
-# Trạng thái hiện hành — scope thống nhất 05/11/2026
+# Trạng thái triển khai
+
+**Cập nhật 09/12/2026.** Đã thực hiện benchmark xếp hạng trên corpus tự crawl 10.000 bài Wikipedia tiếng Việt. Thí nghiệm kết hợp bản lưu liên kết tháng 5 với lượt chuyển tiếp Clickstream tiếng Việt, đánh giá theo thời gian và kiểm tra độ nhạy với phạm vi đồ thị. [Kết quả tiếng Việt](../reports/viwiki-2026/RESULTS.md) · [Thiết kế](VIWIKI_BENCHMARK_PROTOCOL.md) · [Corpus](VIWIKI_CORPUS.md)
 
 [PROJECT_PLAN](PROJECT_PLAN.md) là scope/backlog duy nhất; [REPORT](../reports/REPORT.md) là báo cáo chính; [PRESENTATION](../reports/PRESENTATION.md) là kịch bản bảo vệ. Các bản planning và quality roadmap cũ chỉ để truy nguyên.
+
+Trên 200 nguồn tiếng Việt mới, mở rộng ứng viên bằng liên kết lịch sử nâng NDCG@10 của Markov từ 0,4602 lên 0,8285 trong tháng 7 và từ 0,4852 lên 0,8355 trong tháng 8. Phép đối chứng vị trí wikilink và phân rã theo bài đích được trình bày trong [báo cáo mở rộng](../reports/viwiki-2026/expansion/RESULTS.md).
 
 ## Đã hoàn thành và được giữ làm bằng chứng
 

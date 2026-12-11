@@ -88,6 +88,63 @@ def click_table(con, path: Path, minimum: int, duplicate_policy="error") -> dict
         "ledger": {r: {"rows": n, "mass": mass} for r, n, mass in ledger}}
 
 
+def clickstream_path(raw, config, month):
+    edition = config.get("edition", "eswiki")
+    return raw / f"clickstream-{edition}-{month}.tsv.gz"
+
+
+def prepare_sample(con, raw, output, c):
+    """Build the same train-only query panel and closure from edition-specific H and titlemap."""
+    con.execute("CREATE TABLE degrees AS SELECT s,count(*) degree FROM h GROUP BY s")
+    con.execute("CREATE TABLE incoming AS SELECT t,count(*) degree FROM h GROUP BY t")
+    con.execute("CREATE TABLE train_monthly(month VARCHAR,s BIGINT,t BIGINT,n BIGINT)")
+    train_audits = []
+    for month in c["train_months"]:
+        print(f"prepare: train {month}", flush=True)
+        audit = click_table(con, clickstream_path(raw, c, month), c["minimum_published_count"],c.get('duplicate_policy','error'))
+        train_audits.append(audit)
+        con.execute(f"""INSERT INTO train_monthly SELECT {literal(month)},source,target,sum(n)
+            FROM matched WHERE type='link' AND source IS NOT NULL AND target IS NOT NULL
+            AND source!=target GROUP BY source,target""")
+    con.execute("CREATE TABLE train AS SELECT s,t,sum(n)::BIGINT n FROM train_monthly GROUP BY s,t")
+    con.execute("CREATE TABLE traffic AS SELECT s,sum(n) traffic FROM train GROUP BY s")
+    con.execute("CREATE TABLE popularity AS SELECT t,sum(n) n FROM train GROUP BY t")
+    con.execute(f"""CREATE TABLE query_pool AS SELECT d.s,d.degree,coalesce(t.traffic,0) traffic,
+        CASE WHEN coalesce(t.traffic,0)=0 THEN 0 WHEN t.traffic<100 THEN 1
+             WHEN t.traffic<1000 THEN 2 ELSE 3 END stratum
+        FROM degrees d LEFT JOIN traffic t ON d.s=t.s
+        WHERE d.degree BETWEEN {int(c['query_degree_min'])} AND {int(c['query_degree_max'])}""")
+    con.execute(f"""CREATE TABLE queries AS SELECT s,degree,traffic,stratum FROM
+        (SELECT *,row_number() OVER (PARTITION BY stratum ORDER BY
+         sha256(concat({literal(c['seed'])},':',s::VARCHAR)),s) rank FROM query_pool)
+        WHERE rank<={int(c['query_per_stratum'])}""")
+    con.execute("""CREATE TABLE sample_nodes AS
+        SELECT s id FROM queries UNION SELECT h.t id FROM h JOIN queries q ON h.s=q.s""")
+    n = scalar(con, "SELECT count(*) FROM sample_nodes")
+    if n > c["max_sample_nodes"]:
+        raise ValueError(f"Outgoing closure has {n} nodes; budget exceeded before validation/test")
+    con.execute("""CREATE TABLE sample_h AS SELECT h.s,h.t FROM h
+        JOIN sample_nodes a ON h.s=a.id JOIN sample_nodes b ON h.t=b.id""")
+    m = scalar(con, "SELECT count(*) FROM sample_h")
+    if m > c["max_sample_edges"]:
+        raise ValueError(f"Sample edges {m} exceed resource gate")
+    con.execute("""CREATE TABLE node_features AS SELECT s.id,p.title,
+        coalesce(d.degree,0) out_degree_full,coalesce(i.degree,0) in_degree_full,
+        coalesce(t.traffic,0) traffic,coalesce(g.n,0) popularity
+        FROM sample_nodes s JOIN pages p ON s.id=p.id
+        LEFT JOIN degrees d ON s.id=d.s LEFT JOIN incoming i ON s.id=i.t
+        LEFT JOIN traffic t ON s.id=t.s LEFT JOIN popularity g ON s.id=g.t""")
+    for name, sql in {
+        "nodes": "SELECT * FROM node_features ORDER BY id",
+        "edges": "SELECT * FROM sample_h ORDER BY s,t",
+        "queries": "SELECT * FROM queries ORDER BY s",
+        "train": """SELECT tr.* FROM train_monthly tr JOIN sample_nodes a ON tr.s=a.id
+                    JOIN sample_nodes b ON tr.t=b.id ORDER BY month,s,t""",
+    }.items():
+        con.execute(f"COPY ({sql}) TO {literal(output / (name+'.parquet'))} (FORMAT PARQUET)")
+    return train_audits, n, m
+
+
 def prepare(raw: Path, output: Path, config_path: Path) -> dict:
     c = study_config(config_path)
     if output.exists():
@@ -172,53 +229,7 @@ def prepare(raw: Path, output: Path, config_path: Path) -> dict:
     graph_unmapped = scalar(con, "SELECT count(*) FROM mapped_h WHERE s IS NULL OR t IS NULL")
     self_loops = scalar(con, "SELECT count(*) FROM mapped_h WHERE s=t")
     con.execute("CREATE TABLE h AS SELECT DISTINCT s,t FROM mapped_h WHERE s IS NOT NULL AND t IS NOT NULL AND s!=t")
-    con.execute("CREATE TABLE degrees AS SELECT s,count(*) degree FROM h GROUP BY s")
-    con.execute("CREATE TABLE incoming AS SELECT t,count(*) degree FROM h GROUP BY t")
-    con.execute("CREATE TABLE train_monthly(month VARCHAR,s BIGINT,t BIGINT,n BIGINT)")
-    train_audits = []
-    for month in c["train_months"]:
-        print(f"prepare: train {month}", flush=True)
-        audit = click_table(con, raw / f"clickstream-eswiki-{month}.tsv.gz", c["minimum_published_count"],c.get('duplicate_policy','error'))
-        train_audits.append(audit)
-        con.execute(f"""INSERT INTO train_monthly SELECT {literal(month)},source,target,sum(n)
-            FROM matched WHERE type='link' AND source IS NOT NULL AND target IS NOT NULL
-            AND source!=target GROUP BY source,target""")
-    con.execute("CREATE TABLE train AS SELECT s,t,sum(n)::BIGINT n FROM train_monthly GROUP BY s,t")
-    con.execute("CREATE TABLE traffic AS SELECT s,sum(n) traffic FROM train GROUP BY s")
-    con.execute("CREATE TABLE popularity AS SELECT t,sum(n) n FROM train GROUP BY t")
-    con.execute(f"""CREATE TABLE query_pool AS SELECT d.s,d.degree,coalesce(t.traffic,0) traffic,
-        CASE WHEN coalesce(t.traffic,0)=0 THEN 0 WHEN t.traffic<100 THEN 1
-             WHEN t.traffic<1000 THEN 2 ELSE 3 END stratum
-        FROM degrees d LEFT JOIN traffic t ON d.s=t.s
-        WHERE d.degree BETWEEN {int(c['query_degree_min'])} AND {int(c['query_degree_max'])}""")
-    con.execute(f"""CREATE TABLE queries AS SELECT s,degree,traffic,stratum FROM
-        (SELECT *,row_number() OVER (PARTITION BY stratum ORDER BY
-         sha256(concat({literal(c['seed'])},':',s::VARCHAR)),s) rank FROM query_pool)
-        WHERE rank<={int(c['query_per_stratum'])}""")
-    con.execute("""CREATE TABLE sample_nodes AS
-        SELECT s id FROM queries UNION SELECT h.t id FROM h JOIN queries q ON h.s=q.s""")
-    n = scalar(con, "SELECT count(*) FROM sample_nodes")
-    if n > c["max_sample_nodes"]:
-        raise ValueError(f"Outgoing closure has {n} nodes; budget exceeded before validation/test")
-    con.execute("""CREATE TABLE sample_h AS SELECT h.s,h.t FROM h
-        JOIN sample_nodes a ON h.s=a.id JOIN sample_nodes b ON h.t=b.id""")
-    m = scalar(con, "SELECT count(*) FROM sample_h")
-    if m > c["max_sample_edges"]:
-        raise ValueError(f"Sample edges {m} exceed resource gate")
-    con.execute("""CREATE TABLE node_features AS SELECT s.id,p.title,
-        coalesce(d.degree,0) out_degree_full,coalesce(i.degree,0) in_degree_full,
-        coalesce(t.traffic,0) traffic,coalesce(g.n,0) popularity
-        FROM sample_nodes s JOIN pages p ON s.id=p.id
-        LEFT JOIN degrees d ON s.id=d.s LEFT JOIN incoming i ON s.id=i.t
-        LEFT JOIN traffic t ON s.id=t.s LEFT JOIN popularity g ON s.id=g.t""")
-    for name, sql in {
-        "nodes": "SELECT * FROM node_features ORDER BY id",
-        "edges": "SELECT * FROM sample_h ORDER BY s,t",
-        "queries": "SELECT * FROM queries ORDER BY s",
-        "train": """SELECT tr.* FROM train_monthly tr JOIN sample_nodes a ON tr.s=a.id
-                    JOIN sample_nodes b ON tr.t=b.id ORDER BY month,s,t""",
-    }.items():
-        con.execute(f"COPY ({sql}) TO {literal(output / (name+'.parquet'))} (FORMAT PARQUET)")
+    train_audits, n, m = prepare_sample(con, raw, output, c)
     full = {
         "metadata_rows": scalar(con, "SELECT count(*) FROM pages"),
         "mapping_nonidentity_rows": scalar(con, "SELECT count(*) FROM pages WHERE id!=canonical"),
@@ -257,7 +268,7 @@ def heldout(raw: Path, prepared: Path, month: str) -> tuple[dict, dict]:
     if month not in [c["validation_month"], *c["test_months"]]:
         raise ValueError("Unexpected evaluation period")
     con = connection(prepared / "study.duckdb")
-    audit = click_table(con, raw / f"clickstream-eswiki-{month}.tsv.gz", c["minimum_published_count"],c.get('duplicate_policy','error'))
+    audit = click_table(con, clickstream_path(raw, c, month), c["minimum_published_count"],c.get('duplicate_policy','error'))
     # Unknown targets retained as stable title labels in full denominator.
     rows = con.execute("""SELECT source,
         CASE WHEN target IS NULL THEN concat('oov:',curr) ELSE target::VARCHAR END target_label,
@@ -266,7 +277,7 @@ def heldout(raw: Path, prepared: Path, month: str) -> tuple[dict, dict]:
     labels = {}
     for source, target, count in rows:
         labels.setdefault(str(source), {})[target] = count
-    audit["input_sha256"] = file_digest(raw / f"clickstream-eswiki-{month}.tsv.gz")
+    audit["input_sha256"] = file_digest(clickstream_path(raw, c, month))
     con.close()
     return labels, audit
 

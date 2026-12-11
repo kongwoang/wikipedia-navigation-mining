@@ -1,0 +1,94 @@
+{
+  "predictions_sha256": "4d1ae6e93c0ca786217fc9c7843ec1602036e28a8a6ac43c1ab44027052ec64b",
+  "scope": {
+    "audits": {
+      "101": {
+        "accepted_swaps": 716205,
+        "attempts": 850548,
+        "degree_invariant": true,
+        "edge_overlap": 0.13224123429532672,
+        "interpretation": "descriptive perturbation; not equilibrium null p-value",
+        "max_residual": 9.896100371416285e-09,
+        "query_candidates_invariant": true,
+        "seed": 101,
+        "target_reached": true,
+        "target_swaps": 716205
+      },
+      "102": {
+        "accepted_swaps": 716205,
+        "attempts": 850445,
+        "degree_invariant": true,
+        "edge_overlap": 0.13385769857540872,
+        "interpretation": "descriptive perturbation; not equilibrium null p-value",
+        "max_residual": 9.982116424760999e-09,
+        "query_candidates_invariant": true,
+        "seed": 102,
+        "target_reached": true,
+        "target_swaps": 716205
+      },
+      "103": {
+        "accepted_swaps": 716205,
+        "attempts": 849799,
+        "degree_invariant": true,
+        "edge_overlap": 0.1339694054565526,
+        "interpretation": "descriptive perturbation; not equilibrium null p-value",
+        "max_residual": 9.923813011573231e-09,
+        "query_candidates_invariant": true,
+        "seed": 103,
+        "target_reached": true,
+        "target_swaps": 716205
+      },
+      "104": {
+        "accepted_swaps": 716205,
+        "attempts": 850077,
+        "degree_invariant": true,
+        "edge_overlap": 0.13295090154024075,
+        "interpretation": "descriptive perturbation; not equilibrium null p-value",
+        "max_residual": 9.898290481769383e-09,
+        "query_candidates_invariant": true,
+        "seed": 104,
+        "target_reached": true,
+        "target_swaps": 716205
+      },
+      "105": {
+        "accepted_swaps": 716205,
+        "attempts": 849807,
+        "degree_invariant": true,
+        "edge_overlap": 0.13358171686905326,
+        "interpretation": "descriptive perturbation; not equilibrium null p-value",
+        "max_residual": 9.362477227589777e-09,
+        "query_candidates_invariant": true,
+        "seed": 105,
+        "target_reached": true,
+        "target_swaps": 716205
+      }
+    },
+    "exploratory": true
+  },
+  "selected": {
+    "M1B_backoff": {
+      "eta": 0.0,
+      "mu": 10.0
+    },
+    "M3_ppr_h": {
+      "damping": 0.15,
+      "mode": "H",
+      "mu": 100.0
+    },
+    "M4C_ppr_c": {
+      "damping": 0.15,
+      "mode": "C",
+      "mu": 100.0
+    },
+    "M4H_ppr_wh": {
+      "damping": 0.15,
+      "mode": "WH",
+      "mu": 100.0
+    },
+    "M6B_fusion": {
+      "lambda": 1.0
+    },
+    "adaptive_tau": 10.0
+  },
+  "time_ns": 1796779797683912000
+}

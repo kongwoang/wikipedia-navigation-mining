@@ -1,5 +1,6 @@
 """Standalone offline research demo generated from frozen real-model artifacts."""
 
+from html import escape
 import json
 from pathlib import Path
 
@@ -7,7 +8,20 @@ from pathlib import Path
 def build(folder: Path):
     payload=json.loads((folder/'demo_data.json').read_text())
     encoded=json.dumps(payload,ensure_ascii=False).replace('<','\\u003c')
-    html=TEMPLATE.replace('__PAYLOAD__',encoded)
+    vi = payload.get('edition') == 'viwiki'
+    edition = 'Wikipedia tiếng Việt' if vi else 'Wikipedia tiếng Tây Ban Nha'
+    topology = 'liên kết trong cohort từ bản lưu Wikimedia' if vi else 'WikiLinkGraphs'
+    validation = payload.get('validation', '2018-04')
+    labels = {
+        '__EDITION__': edition, '__TOPOLOGY__': topology, '__SNAPSHOT__': payload['snapshot'],
+        '__TRAIN__': ' – '.join([payload['train'][0], payload['train'][-1]]),
+        '__VALIDATION__': validation, '__PERIODS__': ', '.join(payload['months']),
+        '__SOURCES__': str(len(payload['queries'])),
+    }
+    html = TEMPLATE
+    for key, value in labels.items():
+        html = html.replace(key, escape(value))
+    html = html.replace('__PAYLOAD__', encoded)
     (folder/'demo.html').write_text(html,encoding='utf-8')
 
 
@@ -33,17 +47,17 @@ footer{color:var(--muted);font-size:12px;padding:24px 0}.scroll{overflow:auto}bu
 @media(max-width:850px){.grid{grid-template-columns:1fr}main{padding:12px}h1{font-size:24px}#source{min-width:0;width:100%}.controls>div{flex:1 1 220px}}
 </style>
 <header><div class="eyebrow">Wikipedia Navigation Mining · Historical study</div><h1>Khi nào topology bổ sung thông tin cho click frequency?</h1>
-<p>So sánh dự đoán đã khóa của các model thật trên cùng outgoing candidates. Click counts thuộc Spanish Wikipedia 2018; graph là mẫu lấy từ snapshot 01/03/2018.</p></header>
+<p>So sánh dự đoán đã khóa của các model thật trên cùng outgoing candidates. Clickstream thuộc __EDITION__. Đồ thị lấy từ __TOPOLOGY__ ngày __SNAPSHOT__.</p></header>
 <main><section class="card"><div class="controls">
-<div><label for="search">Tìm bài trong 200 nguồn đã chọn</label><input id="search" type="search" placeholder="Nhập tên bài…"></div>
+<div><label for="search">Tìm bài trong __SOURCES__ nguồn đã chọn</label><input id="search" type="search" placeholder="Nhập tên bài…"></div>
 <div style="flex:1"><label for="source">Source article</label><select id="source"></select></div>
 <div><label for="month">Held-out period</label><select id="month"></select></div>
 <div><label for="denom">Mẫu số đánh giá</label><select id="denom"><option value="all">Full observable labels</option><option value="conditional">Within candidates</option></select></div></div>
-<div class="stats" id="stats"></div><p class="note">Train: tháng 01–03/2018 · Validation: tháng 04 · Test: tháng 05–06. Thay tháng chỉ đổi evidence/metrics hiển thị, không thay predictions. Dấu “—” là không có count quan sát được, không chứng minh zero clicks.</p>
+<div class="stats" id="stats"></div><p class="note">Huấn luyện __TRAIN__ · Chọn tham số __VALIDATION__ · Kiểm tra __PERIODS__. Thay tháng chỉ đổi evidence/metrics hiển thị, không thay predictions. Dấu “—” là không có count quan sát được, không chứng minh zero clicks.</p>
 <details><summary>Case studies được chọn sau test để phân tích</summary><div id="cases"></div><p class="note">Các cases minh họa lỗi và khác biệt; không đại diện cho hiệu quả trung bình.</p></details></section>
 <section class="grid" id="models"></section>
 <section class="card"><h2>Future destination distribution & candidate coverage</h2><p class="note">Hiển thị tối đa 30 destinations có future count lớn nhất; metrics và coverage dùng toàn bộ labels. Held-out labels chỉ dùng để kiểm tra dự đoán, không làm input cho model. Target ngoài candidates vẫn nằm trong full denominator.</p><div class="scroll"><table><thead><tr><th>Destination</th><th>Hyperlink candidate</th><th class="num">Train count</th><th class="num">Future count</th><th class="num">Future mass share</th></tr></thead><tbody id="truth"></tbody></table></div></section>
-<footer>Source-conditioned ranking, không phải user personalization. PPR/Node2Vec chạy trên induced sample graph; query candidates được giữ đầy đủ nhưng intermediate nodes mất boundary edges. Đây là offline retrospective evaluation, không phải deployed A/B test. Data: Wikimedia Clickstream (CC0), WikiLinkGraphs và supporting data (CC BY 4.0).</footer></main>
+<footer>Source-conditioned ranking, không phải user personalization. PPR/Node2Vec chạy trên induced sample graph; query candidates được giữ đầy đủ nhưng intermediate nodes mất boundary edges. Đây là offline retrospective evaluation, không phải deployed A/B test. Nguồn: Wikimedia Clickstream (CC0) và __TOPOLOGY__.</footer></main>
 <script id="payload" type="application/json">__PAYLOAD__</script>
 <script>
 const data=JSON.parse(document.getElementById('payload').textContent),$=id=>document.getElementById(id);

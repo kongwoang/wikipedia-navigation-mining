@@ -1,0 +1,205 @@
+{
+  "status": "post-hoc exploratory analysis of frozen viwiki rankings",
+  "definition": "Additive NDCG components share the FULL per-source IDCG; rankings unchanged.",
+  "oracle": "Future-label same-candidate upper bound, not a deployable model or candidate generator.",
+  "limitations": "Published training absence is censored. Query bootstrap assumes approximate exchangeability; no causal claim.",
+  "bundle_verification": {
+    "source_model_period_evaluations": 5600,
+    "main_models": 14,
+    "queries": 200,
+    "periods": [
+      "2026-07",
+      "2026-08"
+    ],
+    "status": "verified"
+  },
+  "payload_sha256": "39bdd9aa68f4fbefb15f49ba88b857540c7c2b6d2aeb2ce123fdedf5725c5c77",
+  "periods": {
+    "2026-07": {
+      "sources": 131,
+      "candidate_oracle_ndcg": 0.4905760225415853,
+      "model_ndcg": {
+        "M1B_backoff": 0.45937393022994005,
+        "M3_ppr_h": 0.15221619766267538,
+        "M6B_fusion": 0.45937393022994005
+      },
+      "contrasts": {
+        "M3_ppr_h - M1B_backoff": {
+          "ndcg": {
+            "difference": -0.30715773256726464,
+            "ci95": [
+              -0.3601998248758076,
+              -0.2572453060943714
+            ],
+            "sources": 131,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_observed": {
+            "difference": -0.3162397463801969,
+            "ci95": [
+              -0.3672725513867007,
+              -0.2672436502989388
+            ],
+            "sources": 131,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_unobserved": {
+            "difference": 0.009082013812932287,
+            "ci95": [
+              0.0021833468939677775,
+              0.01954659714384029
+            ],
+            "sources": 131,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          }
+        },
+        "M6B_fusion - M1B_backoff": {
+          "ndcg": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "sources": 131,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_observed": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "sources": 131,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_unobserved": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "sources": 131,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          }
+        }
+      }
+    },
+    "2026-08": {
+      "sources": 127,
+      "candidate_oracle_ndcg": 0.5351960450516895,
+      "model_ndcg": {
+        "M1B_backoff": 0.5091877136313255,
+        "M3_ppr_h": 0.16145205979333088,
+        "M6B_fusion": 0.5091877136313255
+      },
+      "contrasts": {
+        "M3_ppr_h - M1B_backoff": {
+          "ndcg": {
+            "difference": -0.3477356538379947,
+            "ci95": [
+              -0.39620311627533433,
+              -0.2976432752841494
+            ],
+            "sources": 127,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_observed": {
+            "difference": -0.349946209416719,
+            "ci95": [
+              -0.39874616925851253,
+              -0.30019507058148115
+            ],
+            "sources": 127,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_unobserved": {
+            "difference": 0.002210555578724249,
+            "ci95": [
+              -0.0010901512858289132,
+              0.006004524370635378
+            ],
+            "sources": 127,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          }
+        },
+        "M6B_fusion - M1B_backoff": {
+          "ndcg": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "sources": 127,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_observed": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "sources": 127,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          },
+          "train_unobserved": {
+            "difference": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "sources": 127,
+            "resamples": 2000,
+            "seed": 2026,
+            "unit": "source_article",
+            "method": "paired_percentile_bootstrap",
+            "limitation": "Conditional query-level approximation; graph sources may be dependent."
+          }
+        }
+      }
+    }
+  }
+}

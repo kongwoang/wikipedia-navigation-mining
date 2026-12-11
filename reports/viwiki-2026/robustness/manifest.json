@@ -1,0 +1,15 @@
+{
+  "demo_source_model_months": 4200,
+  "extension_verified": 29000,
+  "overlapping_sources": 107,
+  "sha256": {
+    "controls.csv": "3030ca20558c92d29dfa43e9ed0a49c65fce1f21817fa2cad7ac7d3516e2c52d",
+    "demo.html": "5e74507ba91fb32da226392eec8c94cfe7542862a954b4b6195921fcae0a7e21",
+    "demo_data.json": "d5f1f70ab1f04fcab5c37014538d12c1b33da60adef9c1ab6d77a6b3d11ea227",
+    "embedding_seeds.csv": "f759107cd2b7e9c129ab6164cf7824a92899fdfe84b439a4d845732c12d68e48",
+    "rolling.csv": "d88ebdf3a362ce157125cb764f80bcbeb3e76612d855914de5e80cf5c804dcfc",
+    "rolling.png": "d93f5f83e294d746c9892538e7cfb03af5dc7c4839e92732e91877ac75032779",
+    "rolling.svg": "6c2126520300960cabd1a2e9f94c06fde32ae5d1ffe75a2af887b922a00f3529",
+    "source_mechanism.csv": "d843d36a478d6c9b573fbacbd10c4fe7fe3e604453389b6e497aad975f9769b3"
+  }
+}

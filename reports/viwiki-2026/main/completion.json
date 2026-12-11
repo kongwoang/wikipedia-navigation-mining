@@ -1,0 +1,22 @@
+{
+  "artifacts": {
+    "freeze.json": "57acc8ae7fd144fe3a7632f778ca5bf285db90d9c1a347851e1cc989cf716297",
+    "labels-2026-07.json": "cbde1988b032f61f191748b86fbf3fb25095b50d15303319d23a2e60fa9f5ecc",
+    "labels-2026-08.json": "28ec4c869bf7fbce264fb55d0e195d45869212f8a44fee7933bb9db1d1198751",
+    "model_diagnostics.json": "d3e1bb2809c21900b9ec3f3dc6c9ee2d0e22e300dfac4a9e1648c12d2e40be9f",
+    "paired_comparisons.json": "fd8775aa0ed7d42a46e348fa6be3da456ba7f5fb926f663619a4fb51bbe5b069",
+    "predictions.json": "dacea34403f66f91db0f924d11c95ee98e4d0107e796fac0750af74b3e7617d6",
+    "run_signature.json": "58b56afdb3ccebf3673247a5ea33594227c3b3953d9d52695ef94777686e3719",
+    "source_metrics.json": "9921700bdddc7fb3fa5fe0a98658dc7e8f499dfd3248ea678ea8860119cc4776",
+    "test_audits.json": "ad55f63ad12cf05fa5fa12ce89cb8d5a94ec1891a5dbfa8b0c013bb2c1420507",
+    "test_results.json": "b4316f53b565025947de4ef2a9a24019eb021e7c5135cfaf1d34a41b3ef4dd7c",
+    "validation_audit.json": "c2aa98095c7141aa566cc0292665d6d5fb79ff62094db5d49dcaa39de77cf094",
+    "validation_results.json": "18b2a9f507d2d3582cc65864b1234460fd315664e3efa2b6293c565a978b0bd5"
+  },
+  "data_kind": "real_clickstream",
+  "elapsed_seconds": 83.19945637499768,
+  "models": 28,
+  "queries": 200,
+  "scope": "Retrospective December viwiki cohort; May historical within-corpus graph; query outgoing closure.",
+  "status": "complete"
+}

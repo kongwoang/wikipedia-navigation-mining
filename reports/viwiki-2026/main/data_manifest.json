@@ -1,0 +1,374 @@
+{
+  "archival_cohort": {
+    "absent": [
+      19998796,
+      20002155,
+      20002170,
+      20002880,
+      20003138,
+      20003320,
+      20004030,
+      20004108,
+      20005576,
+      20013537,
+      20014120,
+      20014612,
+      20016165,
+      20016200,
+      20016428,
+      20017284,
+      20017949,
+      20018000,
+      20021638,
+      20024057,
+      20024458,
+      20025201,
+      20025811,
+      20026724,
+      20028948,
+      20028994,
+      20030359,
+      20030403,
+      20030563,
+      20031004,
+      20032646,
+      20033621,
+      20034772,
+      20035782,
+      20036396,
+      20038838,
+      20042698,
+      20042853,
+      20045802,
+      20045875,
+      20046596,
+      20048120,
+      20048137,
+      20048431,
+      20048533,
+      20048538,
+      20048539,
+      20048540
+    ],
+    "latest_retained_revision": "2026-05-01T09:01:02Z",
+    "redirects": [
+      68898,
+      200437,
+      486428,
+      810886,
+      18459214
+    ],
+    "requested": 10000,
+    "retained": 9947,
+    "unavailable": []
+  },
+  "artifacts": {
+    "edges.parquet": "a08315e460f5957214f59fa5e592557ac8ca04a853f641dc548bc8710c592dd8",
+    "nodes.parquet": "8308a8cbf54796d47bc3362cc2d543715ae3184e3426abe9bdf44d2f9a0b4d79",
+    "queries.parquet": "3952afb0f76dff0c8103cc89b23ad35fcda2d44962e7eb8cedc140aa7f5cf546",
+    "train.parquet": "645b2d010bafc2610b977c89ed362286cd0851fe0fb0a6e42862b81bd3081cb9"
+  },
+  "config_sha256": "725125611a22420204107bffa19fb1918a7679a42e073e1c9716d398900fd4f4",
+  "corpus_index_sha256": "a4ae2725c3b3a90a8d6851c3bd036760a5193ee1cfa9995c7a3cb1ce5ee7bf18",
+  "full": {
+    "canonical_cohort": 9947,
+    "h_unique_edges": 294767,
+    "queries": 200,
+    "query_pool_by_stratum": [
+      [
+        0,
+        3614
+      ],
+      [
+        1,
+        1972
+      ],
+      [
+        2,
+        1916
+      ],
+      [
+        3,
+        934
+      ]
+    ],
+    "query_sample_by_stratum": [
+      [
+        0,
+        50
+      ],
+      [
+        1,
+        50
+      ],
+      [
+        2,
+        50
+      ],
+      [
+        3,
+        50
+      ]
+    ],
+    "sample_edges": 152184,
+    "sample_nodes": 3772,
+    "sample_outgoing_full_edges": 184202
+  },
+  "inputs": {
+    "clickstream-viwiki-2026-03.tsv.gz": {
+      "bytes": 4680486,
+      "sha256": "546b2bfb177e1cafa62c31a00e647f9f8549be38d6e47689ec7fbd172c408cc0",
+      "url": "https://dumps.wikimedia.org/other/clickstream/2026-03/clickstream-viwiki-2026-03.tsv.gz"
+    },
+    "clickstream-viwiki-2026-04.tsv.gz": {
+      "bytes": 4767916,
+      "sha256": "299175e8f43b653ca1f1bfb24d2ca5ecc5f45fb9f3ca8455295dc7cd2facf049",
+      "url": "https://dumps.wikimedia.org/other/clickstream/2026-04/clickstream-viwiki-2026-04.tsv.gz"
+    },
+    "clickstream-viwiki-2026-05.tsv.gz": {
+      "bytes": 4908190,
+      "sha256": "0fec9614f979d2825c5c122787c3c1bbe9d7a9001165cc9ffc73d57d55198418",
+      "url": "https://dumps.wikimedia.org/other/clickstream/2026-05/clickstream-viwiki-2026-05.tsv.gz"
+    },
+    "viwiki-20260501-pages-articles-multistream.xml.bz2": {
+      "bytes": 1175447970,
+      "checksum_source": "https://dumps.wikimedia.org/viwiki/20260501/dumpstatus.json",
+      "sha1": "110aa7d613783778af4b7cf9e08c17c50b8640b8",
+      "url": "https://dumps.wikimedia.org/viwiki/20260501/viwiki-20260501-pages-articles-multistream.xml.bz2"
+    }
+  },
+  "preparation_code": {
+    "vi_export.py": "1c27b08d2ab5abd6c13315fd133ad752afa214a32147bedfb3cf2197c7847490",
+    "vi_study.py": "4385cf8b74c694eef96568690319b326048ca72b7b1617e8f04e283e8270f1d0"
+  },
+  "protocol": {
+    "bootstrap_resamples": 2000,
+    "controlled_damping": 0.5,
+    "controlled_weight_mu": 100.0,
+    "damping": [
+      0.15,
+      0.5,
+      0.85
+    ],
+    "duplicate_policy": "quarantine",
+    "edition": "viwiki",
+    "embedding_dimensions": [
+      32,
+      64
+    ],
+    "embedding_epochs": 5,
+    "embedding_negative": 5,
+    "embedding_pq": [
+      [
+        1.0,
+        1.0
+      ],
+      [
+        0.5,
+        2.0
+      ],
+      [
+        2.0,
+        0.5
+      ]
+    ],
+    "embedding_seeds": [
+      17,
+      29,
+      43
+    ],
+    "embedding_walk_length": 20,
+    "embedding_walks": 3,
+    "embedding_weight_mu": 100.0,
+    "embedding_window": 5,
+    "eta": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "graph_sampling": "induced_query_outgoing_closure",
+    "lambda": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "max_iterations": 1000,
+    "max_sample_edges": 3000000,
+    "max_sample_nodes": 50000,
+    "minimum_published_count": 10,
+    "mu": [
+      0.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "protocol_file": "docs/VIWIKI_BENCHMARK_PROTOCOL.md",
+    "query_degree_max": 500,
+    "query_degree_min": 5,
+    "query_per_stratum": 50,
+    "residual_tolerance": 1e-08,
+    "rolling_tests": [
+      "2026-09",
+      "2026-10",
+      "2026-11"
+    ],
+    "seed": 2026,
+    "selection_metric": "macro_ndcg_all@10",
+    "snapshot": "2026-05-01",
+    "test_months": [
+      "2026-07",
+      "2026-08"
+    ],
+    "traffic_strata": [
+      0,
+      100,
+      1000
+    ],
+    "train_months": [
+      "2026-03",
+      "2026-04",
+      "2026-05"
+    ],
+    "validation_month": "2026-06"
+  },
+  "redirects": {
+    "dangling": 293,
+    "resolved": 313592
+  },
+  "scope": "Retrospective December viwiki cohort; May historical within-corpus graph; query outgoing closure.",
+  "training_audits": [
+    {
+      "duplicate_key_groups": 0,
+      "file": "clickstream-viwiki-2026-03.tsv.gz",
+      "ledger": {
+        "kept": {
+          "mass": 5461258,
+          "rows": 147626
+        },
+        "non_link": {
+          "mass": 29268901,
+          "rows": 209564
+        },
+        "self_loop": {
+          "mass": 84,
+          "rows": 4
+        },
+        "unmapped": {
+          "mass": 14651,
+          "rows": 255
+        }
+      },
+      "types": [
+        {
+          "mass": 29167590,
+          "max": 494401,
+          "min": 10,
+          "rows": 206026,
+          "type": "external"
+        },
+        {
+          "mass": 5475993,
+          "max": 6112,
+          "min": 10,
+          "rows": 147885,
+          "type": "link"
+        },
+        {
+          "mass": 101311,
+          "max": 1666,
+          "min": 10,
+          "rows": 3538,
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "duplicate_key_groups": 0,
+      "file": "clickstream-viwiki-2026-04.tsv.gz",
+      "ledger": {
+        "kept": {
+          "mass": 5894714,
+          "rows": 150952
+        },
+        "non_link": {
+          "mass": 29353313,
+          "rows": 212571
+        },
+        "unmapped": {
+          "mass": 14723,
+          "rows": 199
+        }
+      },
+      "types": [
+        {
+          "mass": 29240918,
+          "max": 483949,
+          "min": 10,
+          "rows": 208763,
+          "type": "external"
+        },
+        {
+          "mass": 5909437,
+          "max": 19939,
+          "min": 10,
+          "rows": 151151,
+          "type": "link"
+        },
+        {
+          "mass": 112395,
+          "max": 1305,
+          "min": 10,
+          "rows": 3808,
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "duplicate_key_groups": 0,
+      "file": "clickstream-viwiki-2026-05.tsv.gz",
+      "ledger": {
+        "kept": {
+          "mass": 5221952,
+          "rows": 151288
+        },
+        "non_link": {
+          "mass": 28195533,
+          "rows": 222073
+        },
+        "self_loop": {
+          "mass": 35,
+          "rows": 2
+        },
+        "unmapped": {
+          "mass": 64724,
+          "rows": 1211
+        }
+      },
+      "types": [
+        {
+          "mass": 28086641,
+          "max": 470540,
+          "min": 10,
+          "rows": 217930,
+          "type": "external"
+        },
+        {
+          "mass": 5286711,
+          "max": 2962,
+          "min": 10,
+          "rows": 152501,
+          "type": "link"
+        },
+        {
+          "mass": 108892,
+          "max": 926,
+          "min": 10,
+          "rows": 4143,
+          "type": "other"
+        }
+      ]
+    }
+  ]
+}

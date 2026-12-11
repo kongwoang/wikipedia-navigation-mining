@@ -69,6 +69,24 @@ class CrawlTests(unittest.TestCase):
         c=Mock();c.api.side_effect=[response(['Alpha'],{'plcontinue':'next'}),response(['Beta'],revid=13)]
         with self.assertRaisesRegex(ValueError,'Revision changed'):api_article(c,'Source')
 
+    def test_links_only_continuation_checks_final_revision(self):
+        first = response(['Alpha'], {'plcontinue': 'next', 'continue': '||revisions'})
+        last = response(['Beta'])
+        del last[0]['query']['pages'][0]['revisions']
+        for latest in (12, 13):
+            with self.subTest(latest=latest):
+                info = {'query': {'pages': [{'pageid': 1, 'lastrevid': latest}]}}
+                client = Mock()
+                client.api.side_effect = [first, last, (info, {'sha256': 'fixture'})]
+                if latest == 12:
+                    result = api_article(client, 'Source')
+                    self.assertEqual(result['targets'], ['Alpha', 'Beta'])
+                    self.assertEqual(len(result['requests']), 3)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Revision changed'):
+                        api_article(client, 'Source')
+                client.api.assert_called_with(prop='info', pageids='1')
+
     def test_historical_cutoff_and_identity(self):
         c=Mock();c.api.return_value=response([])
         self.assertEqual(historical_article(c,1,'2018-03-01T00:00:00Z')['revision_id'],12)

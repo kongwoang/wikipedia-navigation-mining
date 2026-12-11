@@ -1,6 +1,8 @@
 # Phạm vi thống nhất — Wikipedia Navigation Mining
 
-**Quyết định hiện hành, 05/11/2026.** Tài liệu này là nguồn quyết định scope duy nhất, thay các roadmap mở rộng trước đây. [Planning cũ](PROJECT_PLAN_LEGACY.md) chỉ để truy nguyên. [Báo cáo chính](../reports/REPORT.md) và [kịch bản bảo vệ](../reports/PRESENTATION.md) diễn giải cùng một câu chuyện.
+**Cập nhật 09/12/2026.** Đã thực hiện benchmark xếp hạng trên corpus tự crawl 10.000 bài Wikipedia tiếng Việt. Thí nghiệm kết hợp bản lưu liên kết tháng 5 với lượt chuyển tiếp Clickstream tiếng Việt, đánh giá theo thời gian và kiểm tra độ nhạy với phạm vi đồ thị. [Kết quả tiếng Việt](../reports/viwiki-2026/RESULTS.md) · [Thiết kế](VIWIKI_BENCHMARK_PROTOCOL.md) · [Corpus](VIWIKI_CORPUS.md)
+
+**Phạm vi benchmark đã chốt ngày 05/11/2026.** Các quyết định dưới đây ghi lại phạm vi của nghiên cứu tiếng Tây Ban Nha. [Planning cũ](PROJECT_PLAN_LEGACY.md) lưu lịch sử. [Báo cáo chính](../reports/REPORT.md) và [kịch bản bảo vệ](../reports/PRESENTATION.md) trình bày kết quả nghiên cứu đó.
 
 ## 1. Một câu hỏi, một thông điệp
 

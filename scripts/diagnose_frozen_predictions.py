@@ -64,7 +64,7 @@ def diagnostics(bundle, output, plot=False):
     with (output/'source_decomposition.csv').open('x', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader(); writer.writerows(rows)
-    result = {'status': 'post-hoc exploratory analysis of the existing study-v3 holdout',
+    result = {'status': 'post-hoc exploratory analysis of frozen ' + payload.get('edition','eswiki') + ' rankings',
               'definition': 'Additive NDCG components share the FULL per-source IDCG; rankings unchanged.',
               'oracle': 'Future-label same-candidate upper bound, not a deployable model or candidate generator.',
               'limitations': 'Published training absence is censored. Query bootstrap assumes approximate exchangeability; no causal claim.',

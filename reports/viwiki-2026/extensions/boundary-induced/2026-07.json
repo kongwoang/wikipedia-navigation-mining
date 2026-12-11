@@ -1,0 +1,947 @@
+{
+  "audit": {
+    "duplicate_key_groups": 0,
+    "file": "clickstream-viwiki-2026-07.tsv.gz",
+    "input_sha256": "182d945be2178689f1ed4a5fc7192f2da4e20bdddda1db2903f1fbcfc3427f05",
+    "ledger": {
+      "kept": {
+        "mass": 5746786,
+        "rows": 151030
+      },
+      "non_link": {
+        "mass": 28908338,
+        "rows": 178301
+      },
+      "self_loop": {
+        "mass": 1153,
+        "rows": 16
+      },
+      "unmapped": {
+        "mass": 263811,
+        "rows": 5169
+      }
+    },
+    "types": [
+      {
+        "mass": 28800744,
+        "max": 458958,
+        "min": 10,
+        "rows": 174445,
+        "type": "external"
+      },
+      {
+        "mass": 6011750,
+        "max": 6294,
+        "min": 10,
+        "rows": 156215,
+        "type": "link"
+      },
+      {
+        "mass": 107594,
+        "max": 1138,
+        "min": 10,
+        "rows": 3856,
+        "type": "other"
+      }
+    ]
+  },
+  "panels": {
+    "2026": {
+      "contrasts": {
+        "M6B_fusion - M1B_backoff": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "difference": 0.0,
+          "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+          "method": "paired_percentile_bootstrap",
+          "resamples": 2000,
+          "seed": 2026,
+          "sources": 131,
+          "unit": "source_article"
+        },
+        "topology_tie - M1_local": {
+          "ci95": [
+            -0.0018805567276475343,
+            0.00838560461771733
+          ],
+          "difference": 0.002217429023527979,
+          "limitation": "Conditional query-level approximation; graph sources may be dependent.",
+          "method": "paired_percentile_bootstrap",
+          "resamples": 2000,
+          "seed": 2026,
+          "sources": 131,
+          "unit": "source_article"
+        }
+      },
+      "metrics": {
+        "M1B_backoff": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.23414628195766823,
+              "sources": 131,
+              "traffic_weighted": 0.16962907191149357
+            },
+            "mass_recall@10": {
+              "macro": 0.3245152976208894,
+              "sources": 131,
+              "traffic_weighted": 0.29944683466502764
+            },
+            "mass_recall@20": {
+              "macro": 0.3393013068009308,
+              "sources": 131,
+              "traffic_weighted": 0.34506453595574677
+            },
+            "mass_recall@5": {
+              "macro": 0.300928984054913,
+              "sources": 131,
+              "traffic_weighted": 0.24384757221880762
+            },
+            "mrr@10": {
+              "macro": 0.6870229007633588,
+              "sources": 131,
+              "traffic_weighted": 0.9671419791026429
+            },
+            "ndcg@10": {
+              "macro": 0.45937393022994005,
+              "sources": 131,
+              "traffic_weighted": 0.6750029120497352
+            },
+            "recall@10": {
+              "macro": 0.29315614538007334,
+              "sources": 131,
+              "traffic_weighted": 0.20754803104383496
+            },
+            "recall@20": {
+              "macro": 0.31759384000415064,
+              "sources": 131,
+              "traffic_weighted": 0.27755857412635443
+            },
+            "recall@5": {
+              "macro": 0.2606690267684421,
+              "sources": 131,
+              "traffic_weighted": 0.1436909152481353
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.6571309320073698,
+              "sources": 93,
+              "traffic_weighted": 0.5311087567640054
+            },
+            "mass_recall@10": {
+              "macro": 0.9200359462145608,
+              "sources": 93,
+              "traffic_weighted": 0.8582910471903239
+            },
+            "mass_recall@20": {
+              "macro": 0.968149847104983,
+              "sources": 93,
+              "traffic_weighted": 0.9508158403082285
+            },
+            "mass_recall@5": {
+              "macro": 0.8516754191172489,
+              "sources": 93,
+              "traffic_weighted": 0.7363853315251491
+            },
+            "mrr@10": {
+              "macro": 0.967741935483871,
+              "sources": 93,
+              "traffic_weighted": 0.9871148248519522
+            },
+            "ndcg@10": {
+              "macro": 0.9296752976154632,
+              "sources": 93,
+              "traffic_weighted": 0.9442149603957743
+            },
+            "recall@10": {
+              "macro": 0.8539378157438186,
+              "sources": 93,
+              "traffic_weighted": 0.6682905251409653
+            },
+            "recall@20": {
+              "macro": 0.9311003396678513,
+              "sources": 93,
+              "traffic_weighted": 0.8339673658076141
+            },
+            "recall@5": {
+              "macro": 0.7527019263468633,
+              "sources": 93,
+              "traffic_weighted": 0.4958895459888666
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        },
+        "M1_local": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.23414628195766823,
+              "sources": 131,
+              "traffic_weighted": 0.16962907191149357
+            },
+            "mass_recall@10": {
+              "macro": 0.3245152976208894,
+              "sources": 131,
+              "traffic_weighted": 0.29944683466502764
+            },
+            "mass_recall@20": {
+              "macro": 0.3393013068009308,
+              "sources": 131,
+              "traffic_weighted": 0.34506453595574677
+            },
+            "mass_recall@5": {
+              "macro": 0.300928984054913,
+              "sources": 131,
+              "traffic_weighted": 0.24384757221880762
+            },
+            "mrr@10": {
+              "macro": 0.6870229007633588,
+              "sources": 131,
+              "traffic_weighted": 0.9671419791026429
+            },
+            "ndcg@10": {
+              "macro": 0.45937393022994005,
+              "sources": 131,
+              "traffic_weighted": 0.6750029120497352
+            },
+            "recall@10": {
+              "macro": 0.29315614538007334,
+              "sources": 131,
+              "traffic_weighted": 0.20754803104383496
+            },
+            "recall@20": {
+              "macro": 0.31759384000415064,
+              "sources": 131,
+              "traffic_weighted": 0.27755857412635443
+            },
+            "recall@5": {
+              "macro": 0.2606690267684421,
+              "sources": 131,
+              "traffic_weighted": 0.1436909152481353
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.6571309320073698,
+              "sources": 93,
+              "traffic_weighted": 0.5311087567640054
+            },
+            "mass_recall@10": {
+              "macro": 0.9200359462145608,
+              "sources": 93,
+              "traffic_weighted": 0.8582910471903239
+            },
+            "mass_recall@20": {
+              "macro": 0.968149847104983,
+              "sources": 93,
+              "traffic_weighted": 0.9508158403082285
+            },
+            "mass_recall@5": {
+              "macro": 0.8516754191172489,
+              "sources": 93,
+              "traffic_weighted": 0.7363853315251491
+            },
+            "mrr@10": {
+              "macro": 0.967741935483871,
+              "sources": 93,
+              "traffic_weighted": 0.9871148248519522
+            },
+            "ndcg@10": {
+              "macro": 0.9296752976154632,
+              "sources": 93,
+              "traffic_weighted": 0.9442149603957743
+            },
+            "recall@10": {
+              "macro": 0.8539378157438186,
+              "sources": 93,
+              "traffic_weighted": 0.6682905251409653
+            },
+            "recall@20": {
+              "macro": 0.9311003396678513,
+              "sources": 93,
+              "traffic_weighted": 0.8339673658076141
+            },
+            "recall@5": {
+              "macro": 0.7527019263468633,
+              "sources": 93,
+              "traffic_weighted": 0.4958895459888666
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        },
+        "M3_ppr_h": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.04897248974390743,
+              "sources": 131,
+              "traffic_weighted": 0.03322824655369216
+            },
+            "mass_recall@10": {
+              "macro": 0.14264669156402798,
+              "sources": 131,
+              "traffic_weighted": 0.10587584511370621
+            },
+            "mass_recall@20": {
+              "macro": 0.22689172079197195,
+              "sources": 131,
+              "traffic_weighted": 0.1719360786724032
+            },
+            "mass_recall@5": {
+              "macro": 0.07703491169385222,
+              "sources": 131,
+              "traffic_weighted": 0.06384757221880762
+            },
+            "mrr@10": {
+              "macro": 0.30168120683387856,
+              "sources": 131,
+              "traffic_weighted": 0.6135802236075746
+            },
+            "ndcg@10": {
+              "macro": 0.15221619766267538,
+              "sources": 131,
+              "traffic_weighted": 0.23892253953486517
+            },
+            "recall@10": {
+              "macro": 0.1412928244474281,
+              "sources": 131,
+              "traffic_weighted": 0.09344434149899741
+            },
+            "recall@20": {
+              "macro": 0.21486263144484433,
+              "sources": 131,
+              "traffic_weighted": 0.15012169072392434
+            },
+            "recall@5": {
+              "macro": 0.06910404685118583,
+              "sources": 131,
+              "traffic_weighted": 0.051195388300538436
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.1433857454316709,
+              "sources": 93,
+              "traffic_weighted": 0.09658414379102878
+            },
+            "mass_recall@10": {
+              "macro": 0.42148001706716187,
+              "sources": 93,
+              "traffic_weighted": 0.3128377856923227
+            },
+            "mass_recall@20": {
+              "macro": 0.6395699183941225,
+              "sources": 93,
+              "traffic_weighted": 0.45698569521359733
+            },
+            "mass_recall@5": {
+              "macro": 0.24607943563217968,
+              "sources": 93,
+              "traffic_weighted": 0.18717011018756036
+            },
+            "mrr@10": {
+              "macro": 0.42494879672299024,
+              "sources": 93,
+              "traffic_weighted": 0.6262515205068276
+            },
+            "ndcg@10": {
+              "macro": 0.310995951157717,
+              "sources": 93,
+              "traffic_weighted": 0.3263922359173758
+            },
+            "recall@10": {
+              "macro": 0.41779975784254414,
+              "sources": 93,
+              "traffic_weighted": 0.3042369864491872
+            },
+            "recall@20": {
+              "macro": 0.6344960090121868,
+              "sources": 93,
+              "traffic_weighted": 0.46174203886208076
+            },
+            "recall@5": {
+              "macro": 0.2303905777764646,
+              "sources": 93,
+              "traffic_weighted": 0.1778495630512436
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        },
+        "M4C_ppr_c": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.23707292802257654,
+              "sources": 131,
+              "traffic_weighted": 0.16961332572365148
+            },
+            "mass_recall@10": {
+              "macro": 0.33123873691662864,
+              "sources": 131,
+              "traffic_weighted": 0.2991026429010449
+            },
+            "mass_recall@20": {
+              "macro": 0.3451042544104117,
+              "sources": 131,
+              "traffic_weighted": 0.34708051628764597
+            },
+            "mass_recall@5": {
+              "macro": 0.30802539578851224,
+              "sources": 131,
+              "traffic_weighted": 0.2442040565457898
+            },
+            "mrr@10": {
+              "macro": 0.6908396946564885,
+              "sources": 131,
+              "traffic_weighted": 0.9673816840811309
+            },
+            "ndcg@10": {
+              "macro": 0.46419045694213174,
+              "sources": 131,
+              "traffic_weighted": 0.6729547860572609
+            },
+            "recall@10": {
+              "macro": 0.29955389005122096,
+              "sources": 131,
+              "traffic_weighted": 0.20692765115268663
+            },
+            "recall@20": {
+              "macro": 0.32470801760684215,
+              "sources": 131,
+              "traffic_weighted": 0.28167402098086836
+            },
+            "recall@5": {
+              "macro": 0.2681855242658557,
+              "sources": 131,
+              "traffic_weighted": 0.1450554910533995
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.662830157281072,
+              "sources": 93,
+              "traffic_weighted": 0.5308806271539064
+            },
+            "mass_recall@10": {
+              "macro": 0.934032959734329,
+              "sources": 93,
+              "traffic_weighted": 0.855776477794662
+            },
+            "mass_recall@20": {
+              "macro": 0.9839412936713136,
+              "sources": 93,
+              "traffic_weighted": 0.9586869281336416
+            },
+            "mass_recall@5": {
+              "macro": 0.8663059637006708,
+              "sources": 93,
+              "traffic_weighted": 0.7375614852853971
+            },
+            "mrr@10": {
+              "macro": 0.9731182795698925,
+              "sources": 93,
+              "traffic_weighted": 0.9873594800762823
+            },
+            "ndcg@10": {
+              "macro": 0.9384923936170744,
+              "sources": 93,
+              "traffic_weighted": 0.9406319034442084
+            },
+            "recall@10": {
+              "macro": 0.8669487593999234,
+              "sources": 93,
+              "traffic_weighted": 0.6607948650274943
+            },
+            "recall@20": {
+              "macro": 0.9505973721126034,
+              "sources": 93,
+              "traffic_weighted": 0.8428648435237186
+            },
+            "recall@5": {
+              "macro": 0.7691893815439959,
+              "sources": 93,
+              "traffic_weighted": 0.4990017755238603
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        },
+        "M4H_ppr_wh": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.2358927777185105,
+              "sources": 131,
+              "traffic_weighted": 0.16960893064457908
+            },
+            "mass_recall@10": {
+              "macro": 0.3309963747819768,
+              "sources": 131,
+              "traffic_weighted": 0.299299323909035
+            },
+            "mass_recall@20": {
+              "macro": 0.343897321988539,
+              "sources": 131,
+              "traffic_weighted": 0.3471542716656423
+            },
+            "mass_recall@5": {
+              "macro": 0.30546500734626364,
+              "sources": 131,
+              "traffic_weighted": 0.2439459127228027
+            },
+            "mrr@10": {
+              "macro": 0.6900218102508179,
+              "sources": 131,
+              "traffic_weighted": 0.9688177188515235
+            },
+            "ndcg@10": {
+              "macro": 0.4627375215296964,
+              "sources": 131,
+              "traffic_weighted": 0.6740369066276696
+            },
+            "recall@10": {
+              "macro": 0.2995338016623098,
+              "sources": 131,
+              "traffic_weighted": 0.20729170511056846
+            },
+            "recall@20": {
+              "macro": 0.3234139905544784,
+              "sources": 131,
+              "traffic_weighted": 0.2825186853974928
+            },
+            "recall@5": {
+              "macro": 0.26507301972205344,
+              "sources": 131,
+              "traffic_weighted": 0.14460608080374338
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.6616962697060443,
+              "sources": 93,
+              "traffic_weighted": 0.5327328246577605
+            },
+            "mass_recall@10": {
+              "macro": 0.9435145763078997,
+              "sources": 93,
+              "traffic_weighted": 0.8682009323252664
+            },
+            "mass_recall@20": {
+              "macro": 0.9820183585922521,
+              "sources": 93,
+              "traffic_weighted": 0.9599679164418908
+            },
+            "mass_recall@5": {
+              "macro": 0.8595685304303955,
+              "sources": 93,
+              "traffic_weighted": 0.7368216609962407
+            },
+            "mrr@10": {
+              "macro": 0.9719662058371735,
+              "sources": 93,
+              "traffic_weighted": 0.9888251709898053
+            },
+            "ndcg@10": {
+              "macro": 0.9385547186150331,
+              "sources": 93,
+              "traffic_weighted": 0.9451549200978665
+            },
+            "recall@10": {
+              "macro": 0.875909332876626,
+              "sources": 93,
+              "traffic_weighted": 0.6713275860954457
+            },
+            "recall@20": {
+              "macro": 0.9495299807226314,
+              "sources": 93,
+              "traffic_weighted": 0.8477328597625567
+            },
+            "recall@5": {
+              "macro": 0.7620209227626338,
+              "sources": 93,
+              "traffic_weighted": 0.4980960433624822
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        },
+        "M6B_fusion": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.23414628195766823,
+              "sources": 131,
+              "traffic_weighted": 0.16962907191149357
+            },
+            "mass_recall@10": {
+              "macro": 0.3245152976208894,
+              "sources": 131,
+              "traffic_weighted": 0.29944683466502764
+            },
+            "mass_recall@20": {
+              "macro": 0.3393013068009308,
+              "sources": 131,
+              "traffic_weighted": 0.34506453595574677
+            },
+            "mass_recall@5": {
+              "macro": 0.300928984054913,
+              "sources": 131,
+              "traffic_weighted": 0.24384757221880762
+            },
+            "mrr@10": {
+              "macro": 0.6870229007633588,
+              "sources": 131,
+              "traffic_weighted": 0.9671419791026429
+            },
+            "ndcg@10": {
+              "macro": 0.45937393022994005,
+              "sources": 131,
+              "traffic_weighted": 0.6750029120497352
+            },
+            "recall@10": {
+              "macro": 0.29315614538007334,
+              "sources": 131,
+              "traffic_weighted": 0.20754803104383496
+            },
+            "recall@20": {
+              "macro": 0.31759384000415064,
+              "sources": 131,
+              "traffic_weighted": 0.27755857412635443
+            },
+            "recall@5": {
+              "macro": 0.2606690267684421,
+              "sources": 131,
+              "traffic_weighted": 0.1436909152481353
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.6571309320073698,
+              "sources": 93,
+              "traffic_weighted": 0.5311087567640054
+            },
+            "mass_recall@10": {
+              "macro": 0.9200359462145608,
+              "sources": 93,
+              "traffic_weighted": 0.8582910471903239
+            },
+            "mass_recall@20": {
+              "macro": 0.968149847104983,
+              "sources": 93,
+              "traffic_weighted": 0.9508158403082285
+            },
+            "mass_recall@5": {
+              "macro": 0.8516754191172489,
+              "sources": 93,
+              "traffic_weighted": 0.7363853315251491
+            },
+            "mrr@10": {
+              "macro": 0.967741935483871,
+              "sources": 93,
+              "traffic_weighted": 0.9871148248519522
+            },
+            "ndcg@10": {
+              "macro": 0.9296752976154632,
+              "sources": 93,
+              "traffic_weighted": 0.9442149603957743
+            },
+            "recall@10": {
+              "macro": 0.8539378157438186,
+              "sources": 93,
+              "traffic_weighted": 0.6682905251409653
+            },
+            "recall@20": {
+              "macro": 0.9311003396678513,
+              "sources": 93,
+              "traffic_weighted": 0.8339673658076141
+            },
+            "recall@5": {
+              "macro": 0.7527019263468633,
+              "sources": 93,
+              "traffic_weighted": 0.4958895459888666
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        },
+        "adaptive_fusion": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.2360773996880986,
+              "sources": 131,
+              "traffic_weighted": 0.1697042175198291
+            },
+            "mass_recall@10": {
+              "macro": 0.32763885688170385,
+              "sources": 131,
+              "traffic_weighted": 0.2993853718500307
+            },
+            "mass_recall@20": {
+              "macro": 0.3428967285946164,
+              "sources": 131,
+              "traffic_weighted": 0.34617086662569146
+            },
+            "mass_recall@5": {
+              "macro": 0.30355611624293877,
+              "sources": 131,
+              "traffic_weighted": 0.24393362015980333
+            },
+            "mrr@10": {
+              "macro": 0.6919302071973827,
+              "sources": 131,
+              "traffic_weighted": 0.9689375713407675
+            },
+            "ndcg@10": {
+              "macro": 0.461591359253468,
+              "sources": 131,
+              "traffic_weighted": 0.6743655357852991
+            },
+            "recall@10": {
+              "macro": 0.296635321855433,
+              "sources": 131,
+              "traffic_weighted": 0.20782129934783466
+            },
+            "recall@20": {
+              "macro": 0.3212429218437989,
+              "sources": 131,
+              "traffic_weighted": 0.2802041982091429
+            },
+            "recall@5": {
+              "macro": 0.2619412913994854,
+              "sources": 131,
+              "traffic_weighted": 0.14362740367263846
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.6621166919148529,
+              "sources": 93,
+              "traffic_weighted": 0.532457919323031
+            },
+            "mass_recall@10": {
+              "macro": 0.9384751148194259,
+              "sources": 93,
+              "traffic_weighted": 0.867497432279763
+            },
+            "mass_recall@20": {
+              "macro": 0.9767604375914603,
+              "sources": 93,
+              "traffic_weighted": 0.9532167167276083
+            },
+            "mass_recall@5": {
+              "macro": 0.8557032117797002,
+              "sources": 93,
+              "traffic_weighted": 0.7363643756662118
+            },
+            "mrr@10": {
+              "macro": 0.9746543778801843,
+              "sources": 93,
+              "traffic_weighted": 0.9889474986019702
+            },
+            "ndcg@10": {
+              "macro": 0.936876262836249,
+              "sources": 93,
+              "traffic_weighted": 0.9449490309654142
+            },
+            "recall@10": {
+              "macro": 0.8718162932997153,
+              "sources": 93,
+              "traffic_weighted": 0.6718289048442803
+            },
+            "recall@20": {
+              "macro": 0.9410793453365122,
+              "sources": 93,
+              "traffic_weighted": 0.8365437042051763
+            },
+            "recall@5": {
+              "macro": 0.7544940410422036,
+              "sources": 93,
+              "traffic_weighted": 0.4956783478892312
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        },
+        "topology_tie": {
+          "all": {
+            "expected_rr@10": {
+              "macro": 0.2360773996880986,
+              "sources": 131,
+              "traffic_weighted": 0.1697042175198291
+            },
+            "mass_recall@10": {
+              "macro": 0.32763885688170385,
+              "sources": 131,
+              "traffic_weighted": 0.2993853718500307
+            },
+            "mass_recall@20": {
+              "macro": 0.3428967285946164,
+              "sources": 131,
+              "traffic_weighted": 0.34617086662569146
+            },
+            "mass_recall@5": {
+              "macro": 0.30355611624293877,
+              "sources": 131,
+              "traffic_weighted": 0.24393362015980333
+            },
+            "mrr@10": {
+              "macro": 0.6919302071973827,
+              "sources": 131,
+              "traffic_weighted": 0.9689375713407675
+            },
+            "ndcg@10": {
+              "macro": 0.461591359253468,
+              "sources": 131,
+              "traffic_weighted": 0.6743655357852991
+            },
+            "recall@10": {
+              "macro": 0.296635321855433,
+              "sources": 131,
+              "traffic_weighted": 0.20782129934783466
+            },
+            "recall@20": {
+              "macro": 0.3212429218437989,
+              "sources": 131,
+              "traffic_weighted": 0.2802041982091429
+            },
+            "recall@5": {
+              "macro": 0.2619412913994854,
+              "sources": 131,
+              "traffic_weighted": 0.14362740367263846
+            }
+          },
+          "conditional": {
+            "expected_rr@10": {
+              "macro": 0.6621166919148529,
+              "sources": 93,
+              "traffic_weighted": 0.532457919323031
+            },
+            "mass_recall@10": {
+              "macro": 0.9384751148194259,
+              "sources": 93,
+              "traffic_weighted": 0.867497432279763
+            },
+            "mass_recall@20": {
+              "macro": 0.9767604375914603,
+              "sources": 93,
+              "traffic_weighted": 0.9532167167276083
+            },
+            "mass_recall@5": {
+              "macro": 0.8557032117797002,
+              "sources": 93,
+              "traffic_weighted": 0.7363643756662118
+            },
+            "mrr@10": {
+              "macro": 0.9746543778801843,
+              "sources": 93,
+              "traffic_weighted": 0.9889474986019702
+            },
+            "ndcg@10": {
+              "macro": 0.936876262836249,
+              "sources": 93,
+              "traffic_weighted": 0.9449490309654142
+            },
+            "recall@10": {
+              "macro": 0.8718162932997153,
+              "sources": 93,
+              "traffic_weighted": 0.6718289048442803
+            },
+            "recall@20": {
+              "macro": 0.9410793453365122,
+              "sources": 93,
+              "traffic_weighted": 0.8365437042051763
+            },
+            "recall@5": {
+              "macro": 0.7544940410422036,
+              "sources": 93,
+              "traffic_weighted": 0.4956783478892312
+            }
+          },
+          "eligible_mass": 29722,
+          "eligible_pairs": 601,
+          "empty_candidates": 0,
+          "label_mass": 81350,
+          "label_pairs": 1765,
+          "mass_candidate_coverage": 0.365359557467732,
+          "no_observable_labels": 69,
+          "pair_candidate_coverage": 0.34050991501416433,
+          "q_all": 131,
+          "q_conditional": 93,
+          "queries": 200,
+          "service_coverage": 1.0
+        }
+      }
+    }
+  },
+  "test_read_ns": 1796779768504227000
+}

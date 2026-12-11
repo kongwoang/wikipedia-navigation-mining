@@ -1,0 +1,76 @@
+{
+  "code_sha256": "d22815bdb95c02c6a4e1f1a38ea6005eac15941d025206ae892399ce16777c57",
+  "data_sha256": "687c80cfe3cf252e17c00ed50b8eb655a3b37e08fa02fdd65c4864cdf9359dd8",
+  "files": {
+    "features.json.gz": "56828f11d551b48e82e561805ff998278df716c833c94af0d150baae28e7b3a6",
+    "ranks.json.gz": "bf6b435cdb2ca6c816c40b351e569308b18d1ecee6b97815e9d5c44ce7b3020c",
+    "sources.json": "256c90d2e6aaee8ff1049e0c411b5366bd0ef0dbc63cb177fa081c8045f8f115",
+    "validation.json.gz": "49aea0a7d0fe7e7cf88aaab86087b234023ef56f920022283c1535ceaf61349e",
+    "validation_trials.csv": "d477550a692e3ca99a4049c9b99625c76616fad5035eb9415f988b9e2584e037"
+  },
+  "frozen_at_ns": 1796783410526396000,
+  "graphs": {
+    "new_sources": {
+      "edges": 553354,
+      "nodes": 17391,
+      "ppr_max_residual": 9.994059080470968e-09
+    },
+    "original": {
+      "edges": 574598,
+      "nodes": 18065,
+      "ppr_max_residual": 9.875569291256415e-09
+    }
+  },
+  "protocol_sha256": "a78befa6e1bc79fde23927b0176b675355b619d83950400991625aea18c38449",
+  "selected": {
+    "click_popularity": 1.0,
+    "click_position": 10.0,
+    "click_shuffled_position": 10.0
+  },
+  "validation_audit": {
+    "duplicate_key_groups": 0,
+    "file": "clickstream-viwiki-2026-06.tsv.gz",
+    "input_sha256": "ee78b55ab2c9ca97d90eec05e069a3d03c0df9e3ddf421910b93b2e5ddb12fc1",
+    "ledger": {
+      "kept": {
+        "mass": 4928479,
+        "rows": 142351
+      },
+      "non_link": {
+        "mass": 29800462,
+        "rows": 245041
+      },
+      "self_loop": {
+        "mass": 60,
+        "rows": 4
+      },
+      "unmapped": {
+        "mass": 154528,
+        "rows": 3191
+      }
+    },
+    "types": [
+      {
+        "mass": 106973,
+        "max": 754,
+        "min": 10,
+        "rows": 3828,
+        "type": "other"
+      },
+      {
+        "mass": 29693489,
+        "max": 658664,
+        "min": 10,
+        "rows": 241213,
+        "type": "external"
+      },
+      {
+        "mass": 5083067,
+        "max": 10679,
+        "min": 10,
+        "rows": 145546,
+        "type": "link"
+      }
+    ]
+  }
+}

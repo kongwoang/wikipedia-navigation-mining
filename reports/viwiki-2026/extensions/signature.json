@@ -1,0 +1,32 @@
+{
+  "config": "725125611a22420204107bffa19fb1918a7679a42e073e1c9716d398900fd4f4",
+  "extension_code": {
+    "extension_data": "d9a95be8e31fc8f574f5cd87cc438061340b9a78273f9bd618a0e57454484b71",
+    "extension_experiment": "d1ae71f833cc465e96497b213c651f00a6635a072c918cd676fc53ead292076b",
+    "extension_models": "05be399ee712d69f14e684daa4092e63204b5e75c57ca62504ecbe25d6944980",
+    "vi_robustness": "fadadd755ed98c07f89418a9ef5334256ccebe1fba4a63585ace9ef0aca956ed"
+  },
+  "main_freeze": "57acc8ae7fd144fe3a7632f778ca5bf285db90d9c1a347851e1cc989cf716297",
+  "main_signature": {
+    "code": "38d97da6687133ec2c9aac78489a693c24c481fb497d87f71655ffe4c0b9d2d7",
+    "config": "725125611a22420204107bffa19fb1918a7679a42e073e1c9716d398900fd4f4",
+    "data": "ddbcc07e18268413be0528b953ec9f094f268c1bd7800c0950b5a184631ef714",
+    "dependencies": {
+      "duckdb": "1.5.6",
+      "gensim": "4.4.0+wnm2",
+      "numpy": "2.3.5",
+      "scipy": "1.16.3"
+    },
+    "dependency_lock": "ad122f47863f58b76abadc96ca2367522b5228b0d0da806f11f12efe3f3fb420",
+    "native_patch_installer": "1d8257e463bf4012364a7cb7b69e6106d1de02f38ef83cafd5b849302789a88c",
+    "python": "3.13.13",
+    "run_protocol": "01cb6b69863f7e75c712e9284c7a7bd7eca124d22c81548023fa7c448ffc7edc"
+  },
+  "prepared": "ddbcc07e18268413be0528b953ec9f094f268c1bd7800c0950b5a184631ef714",
+  "protocol": "01cb6b69863f7e75c712e9284c7a7bd7eca124d22c81548023fa7c448ffc7edc",
+  "rolling_tests": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ]
+}

@@ -34,6 +34,8 @@ def generate(prepared: Path, run: Path, output: Path):
     predictions=read('predictions.json'); diagnostics=read('model_diagnostics.json')
     freeze=read('freeze.json'); contrasts=read('paired_comparisons.json')
     data=load_study(prepared); n=len(data.ids); idx={node:i for i,node in enumerate(data.ids)}
+    protocol=data.manifest['protocol']
+    train_months=protocol['train_months']
     con=connection(prepared/'study.duckdb')
     train_pairs={(str(s),str(t)):int(count) for s,t,count in con.execute(
         'SELECT t.s,t.t,t.n FROM train t JOIN queries q ON t.s=q.s').fetchall()}
@@ -71,7 +73,7 @@ def generate(prepared: Path, run: Path, output: Path):
     save_table(tables/'selected_parameters.csv',[{'model':name,'parameters':json.dumps(params,sort_keys=True)}
                                                 for name,params in freeze['selected'].items()])
     fig,axs=plt.subplots(1,2,figsize=(10,3.7))
-    ccdf(axs[0],data.counts.data,'Sample transition counts'); axs[0].set_xlabel('Published train count (sum Jan–Mar)')
+    ccdf(axs[0],data.counts.data,'Sample transition counts'); axs[0].set_xlabel(f'Published train count ({train_months[0]} to {train_months[-1]})')
     ccdf(axs[1],data.features['traffic'],'Full-graph traffic of sampled nodes'); axs[1].set_xlabel('Observed outgoing training mass')
     finish('01_traffic_tail','Training traffic and transition count tails; nodes/edges in induced sample, not a population estimate.')
     degree=np.asarray(data.adjacency.sum(axis=1)).ravel()
@@ -79,11 +81,11 @@ def generate(prepared: Path, run: Path, output: Path):
     fig,axs=plt.subplots(1,2,figsize=(10,3.7))
     ccdf(axs[0],degree,'Induced out-degree'); ccdf(axs[0],indegree,'Induced in-degree'); axs[0].legend(); axs[0].set_xlabel('Degree')
     axs[1].scatter(data.features['out_degree_full'],degree,s=3,alpha=.3)
-    axs[1].set(xscale='log',yscale='log',xlabel='Full historical out-degree',ylabel='Induced out-degree')
+    axs[1].set(xscale='log',yscale='log',xlabel='Reference graph out-degree',ylabel='Induced out-degree')
     finish('02_graph_degree_boundary','Induced graph degree distributions and boundary loss; query nodes retain all eligible outgoing links.')
     fig,axs=plt.subplots(1,2,figsize=(10,3.7))
     axs[0].scatter(data.features['in_degree_full']+1,data.features['popularity']+1,s=3,alpha=.25)
-    axs[0].set(xscale='log',yscale='log',xlabel='Full in-degree + 1',ylabel='Training inbound mass + 1')
+    axs[0].set(xscale='log',yscale='log',xlabel='Reference graph in-degree + 1',ylabel='Training inbound mass + 1')
     top=[]
     for s in data.queries:
         vals=data.counts[s].data; top.append(float(vals.max()/vals.sum()) if vals.size else np.nan)
@@ -192,7 +194,7 @@ def generate(prepared: Path, run: Path, output: Path):
     axs[0].invert_yaxis()
     values=[results[first_month][model]['all']['ndcg@10']['macro'] for model in MAIN]
     axs[1].barh(positions,values,color='#d78533')
-    axs[1].set(xlim=(0,1),xlabel='May full macro NDCG@10')
+    axs[1].set(xlim=(0,1),xlabel=f'{first_month} full macro NDCG@10')
     finish('09_cost_accuracy','Selected configuration cost excludes tuning and ingestion; score fusion includes both component computations; shared data preparation is excluded for all models.')
     save_table(tables/'runtime.csv',costs)
     graph_stats={'nodes':n,'edges':int(data.adjacency.nnz),'dangling_nodes':int((degree==0).sum()),
@@ -237,7 +239,7 @@ def generate(prepared: Path, run: Path, output: Path):
     save_table(tables/'group_coverage.csv',group_audit)
     save_table(tables/'subgroup_paired_bootstrap.csv',group_contrasts)
     # Training distributions only, including all observed targets of frozen queries.
-    monthly={m:{} for m in ('2018-01','2018-02','2018-03')}
+    monthly={m:{} for m in train_months}
     for m,source,target,count in con.execute('SELECT t.month,t.s,t.t,t.n FROM train_monthly t JOIN queries q ON t.s=q.s').fetchall():
         monthly[m].setdefault(str(source),{})[str(target)]=int(count)
     concentration=[]; drift=[]
@@ -246,7 +248,7 @@ def generate(prepared: Path, run: Path, output: Path):
         mass=sum(counts)
         concentration.append({'source':source,'train_mass':mass,'observed_destinations':len(counts),
             **{f'top{k}_share':sum(counts[:k])/mass if mass else None for k in (1,5,10)}})
-        for first,last in (('2018-01','2018-02'),('2018-02','2018-03')):
+        for first,last in zip(train_months,train_months[1:]):
             a,b=monthly[first].get(source,{}),monthly[last].get(source,{})
             if not a or not b: continue
             keys=sorted(a.keys()|b.keys()); pa=np.array([a.get(k,0) for k in keys],float); pb=np.array([b.get(k,0) for k in keys],float)
@@ -309,7 +311,8 @@ def generate(prepared: Path, run: Path, output: Path):
         cases.append({'reason':'Fixed_hash_example','source':source,'title':data.titles[idx[source]],'selection_value':None})
     write_json(output/'case_selection.json',cases)
     write_json(output/'absent_case_categories.json',absent_cases)
-    payload={'scope':data.manifest['scope'],'snapshot':'2018-03-01','train':['2018-01','2018-02','2018-03'],
+    payload={'scope':data.manifest['scope'],'edition':protocol.get('edition','eswiki'),'snapshot':protocol['snapshot'],'train':train_months,
+             'validation':protocol['validation_month'],
              'months':list(results),'models':MAIN,'cases':cases,'queries':[]}
     for s in data.queries:
         node=data.ids[s]; candidates={data.ids[i] for i in data.candidates(s)}

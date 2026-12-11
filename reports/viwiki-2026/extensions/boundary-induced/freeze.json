@@ -1,0 +1,41 @@
+{
+  "predictions_sha256": "b9c8fb8b01627ade5ec283cb3b63cfff8f6bfb799d89a282ec9fb35ec8a657e7",
+  "scope": {
+    "candidates_identical": true,
+    "edges": 152184,
+    "exploratory": true,
+    "graph": "induced",
+    "nodes": 3772,
+    "validation_tau": {
+      "10.0": 0.4988959391295596,
+      "100.0": 0.4988959391295596,
+      "1000.0": 0.4949513121755469
+    }
+  },
+  "selected": {
+    "M1B_backoff": {
+      "eta": 0.0,
+      "mu": 10.0
+    },
+    "M3_ppr_h": {
+      "damping": 0.15,
+      "mode": "H",
+      "mu": 100.0
+    },
+    "M4C_ppr_c": {
+      "damping": 0.15,
+      "mode": "C",
+      "mu": 100.0
+    },
+    "M4H_ppr_wh": {
+      "damping": 0.15,
+      "mode": "WH",
+      "mu": 100.0
+    },
+    "M6B_fusion": {
+      "lambda": 1.0
+    },
+    "adaptive_tau": 10.0
+  },
+  "time_ns": 1796779768480772000
+}

@@ -1,0 +1,663 @@
+\documentclass[a4paper,12pt]{extreport}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usepackage[a4paper,left=25mm,right=20mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newpxmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[justification=centering,font=small]{caption}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage[skip=8pt plus 1pt,indent=20pt]{parskip}
+\usepackage[nottoc]{tocbibind}
+\usepackage{xurl}
+\usepackage[unicode]{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    citecolor=black,
+    urlcolor=blue,
+    linkcolor=black,
+    pdftitle={Wikipedia Navigation Mining},
+    pdfauthor={Pham Cong Hoang, Nguyen Hoang Quan, Doan Hai Dang, Nguyen Ba Dat},
+    pdfsubject={IT4868E Web Mining Project Progress Report}
+}
+\graphicspath{{report_assets/}}
+\setcounter{tocdepth}{1}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\titleformat{\chapter}[display]{\normalfont\bfseries}
+    {\large\chaptertitlename\ \thechapter}{5pt}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\renewcommand{\bibname}{References}
+\setlength{\emergencystretch}{1.4em}
+\urlstyle{same}
+
+\newcommand{\projecturl}{https://github.com/kongwoang/wikipedia-navigation-mining}
+\newcommand{\evidencelink}[2]{\href{\projecturl/blob/01694cf/#1}{#2}}
+\newcommand{\member}[2]{%
+    \parbox{7cm}{\centering
+        {\large\textbf{#1}}\\
+        Student ID: #2}}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+    {\Large \textbf{HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY}}\\[4pt]
+    {\large School of Information and Communications Technology}\\[2pt]
+    \rule{12cm}{0.4pt}\\[1.4cm]
+
+    \includegraphics[width=0.70\textwidth]{logo-soict-hust-1-1.png}\\[1.4cm]
+
+    {\fontsize{30pt}{34pt}\selectfont \textbf{PROJECT PROGRESS REPORT}}\\[0.4cm]
+    {\fontsize{17pt}{21pt}\selectfont WEB MINING -- IT4868E}\\[0.8cm]
+    {\fontsize{23pt}{28pt}\selectfont \textbf{Wikipedia Navigation Mining}}\\[1.6cm]
+
+    \begin{tabular}{cc}
+        \member{Pham Cong Hoang}{202416698} & \member{Nguyen Hoang Quan}{202416738} \\[0.9cm]
+        \member{Doan Hai Dang}{202416669} & \member{Nguyen Ba Dat}{202400097}
+    \end{tabular}
+
+    \vfill
+    {\Large \textbf{Lecturer}}\\[6pt]
+    {\large \textbf{Dr. Nguyen Kiem Hieu}}
+    \vfill
+    {\large Hanoi, 22 November 2026}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+A Wikipedia article can link to many pages, but readers tend to follow some
+links more often than others. This project asks whether the pattern of links
+between articles adds useful information beyond past clicks when ranking which
+article readers are likely to visit next. It uses monthly public click counts
+from Spanish Wikipedia and an independently acquired historical hyperlink graph.
+
+We built a benchmark that gives each ranking method the same set of destination
+articles, tunes methods on one month, and evaluates them on later months. On
+127 source articles with published labels in May 2018, local click frequency
+achieved 0.8991 on the main ranking metric, normalized discounted cumulative
+gain at rank 10 (NDCG@10). A hyperlink-only walk achieved 0.3126. Combining the
+two signals scored 0.9034, a gain of 0.00429 with a 95\% confidence interval
+of $[-0.00076,\,0.01035]$. The link graph helped find some destinations that
+had no published training count, while the average benefit of combining the
+signals remains uncertain.
+
+The ranking benchmark, robustness experiments, and reproducibility checks are
+complete. A separate crawler audit on 20 Spanish Wikipedia articles identified
+and corrected two extraction errors. The next technical milestone is to audit
+the crawler on a small set of Vietnamese Wikipedia pages and use the findings
+to guide a larger crawl. The interactive demo still needs a rehearsal.
+
+\noindent\textbf{Keywords.} Wikipedia navigation, hyperlink graph, Clickstream,
+next-article ranking, Personalized PageRank.
+
+\begingroup
+\fontsize{10.5pt}{12pt}\selectfont
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+
+\clearpage
+\begingroup
+\let\clearpage\relax
+\listoffigures
+\listoftables
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{@{}ll@{}}
+API & Application Programming Interface \\
+CI & Confidence Interval \\
+DOM & Document Object Model \\
+HITS & Hyperlink-Induced Topic Search \\
+HTML & HyperText Markup Language \\
+MRR & Mean Reciprocal Rank \\
+NDCG & Normalized Discounted Cumulative Gain \\
+PPR & Personalized PageRank \\
+\end{tabular}
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+\label{chap:intro}
+
+\section{Background and Motivation}
+
+Suppose a reader is on \emph{Danza posmoderna}, the Spanish Wikipedia article
+on postmodern dance. The article links to \emph{Danza contempor\'anea}
+(contemporary dance) and to \emph{Merce Cunningham}, among other pages. To
+place a short list of links at the top of a recommendation panel, we need a
+way to decide which destinations to put first. The project studies that
+ranking decision using historical Wikipedia data.
+
+Two signals can guide the ranking. \emph{Click history} records which
+source-to-destination transitions appeared in earlier months. \emph{Hyperlink
+structure}, also called topology, describes how articles are linked. Even
+when the public click data provide no count for a particular transition,
+other links in the network may help place that destination in the list.
+
+\section{Problem Statement}
+
+The input is one source article. The output is an ordered list of up to $K$
+articles linked from that source. For evaluation, a destination is relevant
+if the public Clickstream reports a transition to it from that source in a
+later month. The data aggregate transitions across readers. The ranking is
+therefore associated with the current article, with the same ordered list
+for everyone on that article.
+
+\section{Objectives and Contributions}
+
+\begin{enumerate}
+    \item Build a historical benchmark with shared candidate lists and separate
+    months for model selection and evaluation.
+    \item Compare frequency, hyperlink structure, and their combination. Examine
+    which transitions benefit and whether gains persist across months and graph sizes.
+    \item Build and audit a crawler so that the links extracted from a page can
+    be traced to the captured HTML and its article revision.
+\end{enumerate}
+
+\section{Report Organization}
+
+Chapter~\ref{chap:background} introduces the graph concepts and related
+studies. Chapters~\ref{chap:data}--\ref{chap:setup} describe the input data,
+ranking methods, and evaluation. Chapters~\ref{chap:results}--\ref{chap:conclusion}
+present the findings, their limits, and the project status.
+
+\chapter{Background and Related Work}
+\label{chap:background}
+
+\section{How Links and Clicks Represent Navigation}
+
+A directed graph represents each article as a node and each hyperlink from
+article $u$ to article $v$ as an edge $u\to v$. The link may exist in one
+direction. Out-degree is the number of different destinations an article
+links to. A ranking method can use the immediate outgoing links to determine
+which articles are eligible and use longer paths through the graph to score
+those articles.
+
+Click counts describe observed use of particular links. For
+\emph{Danza posmoderna}, the January--March data record 62 transitions
+to \emph{Danza contempor\'anea} and no published count to \emph{Merce
+Cunningham}. The graph still lists both as outgoing links. The second
+transition could be absent from the published counts for a variety of reasons,
+including the suppression of low-frequency counts.
+
+\section{Related Work on Wikipedia Navigation}
+
+Dimitrov et al. studied link properties associated with Wikipedia clicks and
+used navigation data to weight PageRank \cite{dimitrov}. Arora et al. compared
+real navigation sequences with synthetic sequences built from public Clickstream
+counts \cite{arora}. Our benchmark uses the public aggregates to score a list
+from a single current article. Holding the candidate set fixed lets us ask
+whether link structure improves rankings when a strong click-frequency baseline
+already has access to the same eligible links.
+
+\section{Link Analysis Methods}
+
+HITS scores pages by the links they receive from hubs, which are pages that link
+to authorities \cite{hits}. Personalized PageRank starts from one article and
+repeatedly follows links or restarts at that article. This gives a score for
+proximity to the source through the network \cite{ppr}. Node2Vec uses sequences
+of nodes visited by random walks to learn a vector for each node \cite{node2vec}.
+These methods capture different kinds of structural relationships. Their value
+for future navigation is measured by the same held-out click labels.
+
+\chapter{Dataset and Preprocessing}
+\label{chap:data}
+
+\section{Historical Datasets}
+
+\textbf{Wikimedia Clickstream} provides monthly counts keyed by the previous
+article, destination, and transition type \cite{clickstream}. We used Spanish
+Wikipedia files from 2018 and retained transitions marked as internal links.
+Counts from earlier months supply the input signal. Counts from held-out
+months supply the evaluation labels.
+
+\textbf{WikiLinkGraphs} provides the hyperlink snapshot dated 1 March 2018
+\cite{wikilinkgraphs}. This snapshot supplies possible destinations for both
+click-based and graph-based methods. Its edges come from Wikipedia article
+links, so their inclusion is independent of whether a transition appears in
+Clickstream.
+
+\section{Preprocessing and Candidate Construction}
+
+We mapped article titles to identifiers at the historical snapshot, resolved
+redirects using events up to that date, and recorded ambiguous duplicates
+and mapping losses. We deduplicated directed links and removed self-links.
+The canonical graph contains 2,077,467 articles and 36,333,722 directed edges.
+
+The benchmark sampled 200 source articles with historical out-degree between
+5 and 500. The sample has 50 sources in each January--March click-count range
+($0$, $1$--$99$, $100$--$999$, and $\geq 1{,}000$). The main graph computations
+use an induced subgraph of 8,094 nodes and 319,694 edges. All historical
+outgoing destinations of the 200 sources were retained. Some outgoing links
+of intermediate nodes were lost at the subgraph boundary, which motivates
+the full-graph check in Chapter~\ref{chap:results}.
+
+\section{Training, Validation, and Test Split}
+
+\begin{table}[H]
+\centering
+\caption{Time split of the main historical benchmark.}
+\label{tab:split}
+\small
+\begin{tabularx}{\textwidth}{@{}llY@{}}
+\toprule
+Stage & Period in 2018 & Use \\
+\midrule
+Training & January--March & Build click-frequency scores and fit models. \\
+Validation & April & Select settings using the same metric planned for test. \\
+Primary test & May & Evaluate the frozen rankings on future transitions. \\
+Later test & June & Evaluate the same rankings against a later month's labels. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Crawler and Extraction Audit}
+
+Spanish Wikipedia was selected for the benchmark because a historical link
+snapshot and the required monthly click files were available for the study
+period. We used the same edition for the 2026 crawl so we could select pages
+across the benchmark's training-traffic and historical out-degree ranges.
+The 20-page scope made it practical to compare API and HTML revisions and
+review individual link contexts. \cite{benchmark,audit}
+
+The MediaWiki API supplied links and revision IDs. An HTML parser retained
+links from the article body and recorded anchor text, link context, and
+response hashes. The API and HTML captures matched on article revision for all 20
+source pages. API extraction returned 1,397 directed edges, and the corrected
+HTML body extraction returned 1,049. The difference reflects the different
+link scopes of the API and the main-body parser. The 2018 ranking benchmark
+uses the archived hyperlink snapshot described above. \cite{audit}
+
+A review of 120 link occurrences found two false positives. One was a link
+in a page indicator above an article and the other was a Wikispecies icon in
+an authority-control block. The project corrected the affected rules and
+reparsed the same saved responses. The result is a regression check against
+agent labels for those occurrences. Independent human labels and a fresh
+sample are still needed to measure extraction accuracy on new pages.
+
+\begin{table}[H]
+\centering
+\caption{Extraction outcomes on the same 120 agent-reviewed link occurrences.}
+\label{tab:crawl}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Parser & True positive & False positive & True negative & False negative \\
+\midrule
+Before correction & 38 & 2 & 80 & 0 \\
+After correction & 38 & 0 & 82 & 0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\chapter{Implemented Ranking Methods}
+\label{chap:methods}
+
+\section{Shared Ranking Pipeline}
+
+For each source $u$, we retrieve its historical outgoing destinations $C(u)$.
+Each method scores the same destinations. We sort the scores using a fixed
+rule for ties and save the highest-ranked links. This setup isolates the
+effect of how each method scores the links.
+
+\section{Reference Methods and Local Markov}
+
+\textbf{Uniform} gives each candidate the same score. \textbf{Global
+Popularity} orders candidates by total training clicks from all sources.
+
+\textbf{Local Markov} scores each destination by its share of published
+clicks from the current article. It ranks contemporary dance first because
+that destination has the only published training count in the example.
+If no eligible destination has a count, it uses global popularity.
+
+\section{Hyperlink Methods}
+
+\textbf{HITS-global} gives every destination its authority score computed on
+one fixed graph. This score stays the same across source articles.
+
+\textbf{Personalized PageRank on hyperlinks (PPR-H)} runs a walk from the
+source. At each step it either follows a uniformly chosen
+outgoing link or returns to the source. Its score measures how much time the
+walk spends at each destination after the probabilities stabilize.
+
+\textbf{Node2Vec-H} learns embeddings, which are short numeric vectors, from
+biased walks on the same graph. It scores a destination by the cosine
+similarity between its vector and the source vector.
+
+\section{Score Fusion}
+
+Fusion scales the behavior and PPR-H scores over the shared candidates, then
+adds the two scores with weights $\lambda$ and $1-\lambda$. April validation
+selected equal weights and zero count smoothing. With zero smoothing, the
+behavior scores have the same order as local Markov. \cite{benchmark}
+
+\chapter{Experimental Setup}
+\label{chap:setup}
+
+\section{Benchmark Protocol and Settings}
+
+We selected settings on April macro full NDCG@10 and saved the predictions
+before scoring May and June. PPR-H selected a continuation probability of
+0.15. Node2Vec-H selected 32 dimensions, return parameter $p=0.5$, outward
+parameter $q=2$, and the fixed seed 17 for the main runs. Additional seeds
+checked sensitivity. The later rolling experiment advanced the training and
+validation periods to test July, August, and September in sequence. Each
+rolling test used the fixed March hyperlink snapshot. \cite{benchmark,extensions}
+
+\section{Evaluation Metrics}
+
+\textbf{Recall@$K$} measures the fraction of published future destinations
+that appear in the first $K$ recommendations. If the test month reports two
+destinations and only one appears in the top 10, Recall@10 is $0.5$ for that
+source. We report $K=5,10,20$. \textbf{Mean Reciprocal Rank (MRR@10)} averages
+the reciprocal of the first relevant rank, with a contribution of zero when
+none appears in the first ten positions.
+
+\textbf{NDCG@10} also rewards ranking more frequently visited destinations
+nearer the top. We give a destination with $n$ published future clicks gain
+$\log_2(1+n)$, discount that gain by its rank, and divide by the gain of an
+ideal top-ten ordering. The \emph{full} ideal ordering includes all published
+future destinations for that source, even if a destination falls outside the
+historical candidates. In the \emph{macro} average, each source with at least
+one published future transition contributes equally. The traffic-weighted
+average gives higher weight to sources with more published future clicks.
+
+A paired bootstrap resampled source articles 2,000 times to estimate a 95\%
+confidence interval for the fusion gain. Each resample uses the same source
+articles for both methods, so the interval concerns the difference in their
+scores. \cite{benchmark}
+
+\section{Hardware, Software, and Reproducibility}
+
+The ranking pipeline uses Python, DuckDB, SciPy sparse matrices, and Gensim.
+The main validation and test run took 245.32 seconds on macOS arm64, with
+about 1.82~GiB peak resident memory. The measured interval starts after data
+preparation and dependency builds. Frozen prediction files and test labels
+allow the score tables to be verified without fitting the models again.
+\cite{verification}
+
+\chapter{Results}
+\label{chap:results}
+
+\section{Overall Quantitative Results}
+
+Of the 200 sampled sources, 127 had published future labels in May and 122 in
+June. The historical candidates accounted for 95.54\% of published evaluation
+click mass in May and 94.07\% in June. Table~\ref{tab:may} compares the main
+methods on the May split, with one vote per source article in each mean.
+
+\begin{table}[H]
+\centering
+\caption{May 2018 results on 127 source articles. All metrics are macro averages over full observable labels.}
+\label{tab:may}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Recall@5 & Recall@10 & Recall@20 & MRR@10 & NDCG@10 \\
+\midrule
+Uniform           & 0.1825 & 0.3547 & 0.5677 & 0.3463 & 0.2518 \\
+Global Popularity & 0.1310 & 0.2818 & 0.5135 & 0.2436 & 0.2008 \\
+Local Markov      & 0.6436 & 0.7748 & \textbf{0.8658} & 0.9539 & 0.8991 \\
+HITS-global       & 0.1228 & 0.2138 & 0.4382 & 0.1553 & 0.1401 \\
+PPR-H             & 0.2314 & 0.4122 & 0.6123 & 0.4161 & 0.3126 \\
+Node2Vec-H        & 0.3301 & 0.5457 & 0.7153 & 0.5582 & 0.4510 \\
+Score fusion      & \textbf{0.6516} & \textbf{0.7811} & 0.8602 & \textbf{0.9541} & \textbf{0.9034} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The paired fusion gain over the behavior baseline was $+0.00429$ in May
+(95\% CI $[-0.00076,\,0.01035]$). In June it was $+0.00373$
+(95\% CI $[-0.00019,\,0.00995]$). Both ranges include zero, so the evidence
+for an average gain remains uncertain. With sources weighted by observed
+traffic, June NDCG@10 was 0.9251 for local Markov and 0.9178 for fusion.
+\cite{benchmark}
+
+\section{Full-Graph Comparison}
+
+In the full-graph check, the source articles, candidate lists, and damping
+were fixed while PPR-H could walk through the full historical graph. Its May
+score rose from 0.3126 to 0.3220, with local Markov at 0.8991 on the same
+panel. PPR-H on the original graph also scored above five rewired controls
+in both May and June. The controls preserved article degrees and query
+candidate lists, providing evidence that the arrangement of links contributes
+to graph ranking beyond node degree. \cite{extensions}
+
+\clearpage
+\section{Rolling Evaluation}
+
+A separate rolling experiment allowed topology to reorder only candidates
+with equal local training counts. The paired intervals for this tie-break
+comparison with local Markov include zero in all three test months
+(Figure~\ref{fig:rolling}). \cite{extensions}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{rolling-intervals.png}
+    \caption{Change in macro full NDCG@10 from breaking equal-count ties with
+    hyperlink structure. Dots are mean gains over local Markov and bars are
+    paired 95\% confidence intervals.}
+    \label{fig:rolling}
+\end{figure}
+
+\section{Examples of Gains and Losses}
+
+Table~\ref{tab:example} revisits \emph{Danza posmoderna}. Both Markov and
+fusion put contemporary dance first. Fusion also placed \emph{Merce
+Cunningham} fifth, where Markov left it outside the top ten. The source's
+NDCG@10 rose from 0.6805 to 0.8764. The reverse occurred for \emph{Tragacete}.
+Fusion moved a destination with 12 future clicks out of the top ten and the
+source's NDCG@10 fell from 0.8616 to 0.7353. These examples illustrate two
+ways in which changing lower ranks affects the score. \cite{benchmark}
+
+\begin{table}[H]
+\centering
+\caption{Two published May destinations for the source article Danza posmoderna.}
+\label{tab:example}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Destination & Training clicks & May clicks & Markov rank & Fusion rank \\
+\midrule
+Danza contempor\'anea & 62 & 44 & 1 & 1 \\
+Merce Cunningham & No public count & 16 & Outside top 10 & 5 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\chapter{Discussion}
+\label{chap:discussion}
+
+\section{Why Local Click History Performs Well}
+
+Local click history directly measures how often a destination was reached from
+the current article. Earlier traffic was concentrated. Among sources with
+published training observations, the median share of published clicks going
+to the top destination was about 50\%. Graph scores measure broader relationships
+such as authority or proximity, which can assign high scores to destinations
+that receive few published clicks from that specific source. \cite{benchmark}
+
+\section{When Hyperlinks Add Information}
+
+In May, 117 published future transitions across 53 sources had no published
+training count. Keeping each method's original rankings and evaluating recall
+for only those transitions, Recall@10 was 0.0912 for Markov, 0.2335 for PPR-H,
+and 0.0991 for fusion. This shows how hyperlink structure can surface some
+previously unobserved destinations. The paired comparisons describe its net
+contribution across all evaluated destinations, where moving candidates up
+can also move useful links down. \cite{benchmark}
+
+\section{Limitations}
+
+The benchmark measures one language edition on a sample drawn from four
+training-traffic ranges. Public Clickstream omits some low-frequency traffic.
+Few sources with zero published training history had May or June labels,
+so the evidence on ranking from these sources remains limited. The
+aggregate counts also lack page impressions, which would be needed to
+study online click-through rates.
+
+The extraction audit covered 20 Spanish source pages and used the same link
+occurrences to find errors and check the fixes. Extraction quality on fresh
+pages and in a different language edition remains to be measured. \cite{audit}
+
+\clearpage
+\section{Future Work}
+\label{sec:future}
+
+\textbf{Pilot crawl on Vietnamese Wikipedia.} Start with a proposed sample
+of 20--50 articles across several topics and link densities. Capture API
+and HTML revisions, then check title normalization, redirect resolution,
+and whether the parser recognizes link contexts in Vietnamese article
+templates. Have an independent reviewer label fresh link occurrences and
+report precision, recall, and the main error categories on that sample.
+
+\textbf{Scale the crawl in batches.} Use the pilot's error review and
+resource measurements to plan a first run of about 500 pages. Extend toward
+2,000 pages if the extraction checks and crawl budget support it. Track
+successful captures, revision matches, unique body links, and storage per
+batch. Sample fresh pages for quality checks as coverage increases.
+
+\textbf{Evaluate ranking in Vietnamese when behavioral data are available.}
+Check for compatible aggregate click labels for the same language and period.
+With a suitable snapshot and later labels, repeat the fixed-candidate comparison
+between local Markov and the hyperlink methods. The crawl by itself can support
+link extraction and graph-quality evaluation.
+
+Rehearse the interactive offline demo with the two cases in
+Chapter~\ref{chap:results} and check the deck in the presentation application.
+\cite{verification}
+
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+The benchmark, scoring methods, robustness experiments, and crawler audit are
+complete. Local click history was the strongest single signal for ranking the
+next article in this historical sample. Hyperlink structure recovered some
+future destinations without published training counts. The observed gains
+from score fusion and topology tie-breaking had confidence intervals that
+included zero, leaving their average benefit uncertain.
+
+\begin{table}[H]
+\centering
+\caption{Progress at the reporting checkpoint.}
+\label{tab:progress}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}Y@{}}
+\toprule
+Workstream & Status \\
+\midrule
+Data and models & Historical dataset prepared, five main methods and two
+reference rankers implemented, and scores frozen. \\
+Evaluation & Main, full-graph, and rolling experiments completed. \\
+Crawler & Twenty-page Spanish extraction audit completed and two context
+errors fixed. The next milestones are a Vietnamese pilot with independent
+review and a larger batch crawl (Section~\ref{sec:future}). \\
+Verification & All 108 tests passed. Frozen benchmarks and the crawl and deck
+packages passed their respective verifiers. \\
+Presentation & Ten-slide deck and offline demo available. Rehearsal and native
+Office rendering check remain open. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\appendix
+\chapter{Repository Structure and Verification}
+
+The project repository contains the ranking pipeline in \path{src/wikinav/},
+experiment configurations in \path{configs/}, frozen results in
+\path{reports/generated/}, and the crawl audit in \path{reports/crawl/audit-v2/}.
+The verification commands below use the published project artifacts. Run them
+from the repository root using the project's supported Python environment.
+
+\begin{verbatim}
+PYTHONPATH=src python3 -m wikinav.verify_bundle
+PYTHONPATH=src python3 -m wikinav.verify_extensions
+python3 scripts/verify_crawl_audit.py
+python3 scripts/verify_presentation.py
+\end{verbatim}
+
+The main bundle verifier re-evaluates 5,600 source--method--period combinations.
+The extension verifier re-evaluates 28,600 and checks the recorded experiment
+chronology. The audit verifier checks the published hashes and annotations.
+The reproduction guide documents the longer raw-data and training workflow.
+\cite{verification}
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{5pt}
+
+\bibitem{dimitrov}
+D.~Dimitrov, P.~Singer, F.~Lemmerich, and M.~Strohmaier, ``What Makes a Link
+Successful on Wikipedia?'' \emph{WWW}, 2017.
+\href{https://arxiv.org/abs/1611.02508}{Author manuscript}.
+
+\bibitem{arora}
+A.~Arora, M.~Gerlach, T.~Piccardi, A.~Garc\'ia-Dur\'an, and R.~West,
+``Wikipedia Reader Navigation: When Synthetic Data Is Enough,'' \emph{WSDM},
+2022. \href{https://arxiv.org/abs/2201.00812}{Author manuscript}.
+
+\bibitem{hits}
+J.~M.~Kleinberg, ``Authoritative Sources in a Hyperlinked Environment,''
+\emph{Journal of the ACM}, vol.~46, no.~5, pp.~604--632, 1999.
+\href{https://doi.org/10.1145/324133.324140}{DOI 10.1145/324133.324140}.
+
+\bibitem{ppr}
+G.~Jeh and J.~Widom, ``Scaling Personalized Web Search,'' \emph{WWW}, 2003.
+\href{https://doi.org/10.1145/775152.775191}{DOI 10.1145/775152.775191}.
+
+\bibitem{node2vec}
+A.~Grover and J.~Leskovec, ``node2vec: Scalable Feature Learning for Networks,''
+\emph{KDD}, 2016.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC5108654/}{Full text}.
+
+\bibitem{clickstream}
+Wikimedia Foundation, \emph{Analytics Datasets: Clickstream}.
+\href{https://dumps.wikimedia.org/other/clickstream/readme.html}{Dataset documentation}.
+
+\bibitem{wikilinkgraphs}
+C.~Consonni, D.~Laniado, and A.~Montresor, \emph{WikiLinkGraphs: A Complete,
+Longitudinal and Multilanguage Dataset of the Wikipedia Link Networks}, Zenodo,
+2019. \href{https://doi.org/10.5281/zenodo.2539424}{DOI 10.5281/zenodo.2539424}.
+
+\bibitem{audit}
+Wikipedia Navigation Mining, \emph{API and HTML Extraction Audit}, 2026.
+\evidencelink{reports/crawl/audit-v2/AUDIT.md}{Audit report}, and
+\evidencelink{docs/evidence/crawl-audit-labels.json}{occurrence annotations}.
+
+\bibitem{benchmark}
+Wikipedia Navigation Mining, \emph{Historical Benchmark}, 2026.
+\evidencelink{reports/REPORT.md}{Study report},
+\evidencelink{reports/generated/tables/metrics.csv}{metrics CSV},
+\evidencelink{reports/generated/tables/paired_bootstrap.csv}{paired comparisons},
+\evidencelink{reports/generated/tables/transition_sparsity.csv}{transition analysis}, and
+\evidencelink{reports/CASE_STUDIES.md}{ranking cases}. See also the
+\evidencelink{docs/DATASET_FEASIBILITY.md}{dataset selection record}.
+
+\bibitem{verification}
+Wikipedia Navigation Mining, \emph{Reproducibility and Verification}, 2026.
+\evidencelink{reports/REPRODUCIBILITY.md}{Reproduction guide},
+\evidencelink{docs/evidence/final-submission-verification.json}{verification record}, and
+\evidencelink{reports/PRESENTATION.md}{presentation guide}.
+
+\bibitem{extensions}
+Wikipedia Navigation Mining, \emph{Full-Graph and Temporal Extensions}, 2026.
+\evidencelink{reports/EXTENSION_RESULTS.md}{Protocol and results}, and
+\evidencelink{reports/extensions/study-v2/tables/contrasts.csv}{contrast data}.
+
+\end{thebibliography}
+
+\end{document}
