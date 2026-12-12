@@ -73,8 +73,9 @@ def sql_hits(names, needed, sources):
         src = s[keep]
         mask = src < len(panel)
         keys.append(key[mask][panel[src[mask]]])
-        i = np.minimum(np.searchsorted(ids,key),len(ids)-1)
-        found[i[ids[i]==key]] = True
+        if len(ids):
+            i = np.minimum(np.searchsorted(ids,key),len(ids)-1)
+            found[i[ids[i]==key]] = True
     return {pair for pair,yes in zip(sorted(needed),found) if yes},np.unique(np.concatenate(keys))
 
 
