@@ -4,9 +4,9 @@
 
 Đồ án Web Mining · IT4868E · Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội
 
-[**Đọc báo cáo PDF**](reports/final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Tải v1.0.0](https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/v1.0.0) · [Mã LaTeX](reports/final_report_original_template/Wikipedia_Navigation_Original_Template_Source.zip) · [Tái lập kết quả](docs/REPRODUCE_V1.md)
+[**Đọc báo cáo PDF**](reports/final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Tải v1.0.0](https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/v1.0.0) · [Mã LaTeX](reports/final_report_original_template/Wikipedia_Navigation_Original_Template_Source.zip) · [Tái lập kết quả](docs/REPRODUCE_V1.md) · [Mẫu LaTeX HUST SoICT có logo](templates/HUST_SoICT_Report_Template.zip)
 
-Khi người đọc đang ở một bài Wikipedia, ta nên xếp những liên kết nào lên đầu? Nhóm nghiên cứu câu hỏi này khi chỉ có thể tải một phần Wikipedia tiếng Việt. Cùng ngân sách **100.000 bài**, cách chọn bài khiến điểm xếp hạng ở chế độ đóng tháng 7 chênh lệch từ **0,2045 đến 0,6401**.
+Khi người đọc đang ở một bài Wikipedia, ta nên xếp những liên kết nào lên đầu? Nhóm nghiên cứu câu hỏi này khi chỉ có thể tải một phần Wikipedia tiếng Việt. Cùng ngân sách **100.000 bài**, trên đồ thị tĩnh, cách chọn bài khiến điểm xếp hạng ở chế độ đóng tháng 7 chênh lệch từ **0,2045 đến 0,6401**.
 
 ## Bổ sung theo chương trình IT4868E
 
@@ -41,9 +41,13 @@ Trong mô phỏng, nếu biết trước số lượt chuyển đến từng bà
 
 ## Mở rộng sau khi xem kết quả
 
-Từ [điểm tháng 6](reports/final_report_original_template/tables/followup/june.csv), nhóm chọn quy tắc giữ nguyên mọi thứ tự có Count khác nhau, rồi phân xử hòa bằng 75% tín hiệu chu trình ngắn và 25% vị trí. [Tháng 8–11](reports/final_report_original_template/tables/followup/rankings.csv), điểm tăng 0,0287–0,0374 so với Count trên đồ thị đầy đủ. Các tháng này đã được phân tích trước đó. Cần kiểm tra trên dữ liệu mới trước khi khẳng định quy tắc tổng quát tốt.
+Từ [điểm tháng 6](reports/final_report_original_template/tables/followup/june.csv), nhóm chọn quy tắc giữ nguyên mọi thứ tự có Count khác nhau, rồi phân xử hòa bằng 75% tín hiệu chu trình ngắn và 25% vị trí. [Tháng 8–11](reports/final_report_original_template/tables/followup/rankings.csv), điểm tăng 0,0287–0,0374 so với Count trên đồ thị đầy đủ. Các tháng này đã được phân tích trước đó. Khi so riêng với chu trình, [khoảng tin cậy ghép cặp 95%](reports/final_report_original_template/tables/followup/paired_extra.csv) còn chứa 0 trong tháng 8 và 9.
 
 [Khi thêm cạnh từ bảng SQL tháng 5](reports/final_report_original_template/tables/followup/sql_ceiling.csv), Count tháng 7 tăng từ 0,7012 lên 0,7867. Trên 139 nguồn có nhãn nhưng không có lịch sử, điểm lại giảm từ 0,2135 xuống 0,1207. Phần này giữ nguyên các nguồn và thay đổi tập đích ở mức phủ toàn đồ thị. Các ngưỡng crawl phía trên vẫn dùng đồ thị tĩnh.
+
+[Chạy lại crawler ưu tiên lượt đến](reports/final_report_original_template/tables/followup/traffic_july.csv) ở 100.000 bài trên đồ thị gộp cho điểm đóng 0,7277. [Hình 7.1](reports/final_report_original_template/report_assets/gaps.pdf) cho thấy lỗi xếp hạng chiếm 0,1929 trong 0,2723 điểm còn thiếu. Riêng phần thiếu liên kết giảm từ 0,1534 xuống 0,0204.
+
+Trên [21.000 nguồn khác](reports/viwiki-2026/course-v2/holdout/seal.json), nhóm khóa bảy bộ dự đoán trước khi chấm. [Trong 3.604 nguồn có nhãn tháng 11](reports/final_report_original_template/tables/followup/heldout_november.csv), ưu tiên liên kết tĩnh khi hòa rồi dùng chu trình và vị trí giúp điểm tăng từ **0,7827 lên 0,8147** trên cùng tập đích gộp. Chênh lệch có khoảng 95% từ 0,0234 đến 0,0406. Phép thử tách nguồn, còn tháng đánh giá đã được quan sát trước đó.
 
 [Phân công và câu hỏi bảo vệ](docs/DEFENSE.md) · [Cách tái lập phần bổ sung](reports/final_report_original_template/BUILD.md#follow-up-analysis)
 
@@ -68,7 +72,7 @@ python3 scripts/verify_release.py
 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_core.py'
 ```
 
-Để kiểm tra dữ liệu và chạy lại mô phỏng, xem [hướng dẫn từng bước](docs/REPRODUCE_V1.md) và [gói tái lập 316 MiB](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/vi-full-v1-replay.tar.gz). Để biên dịch báo cáo trên Overleaf hoặc TeX Live, xem [hướng dẫn LaTeX](reports/final_report_original_template/BUILD.md).
+Để kiểm tra dữ liệu và chạy lại mô phỏng, xem [hướng dẫn từng bước](docs/REPRODUCE_V1.md) và [gói tái lập 316 MiB](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/vi-full-v1-replay.tar.gz). Mẫu ZIP để dùng cho đồ án khác có sẵn logo và hướng dẫn tiếng Việt. Sửa thông tin bìa trong `metadata.tex`. Để biên dịch báo cáo trên Overleaf hoặc TeX Live, xem [hướng dẫn LaTeX](reports/final_report_original_template/BUILD.md).
 
 ## Dữ liệu và tác giả
 

@@ -23,14 +23,15 @@
 \usepackage{xurl}
 \usepackage[unicode]{hyperref}
 
+\input{metadata}
 \hypersetup{
     colorlinks=true,
     citecolor=black,
     urlcolor=ink,
     linkcolor=black,
-    pdftitle={Wikipedia Navigation Mining},
-    pdfauthor={Pham Cong Hoang, Nguyen Hoang Quan, Doan Hai Dang, Nguyen Ba Dat},
-    pdfsubject={IT4868E Web Mining Final Project Report}
+    pdftitle={\ProjectTitle},
+    pdfauthor={\ProjectAuthors},
+    pdfsubject={\CourseName}
 }
 \graphicspath{{report_assets/}}
 \setcounter{tocdepth}{1}
@@ -43,11 +44,6 @@
 \urlstyle{same}
 
 \newcommand{\projecturl}{https://github.com/kongwoang/wikipedia-navigation-mining}
-\newcommand{\member}[2]{%
-    \parbox{7cm}{\centering
-        {\large\textbf{#1}}\\
-        Student ID: #2}}
-
 % These definitions support the diagrams and labels in the expanded study.
 \usepackage{etoolbox}
 \usetikzlibrary{arrows.meta,positioning,calc}
@@ -68,7 +64,7 @@
   \setlength{\tabcolsep}{3pt}
   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
   \toprule
-  Rule & 1 & 2 & 3 & 4 & 5 & Order\\ \midrule
+  Rule & $p_1$ & $p_2$ & $p_3$ & $p_4$ & $p_5$ & Order\\ \midrule
   #2
   \bottomrule
   \end{tabular*}\end{table}}
@@ -81,67 +77,37 @@
 }
 \begin{document}
 
-\hypersetup{pageanchor=false}
-\begin{titlepage}
-\thispagestyle{empty}
-\begin{center}
-    {\Large \textbf{HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY}}\\[4pt]
-    {\large School of Information and Communications Technology}\\[2pt]
-    \rule{12cm}{0.4pt}\\[1.4cm]
-
-    \includegraphics[width=0.70\textwidth]{logo-soict-hust-1-1.png}\\[1.4cm]
-
-    {\fontsize{30pt}{34pt}\selectfont \textbf{FINAL PROJECT REPORT}}\\[0.4cm]
-    {\fontsize{17pt}{21pt}\selectfont WEB MINING -- IT4868E}\\[0.8cm]
-    {\fontsize{23pt}{28pt}\selectfont \textbf{Wikipedia Navigation Mining}}\\[0.3cm]
-    {\large How Much of Vietnamese Wikipedia Must We Crawl?}\\[1.0cm]
-
-    \begin{tabular}{cc}
-        \member{Pham Cong Hoang}{202416698} & \member{Nguyen Hoang Quan}{202416738} \\[0.9cm]
-        \member{Doan Hai Dang}{202416669} & \member{Nguyen Ba Dat}{202400097}
-    \end{tabular}
-
-    \vfill
-    {\Large \textbf{Lecturer}}\\[6pt]
-    {\large \textbf{Dr. Nguyen Kiem Hieu}}
-    \vfill
-    {\large Hanoi, December 2026}
-\end{center}
-\end{titlepage}
-
+\input{cover}
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-How many Vietnamese Wikipedia articles must a crawler fetch to
-suggest where readers go next? A source reveals its outgoing titles
-before their destinations are downloaded. We separate the benefits
-of reaching a source, admitting its links and ranking them.
+How many Vietnamese Wikipedia articles must a crawler fetch to suggest
+where readers go next? We separate three decisions. The crawler must
+reach a source, decide which outgoing links to admit and rank their
+destinations.
 
-We reconstructed a May 2026 graph of 1.3 million articles. We used
-March--May click counts for training, June for validation and fixed
-predictions from July through November. We scored sources with
-published transitions, assigning zero to missed sources and correcting
-for stratified sampling.
+We reconstructed a May 2026 graph of 1.3 million articles and trained
+on March--May transitions. We used June for validation and evaluated
+fixed rankings from July through November. We weighted sources to
+account for stratified sampling and scored missed sources as zero.
 
-At 100,000 breadth-first visits, admitting resolved links to unfetched
-destinations raised July NDCG@10 by 0.0736. Missed sources accounted
-for most of the original gap to full-graph Count. Using historical
-incoming traffic to guide discovery retained 91.29\% of that score
+At 100,000 breadth-first visits, admitting links to unfetched pages
+raised July NDCG@10 by 0.0736. Using prior traffic to guide discovery
+retained 91.29\% of the full static Count score with fetched targets
 while reaching only 21.95\% of the weighted source population.
+The score reflects sources with published transitions. Directly
+fetching sources with history already cleared 90\% when titles sufficed.
 
-Local Personalized PageRank broke ties in historical counts. It showed
-no clear July benefit and reduced August scores, especially on sparse
-sources. The August intervals are unadjusted.
-
-In an exploratory sweep requiring local copies of destinations, the
-first sustained 90\% checkpoints were 75,000 articles with traffic
-and 175,000 using observed inlinks. When titles sufficed, directly
-fetching the 42,238 sources with prior traffic already exceeded that
-threshold. A broader link index improved Count overall but hurt
-sources without published history. The budget depends on both the
-intended audience and the information required about each destination.
+Local Personalized PageRank broke ties in historical counts. Its July
+benefit was inconclusive and August showed a loss under unadjusted
+intervals. Adding database links raised the July ranking ceiling from
+0.8466 to 0.9796. Ordering then accounted for most of the remaining
+loss under traffic-guided crawling. With no history, extra links
+could displace useful suggestions. On a separate November source
+sample, prioritizing static links within ties and using cycles and
+link position improved full-coverage union Count by 0.0320.
 
 \noindent\textbf{Keywords.} Web crawling, Wikipedia, clickstream, candidate
 coverage, personalized PageRank, next-article ranking.
@@ -153,9 +119,9 @@ coverage, personalized PageRank, next-article ranking.
 \listoffigures
 \clearpage
 \begingroup
-\fontsize{10.4pt}{11.1pt}\selectfont
+\fontsize{10.4pt}{10.85pt}\selectfont
 \let\tablelistspace\addvspace
-\renewcommand{\addvspace}[1]{\tablelistspace{4pt}}
+\renewcommand{\addvspace}[1]{\tablelistspace{2.5pt}}
 \listoftables
 \endgroup
 \clearpage

@@ -158,14 +158,14 @@ training embeddings.
 \section{Team responsibilities and access}\label{sec:replay}
 
 \begin{table}[H]\small
-\caption[Team work allocation]{Planned division of work and defense preparation. Each member owns a deliverable and reviews one other part. Shares describe the agreed workload.}
+\caption[Team work allocation]{Assigned responsibilities for the study and additional analyses. The shares describe workload allocation.}
 \begin{tabularx}{\linewidth}{@{}p{4.0cm}rYY@{}}
 \toprule
 Member & Share & Primary responsibility & Cross-check\\ \midrule
-Pham Cong Hoang \newline\textbf{Team leader} & 25\% & Coordinate the study, define contrasts and integrate the report. & Verify crawl comparisons and the score decomposition.\\[6pt]
-Nguyen Hoang Quan & 25\% & Build the graph, resolve titles and audit coverage and sampling. & Check the time split, weights and intervals.\\[6pt]
-Doan Hai Dang & 25\% & Implement link analysis, embeddings and hybrid rankers. & Check parser outputs and missing edges.\\[6pt]
-Nguyen Ba Dat & 25\% & Compare crawl policies, reproduce scores and prepare figures. & Check the worked example and ranking tables.\\
+Pham Cong Hoang \newline\textbf{Team leader} & 25\% & Lead the study, define contrasts, assess uncertainty and edit the report. & Verify crawl comparisons and the score decomposition.\\[6pt]
+Nguyen Hoang Quan & 25\% & Resolve titles, build both graphs and audit coverage and Main Page traffic. & Check the time split, weights and intervals.\\[6pt]
+Doan Hai Dang & 25\% & Implement link scores, embeddings and the two tie rules on the union. & Check parser outputs and missing edges.\\[6pt]
+Nguyen Ba Dat & 25\% & Run budget and union crawls, replay predictions and prepare figures. & Check the worked example and ranking tables.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -183,10 +183,9 @@ current study scripts for the extensions.
 With the environment and saved orders from the previous sections,
 run the following commands from the project root. Review results go
 to \path{reports/final_report_original_template/tables/followup/}.
-The last three commands require additional inputs. The first reads
-the original May multistream XML. The second uses the corresponding
-\path{pagelinks} and \path{linktarget} SQL dumps in \path{.cache/revision/}.
-The final command retrieves dated HTML and caches it by revision ID.
+For the last three commands supply the May XML, the two SQL dumps in
+\path{.cache/revision/} and cached or online revision HTML.
+See \path{BUILD.md} for the union, holdout and optional December replay.
 
 {\small
 \begin{verbatim}

@@ -7,7 +7,7 @@
 \expandafter\def\csname vertexE\endcsname{5}
 \expandafter\def\csname vertexF\endcsname{6}
 \expandafter\def\csname vertexG\endcsname{7}
-\newcommand{\vid}[1]{\csname vertex#1\endcsname}
+\newcommand{\vid}[1]{\ensuremath{p_{\csname vertex#1\endcsname}}}
 \section{Problem Formulation}\label{sec:task}
 
 A reader is on article $u$. Which of its links should we show first?
@@ -57,15 +57,15 @@ filter destinations before truncating the answer.
 \clearpage
 \subsection{One graph for every method}\label{sec:toy}
 
-Consider eight synthetic articles with IDs 0 through 7. From page 0 the system can recommend exactly
+Consider eight synthetic articles $p_0$ through $p_7$. Subscripts of matrices and vectors use the index alone. From $p_0$ we can recommend
 five destinations. The example separates three kinds of evidence.
-From page 0, page 3 has the largest count. Page 2 has the most
-incoming links and page 5 receives the most incoming traffic.
+For $p_0$, $p_3$ has the largest count. Page $p_2$ has the most
+incoming links and page $p_5$ receives the most incoming traffic.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\small]
-\node[rootpage] (u) at (0,0) {0};
+\node[rootpage] (u) at (0,0) {$p_0$};
 \foreach \v/\y/\c in {A/2.4/18,B/1.2/0,C/0/22,D/-1.2/0,E/-2.4/0}{
   \node[focuspage] (\v) at (3.8,\y) {\vid{\v}};
   \draw[flow] (u)--node[pos=.65,fill=white,inner sep=1.6pt]{\c} (\v);
@@ -75,14 +75,14 @@ incoming links and page 5 receives the most incoming traffic.
 \begin{tabular}{@{}llrr@{}}
 \toprule
 Page & Outgoing links (count) & $d^-$ & $b_v$\\ \midrule
-0 & 1(18), 2(0), 3(22), 4(0), 5(0) & 3 & 12\\
-1 & 0(12), 2(60), 6(0) & 2 & 55\\
-2 & 0(0), 3(0) & 4 & 75\\
-3 & 2(0), 5(0) & 2 & 22\\
-4 & 2(15), 6(0) & 2 & 0\\
-5 & None & 3 & 80\\
-6 & 5(80) & 2 & 0\\
-7 & 0(0), 1(37), 4(0) & 0 & 0\\
+$p_0$ & $p_1$(18), $p_2$(0), $p_3$(22), $p_4$(0), $p_5$(0) & 3 & 12\\
+$p_1$ & $p_0$(12), $p_2$(60), $p_6$(0) & 2 & 55\\
+$p_2$ & $p_0$(0), $p_3$(0) & 4 & 75\\
+$p_3$ & $p_2$(0), $p_5$(0) & 2 & 22\\
+$p_4$ & $p_2$(15), $p_6$(0) & 2 & 0\\
+$p_5$ & None & 3 & 80\\
+$p_6$ & $p_5$(80) & 2 & 0\\
+$p_7$ & $p_0$(0), $p_1$(37), $p_4$(0) & 0 & 0\\
 \bottomrule
 \end{tabular}};
 \end{tikzpicture}
@@ -91,8 +91,8 @@ Page & Outgoing links (count) & $d^-$ & $b_v$\\ \midrule
 \end{figure}
 
 \subhead{Reading the same graph in two directions}
-The row of page 2 gives its outgoing neighbors $\{0,3\}$. Reading down
-column 2 gives $\{0,1,3,4\}$. For a vector $z$, $(Az)_2$
+The row of page $p_2$ gives its outgoing neighbors $\{p_0,p_3\}$. Reading down
+column $p_2$ gives $\{p_0,p_1,p_3,p_4\}$. For a vector $z$, $(Az)_2$
 adds $z_0+z_3$, whereas $(A^\top z)_2$ adds $z_0+z_1+z_3+z_4$.
 This distinction determines the direction of propagation in PageRank
 and the two updates in HITS.
@@ -100,12 +100,12 @@ and the two updates in HITS.
 For the real graph we store rows in compressed sparse row (CSR)
 format. Two consecutive offsets locate one row.
 For this graph they are $(0,5,8,10,12,14,14,15,18)$. The repeated 14
-encodes the empty row of $5$. A transpose index exposes incoming
+encodes the empty row of $p_5$. A transpose index exposes incoming
 neighbors. Each index needs $O(n+m)$ space.
 
 \subhead{How to read the examples}
 In every score table, the order runs from best to worst. For example,
-$3,1,4,5,2$ places $3$ first and $2$ fifth. The project script
+$p_3,p_1,p_4,p_5,p_2$ places $p_3$ first and $p_2$ fifth. The project script
 \path{scripts/verify_method_example.py} runs the graph and ranking
 routines on these inputs and generates the table rows. The example
 illustrates computation only. Chapter~\ref{ch:results} reports the
@@ -115,7 +115,7 @@ measurements on Vietnamese Wikipedia.
 \subsection{From arrows to entries of the adjacency matrix}
 
 An edge and a click answer different questions. In the graph below,
-$7\to 0$ exists even though its training count is zero. A
+$p_7\to p_0$ exists even though its training count is zero. A
 two-headed line denotes a pair of directed edges. Crossings without
 a circle are separate links.
 
@@ -123,14 +123,14 @@ a circle are separate links.
 \begin{tikzpicture}[font=\small,>=Stealth,
  crossing/.style={preaction={draw=white,line width=4pt,-}},
  both/.style={<->,very thick,sea}]
-\node[rootpage] (U) at (-2,2.05) {0};
-\node[page] (A) at (-2,-2.05) {1};
-\node[focuspage] (B) at (1,0) {2};
-\node[page] (C) at (2.6,2.05) {3};
-\node[page] (D) at (-1,0) {4};
-\node[page] (E) at (5.8,0) {5};
-\node[page] (F) at (2.6,-2.05) {6};
-\node[page] (G) at (-5.2,0) {7};
+\node[rootpage] (U) at (-2,2.05) {$p_0$};
+\node[page] (A) at (-2,-2.05) {$p_1$};
+\node[focuspage] (B) at (1,0) {$p_2$};
+\node[page] (C) at (2.6,2.05) {$p_3$};
+\node[page] (D) at (-1,0) {$p_4$};
+\node[page] (E) at (5.8,0) {$p_5$};
+\node[page] (F) at (2.6,-2.05) {$p_6$};
+\node[page] (G) at (-5.2,0) {$p_7$};
 \foreach \from/\dest in {G/U,G/A,G/D,U/D,U/C,D/B,D/F,A/F,F/E,C/E}
   \draw[flow] (\from)--(\dest);
 \draw[flow] (U) to[out=21,in=97,looseness=.85] (E);
@@ -147,16 +147,16 @@ a circle are separate links.
 \setlength{\tabcolsep}{6pt}\setlength{\fboxsep}{1pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}c|cccccccc@{}}
- & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\ \hline
+ & $p_0$ & $p_1$ & $p_2$ & $p_3$ & $p_4$ & $p_5$ & $p_6$ & $p_7$\\ \hline
 \toyAdjacency
 \end{tabular}
-\caption[Adjacency matrix of the running example]{Read across a row to follow links and down a column to find parents. Row $5$ and column $7$ are empty for different reasons.}
+\caption[Adjacency matrix of the running example]{Read across a row to follow links and down a column to find parents. Row $p_5$ and column $p_7$ are empty for different reasons.}
 \end{figure}
 
 \subhead{What a second multiplication counts}
 The entry $(A^2)_{02}=\sum_x A_{0x}A_{x2}=3$ counts paths of
-exactly two steps from $0$ to $2$. Their intermediate articles are
-$1,3,4$. The direct edge $0\to 2$ contributes nothing to this
+exactly two steps from $p_0$ to $p_2$. Their intermediate articles are
+$p_1,p_3,p_4$. The direct edge $p_0\to p_2$ contributes nothing to this
 entry. Multiplication by $A_{20}=1$ closes each path into a
 triangle through the query. This observation underlies the bounded
 cycle computation in Section~\ref{sec:cycle}.
@@ -196,7 +196,7 @@ estimate. Count then returns the common tie order.
 \State \Return candidates sorted by increasing $(-s_v,t_v,\mathrm{str}(v))$
 \end{procedurebox}
 
-\toytable{Behavioral baselines on the five links of $0$.}{\toyUniform\toyPop\toyCount}
+\toytable{Behavioral baselines on the five links of $p_0$.}{\toyUniform\toyPop\toyCount}
 
 The common hash avoids rewarding early links when counts tie.
 The implementation in \path{ranking.py} uses compact UTF-8 JSON.
@@ -209,10 +209,10 @@ time and $O(k)$ space.
 \clearpage
 \subsection{Backing off when a row is sparse}
 
-Count gives $2,4,5$ the same score even though $5$ has 80 recorded
-visits from $6$. To make that evidence usable, allocate $\mu$
+Count gives $p_2,p_4,p_5$ the same score even though $p_5$ has 80 recorded
+visits from $p_6$. To make that evidence usable, allocate $\mu$
 additional observations according to a prior. First smooth the
-incoming counts by one so that a destination such as $4$ can receive
+incoming counts by one so that a destination such as $p_4$ can receive
 positive probability. Then mix with a uniform distribution,
 \[
  b_u^+(v)=\frac{b_v+1}{\sum_{x\in C(u)}(b_x+1)},\qquad
@@ -238,8 +238,8 @@ events to $1/101$ after a thousand.
 \end{procedurebox}
 
 \subhead{What changes for the query article?}
-June selected $\mu=10$ and $\eta=1$. For page 0 the prior numerator
-is $(56,76,23,1,81)$ and the sum is 237. Thus $5$ receives
+June selected $\mu=10$ and $\eta=1$. For page $p_0$ the prior numerator
+is $(56,76,23,1,81)$ and the sum is 237. Thus $p_5$ receives
 $(0+10\cdot81/237)/50=0.06835$. The prior accounts for one fifth
 of the final distribution.
 
@@ -256,7 +256,7 @@ $O(k)$ time and $O(k)$ space including the output.
 In-degree gives every referring page one vote. PageRank asks how often
 a random surfer would arrive at a page \cite{pagerank,course}. A page
 with many links divides its influence among them. The sole link from
-Page 6 transfers all its following probability to $5$, whereas page 0 divides
+Page $p_6$ transfers all its following probability to $p_5$, whereas page $p_0$ divides
 its share five ways.
 
 \subsection{A stationary distribution with restarts}
@@ -295,10 +295,10 @@ the convergence bound and resource costs.
 \clearpage
 \subsection{Why the page with fewer inlinks can win}
 
-Initially every article has mass $1/8$. Three pages point to $5$.
+Initially every article has mass $1/8$. Three pages point to $p_5$.
 At the first step their combined contribution before damping is
 $(1/5+1/2+1)/8=0.2125$. The common amount added to each page is
-$\beta=(0.15+0.85/8)/8=0.03203125$ because $5$ itself is dangling.
+$\beta=(0.15+0.85/8)/8=0.03203125$ because $p_5$ itself is dangling.
 
 \begin{figure}[H]
 \centering
@@ -306,18 +306,18 @@ $\beta=(0.15+0.85/8)/8=0.03203125$ because $5$ itself is dangling.
 \foreach \v/\y/\s in {U/1.55/0.0250,C/0/0.0625,F/-1.55/0.1250}{
  \node[page] (\v) at (0,\y) {\vid{\v}};
 }
-\node[focuspage] (e) at (5,0) {5};
+\node[focuspage] (e) at (5,0) {$p_5$};
 \foreach \v/\s in {U/0.0250,C/0.0625,F/0.1250}
  \draw[flow] (\v)--node[midway,fill=white,inner sep=2pt]{$\s$}(e);
 \draw[flow,dashed,sea] (e)--node[above]{redistribute} (8,0);
 \node[anchor=west,text width=5.4cm,align=left] at (8.1,0)
  {All eight pages receive\\$0.85\,x_5/8$ each\\from the empty row,\\plus $0.15/8$ from restart.};
 \end{tikzpicture}
-\caption[Mass reaching a dangling page]{First-step link contributions to $5$ before damping. The dashed arrow accounts for its own mass in the same update.}
+\caption[Mass reaching a dangling page]{First-step link contributions to $p_5$ before damping. The dashed arrow accounts for its own mass in the same update.}
 \end{figure}
 
 Hence $x^{(1)}_5=0.85(0.2125)+\beta=0.21265625$.
-For $2$, the four referring pages split their mass among five, three,
+For $p_2$, the four referring pages split their mass among five, three,
 two and two links. The result is $x^{(1)}_2=0.194948$.
 Table~\ref{tab:prtrace} shows how these values stabilize.
 
@@ -326,13 +326,13 @@ Table~\ref{tab:prtrace} shows how these values stabilize.
 \label{tab:prtrace}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
-Step & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\ \midrule
+Step & $p_0$ & $p_1$ & $p_2$ & $p_3$ & $p_4$ & $p_5$ & $p_6$ & $p_7$\\ \midrule
 \toyTraceZero\toyTraceOne\toyTraceTwo\toyTraceFinal
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\toytable{Two global scores projected onto the links of $0$.}{\toyIn\toyPR}
+\toytable{Two global scores projected onto the links of $p_0$.}{\toyIn\toyPR}
 
 \clearpage
 \subsection{Restarting at the current article}
@@ -362,61 +362,61 @@ cannot recommend itself, so use the conditional probability
 \State Report nonconvergence
 \end{procedurebox}
 
-\subhead{Following two steps from $0$}
-The local graph excludes pages 6 and 7. The row of $1$ now divides
-its mass between $0$ and $2$, and the only surviving link from $4$
-goes to $2$. Starting at $0$ gives
+\subhead{Following two steps from $p_0$}
+The local graph excludes pages $p_6$ and $p_7$. The row of $p_1$ now divides
+its mass between $p_0$ and $p_2$, and the only surviving link from $p_4$
+goes to $p_2$. Starting at $p_0$ gives
 \[
  x^{(1)}=(.5,.1,.1,.1,.1,.1),\qquad
  x^{(2)}=(.60,.05,.15,.075,.05,.075).
 \]
-For example, $2$ receives
-$\tfrac12(.5/5+.1/2+.1/2+.1)=.15$ from $0,1,3,4$.
+For example, $p_2$ receives
+$\tfrac12(.5/5+.1/2+.1/2+.1)=.15$ from $p_0,p_1,p_3,p_4$.
 After 23 updates $x_0=0.58651$ and $x_2=0.12512$. Removing the
-source gives $Q_0(2)=0.30260$.
+source gives $Q_{p_0}(p_2)=0.30260$.
 
 \toytable{Changing graph scope, continuation and restart together.}{\toyPR\toyPPR}
 
-Page 2 now leads. Three choices changed simultaneously, so
+Page $p_2$ now leads. Three choices changed simultaneously, so
 this comparison alone cannot isolate the effect of personalization.
 
 \clearpage
 \subsection{What fetching one more page reveals}
 
-An open system knows all five titles after fetching $0$. It still
+An open system knows all five titles after fetching $p_0$. It still
 lacks their outgoing rows. This distinction lets us vary the amount of
 structural evidence while keeping the candidates fixed.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\foreach \offset/\heading in {0/Only 0 fetched,7.6/0 and 4 fetched}{
+\foreach \offset/\heading in {0/Only $p_0$ fetched,7.6/$p_0$ and $p_4$ fetched}{
  \begin{scope}[xshift=\offset cm]
  \node[font=\bfseries] at (2.6,2.05) {\heading};
- \node[rootpage] (u) at (.5,0) {0};
+ \node[rootpage] (u) at (.5,0) {$p_0$};
  \foreach \v/\x/\y in {A/2/1.25,B/4.4/.7,C/2/-1.25,D/4.4/-.7,E/3.2/0}{
    \node[page] (\v) at (\x,\y) {\vid{\v}};
    \draw[flow] (u)--(\v);
  }
  \ifdim\offset cm>0cm
-  \node[focuspage] at (D) {4};
+  \node[focuspage] at (D) {$p_4$};
   \draw[focusflow] (D)--(B);
-  \node[text=sea] at (2.6,-2.1) {$Q(2)=3/11$};
+  \node[text=sea] at (2.6,-2.1) {$Q(p_2)=3/11$};
  \else
-  \node[text=muted] at (2.6,-2.1) {$Q(2)=1/5$};
+  \node[text=muted] at (2.6,-2.1) {$Q(p_2)=1/5$};
  \fi
  \end{scope}
 }
 \end{tikzpicture}
-\caption[Observing one more link row]{Both queries admit the same five destinations. In the right panel, the newly visible link $4\to 2$ survives the local restriction. The link $4\to 6$ leaves the neighborhood.}
+\caption[Observing one more link row]{Both queries admit the same five destinations. In the right panel, the newly visible link $p_4\to p_2$ survives the local restriction. The link $p_4\to p_6$ leaves the neighborhood.}
 \label{fig:ppr}
 \end{figure}
 
-With only $0$ fetched, all five destinations return their mass to
-$0$. Symmetry gives each a conditional share of $1/5$. After reading
-$4$, four destinations still receive only the direct amount
-$a=x_0/10$. The fifth, $2$, receives $a+x_4/2=1.5a$.
-The new normalizer is $5.5a$, so $Q(2)=3/11$ and every other share
-is $2/11$. With all local rows available, $Q(2)$ rises to 0.3026.
+With only $p_0$ fetched, all five destinations return their mass to
+$p_0$. Symmetry gives each a conditional share of $1/5$. After reading
+$p_4$, four destinations still receive only the direct amount
+$a=x_0/10$. The fifth, $p_2$, receives $a+x_4/2=1.5a$.
+The new normalizer is $5.5a$, so $Q(p_2)=3/11$ and every other share
+is $2/11$. With all local rows available, $Q(p_2)$ rises to 0.3026.
 
 \subhead{What has to be fetched?}
 A complete local solve needs only the outgoing rows of the source
@@ -450,16 +450,16 @@ by the number of outgoing links.
 \begin{tikzpicture}[font=\small]
 \foreach \id/\y/\h in {U/1.8/5,A/.6/3,C/-.6/2,D/-1.8/2}{
  \node[page] (\id) at (2,\y) {\vid{\id}};
- \node[anchor=east] at (1.4,\y) {$h_{\vid{\id}}=\h$};
+ \node[anchor=east] at (1.4,\y) {$h_{\csname vertex\id\endcsname}=\h$};
 }
-\node[focuspage] (b) at (6.1,0) {2};
+\node[focuspage] (b) at (6.1,0) {$p_2$};
 \foreach \id in {U,A,C,D}{\draw[flow] (\id)--(b);}
 \node[anchor=west,align=left] at (7.1,0) {\textbf{First authority update}\\[5pt]
 $\widetilde a_2=5+3+2+2=12$\\[5pt]
 $\widetilde a_5=5+2+1=8$\\[5pt]
 \textcolor{muted}{Before common normalization}};
 \end{tikzpicture}
-\caption[Hub contributions to an authority]{On the eight-page graph, starting from ones makes each first hub score its out-degree. All four hubs linking to $2$ contribute.}
+\caption[Hub contributions to an authority]{On the eight-page graph, starting from ones makes each first hub score its out-degree. All four hubs linking to $p_2$ contribute.}
 \end{figure}
 
 \subhead{Why two sparse products suffice}
@@ -488,39 +488,39 @@ Both return authority only for $C(u)$.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
 \draw[rounded corners=5pt,draw=sea,fill=lightsea!55](-.7,-1.35) rectangle (10.2,1.35);
-\node[focuspage] (g) at (0,0) {7};
-\node[rootpage] (u) at (2.6,0) {0};
+\node[focuspage] (g) at (0,0) {$p_7$};
+\node[rootpage] (u) at (2.6,0) {$p_0$};
 \draw[flow] (g)--(u);
 \node[draw=ink,rounded corners,fill=white,align=center,minimum height=1.55cm,text width=4cm] (c) at (7.35,0)
- {$1,\ 2,\ 3,\ 4,\ 5$\\[3pt]Direct candidates};
+ {$p_1,p_2,p_3,p_4,p_5$\\[3pt]Direct candidates};
 \draw[flow] (u)--node[above]{five links}(c);
-\node[page] (f) at (13,0) {6};
-\draw[flow,dashed] (c.east)--node[above] {$1,4$} (f);
+\node[page] (f) at (13,0) {$p_6$};
+\draw[flow,dashed] (c.east)--node[above] {$p_1,p_4$} (f);
 \node[above=2mm of g] {Parent};
 \node[above=2mm of u] {Root};
 \node[below=2mm of f] {Outside};
 \node[below,text=sea] at (4.75,-1.45) {Seven-page base for rooted HITS};
 \end{tikzpicture}
-\caption[Expanding a single HITS root]{Page 7 links to page 0 and joins the base. Page 6 is two steps away and has no link to $0$. All edges inside the base enter the calculation.}
+\caption[Expanding a single HITS root]{Page $p_7$ links to page $p_0$ and joins the base. Page $p_6$ is two steps away and has no link to $p_0$. All edges inside the base enter the calculation.}
 \end{figure}
 
 \begin{procedurebox}{Compute global or rooted HITS authority}
 \Require Vertex set $W$, internal edges $A_W=A[W,W]$, candidate IDs $C(u)$
-\State $a\gets\mathbf{1}/\sqrt{|W|}$
+\State $a\gets\mathbf{1}/\sqrt{|W|}$, \quad $\varepsilon\gets10^{-9}$
 \For{$t=1,\dots,2000$}
    \State $h\gets A_W a$, \quad $y\gets A_W^\top h$
    \If{$\|y\|_2=0$} \State \Return zeros on $C(u)$ \EndIf
    \State $y\gets y/\|y\|_2$
-   \If{$\|y-a\|_2<10^{-9}$\enspace} \State \Return $\mathrm{round}(y_{C(u)},9)$ \EndIf
+   \If{$\|y-a\|_2<\varepsilon$} \State \Return $\mathrm{round}(y_{C(u)},9)$ \EndIf
    \State $a\gets y$
 \EndFor
 \State Report nonconvergence
 \end{procedurebox}
 
-Removing page 6 reduces the first hub scores of $1$ and $4$ by one
-each. The first raw authority of $2$ falls from 12 to 10. The first
-raw value of $5$ drops from 8 to 7 when its parent $6$ disappears.
-After 21 rooted iterations, $1$ and $4$ both outrank $5$.
+Removing page $p_6$ reduces the first hub scores of $p_1$ and $p_4$ by one
+each. The first raw authority of $p_2$ falls from 12 to 10. The first
+raw value of $p_5$ drops from 8 to 7 when its parent $p_6$ disappears.
+After 21 rooted iterations, $p_1$ and $p_4$ both outrank $p_5$.
 
 \toytable{Authority scores. Each vector is normalized on its own base.}{\toyGlobal\toyRoot}
 
@@ -545,32 +545,32 @@ return pair therefore outweighs two triangles but falls short of three.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\node[rootpage] (a) at (0,0) {0};
-\node[focuspage] (b) at (3,0) {1};
+\node[rootpage] (a) at (0,0) {$p_0$};
+\node[focuspage] (b) at (3,0) {$p_1$};
 \draw[flow] (a) to[bend left=32] (b);
 \draw[focusflow] (b) to[bend left=32] (a);
-\node[align=center] at (1.5,-2.1) {\textbf{Two edges}\\$1$ receives $e^{-2}$};
+\node[align=center] at (1.5,-2.1) {\textbf{Two edges}\\$p_1$ receives $e^{-2}$};
 \draw[ink!30] (5,-2.3)--(5,1.7);
-\node[rootpage] (u) at (6.5,-.4) {0};
-\node[focuspage] (d) at (9.45,1.25) {4};
-\node[focuspage] (v) at (12.4,-.4) {2};
+\node[rootpage] (u) at (6.5,-.4) {$p_0$};
+\node[focuspage] (d) at (9.45,1.25) {$p_4$};
+\node[focuspage] (v) at (12.4,-.4) {$p_2$};
 \draw[flow] (u)--(d);
 \draw[flow] (d)--(v);
 \draw[focusflow] (v)--(u);
-\node[align=center] at (9.45,-2.1) {\textbf{Three edges}\\$4$ and $2$ each receive $e^{-3}$};
+\node[align=center] at (9.45,-2.1) {\textbf{Three edges}\\$p_4$ and $p_2$ each receive $e^{-3}$};
 \end{tikzpicture}
-\caption[Two sources of cycle credit]{The final green edge returns to $0$. The score includes both intermediate vertices of a triangle when both are candidates.}
+\caption[Two sources of cycle credit]{The final green edge returns to $p_0$. The score includes both intermediate vertices of a triangle when both are candidates.}
 \end{figure}
 
 \subhead{Counting the paths by hand}
-There are two reciprocal pairs, $0\to 1\to 0$ and $0\to 2\to 0$.
-The three triangles all return through $2$,
+There are two reciprocal pairs, $p_0\to p_1\to p_0$ and $p_0\to p_2\to p_0$.
+The three triangles all return through $p_2$,
 \[
- 0\to 1\to 2\to 0,\quad 0\to 3\to 2\to 0,\quad
- 0\to 4\to 2\to 0.
+ p_0\to p_1\to p_2\to p_0,\quad p_0\to p_3\to p_2\to p_0,\quad
+ p_0\to p_4\to p_2\to p_0.
 \]
-Thus page 2 receives $e^{-2}+3e^{-3}=0.28470$ while $1$ receives
-$e^{-2}+e^{-3}=0.18512$. Article $5$ receives no credit because
+Thus page $p_2$ receives $e^{-2}+3e^{-3}=0.28470$ while $p_1$ receives
+$e^{-2}+e^{-3}=0.18512$. Article $p_5$ receives no credit because
 it has no outgoing edge. It led the global PageRank ranking.
 
 \toytable{Short return paths on the same graph.}{\toyCycles}
@@ -578,36 +578,36 @@ it has no outgoing edge. It led the global PageRank ranking.
 \clearpage
 \subsection{Finding every short cycle in one edge scan}
 
-Let $D=C(u)$ and $R=\{w:w\to u\}$. For any triangle
-$u\to v\to w\to u$, the first intermediate vertex belongs to $D$
+Let $R=\{w:w\to u\}$. For any triangle
+$u\to v\to w\to u$, the first intermediate vertex belongs to $C(u)$
 and the second belongs to $R$. Conversely, an edge $v\to w$
 with these memberships completes a triangle. The absence of
 self-links guarantees distinct vertices. Each middle edge identifies
 one rooted directed triangle, so the rule counts it exactly once.
 
 \begin{procedurebox}{Score two- and three-edge cycles through a fixed root}
-\Require Direct set $D$, parent set $R$, induced edges on $W=\{u\}\cup D\cup R$
+\Require Direct set $C(u)$, parent set $R$, induced edges on $W=\{u\}\cup C(u)\cup R$
 \State Initialize integer counts $t_x\gets 0$ for all $x\in W$
 \ForAll{internal directed edges $(v,w)$}
-    \If{$v\in D$ and $w\in R$}
+    \If{$v\in C(u)$ and $w\in R$}
        \State $t_v\gets t_v+1$, \quad $t_w\gets t_w+1$
     \EndIf
 \EndFor
-\ForAll{$v\in D$}
+\ForAll{$v\in C(u)$}
     \State $s_v\gets e^{-2}\mathbf{1}[v\in R]+e^{-3}t_v$
 \EndFor
-\State \Return $s$ on $D$
+\State \Return $s$ on $C(u)$
 \end{procedurebox}
 
 \begin{table}[H]\centering\small
-\caption[Middle-edge tests on the example]{With $R=\{1,2,7\}$, the test needs only two membership checks per edge.}
+\caption[Middle-edge tests on the example]{With $R=\{p_1,p_2,p_7\}$, the test needs only two membership checks per edge.}
 \begin{tabularx}{\linewidth}{@{}lllY@{}}
 \toprule
-Edge & Tail in $D$ & Head in $R$ & Consequence\\ \midrule
-$4\to 2$ & Yes & Yes & Adds one triangle to $4$ and $2$\\
-$2\to 3$ & Yes & No & $3$ has no edge to $0$\\
-$7\to 1$ & No & Yes & $0$ has no edge to $7$\\
-$3\to 5$ & Yes & No & $5$ ends the walk\\
+Edge & Tail in $C(u)$ & Head in $R$ & Consequence\\ \midrule
+$p_4\to p_2$ & Yes & Yes & Adds one triangle to $p_4$ and $p_2$\\
+$p_2\to p_3$ & Yes & No & $p_3$ has no edge to $p_0$\\
+$p_7\to p_1$ & No & Yes & $p_0$ has no edge to $p_7$\\
+$p_3\to p_5$ & Yes & No & $p_5$ ends the walk\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -655,28 +655,28 @@ so the sampler uses $w$ alone.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\node[rootpage] (u) at (0,0) {0};
-\node[page] (a) at (3.5,0) {1};
+\node[rootpage] (u) at (0,0) {$p_0$};
+\node[page] (a) at (3.5,0) {$p_1$};
 \draw[flow] (u) to[bend left=24] node[above] {last step} (a);
 \draw[focusflow] (a) to[bend left=26] node[below] {return} (u);
-\node[focuspage] (b) at (6.75,1.15) {2};
-\node[focuspage] (f) at (6.75,-1.15) {6};
+\node[focuspage] (b) at (6.75,1.15) {$p_2$};
+\node[focuspage] (f) at (6.75,-1.15) {$p_6$};
 \draw[focusflow] (a)--(b);
 \draw[focusflow] (a)--(f);
-\node[anchor=west] at (7.55,1.15) {$2\to 0$ exists \quad weight $1$};
-\node[anchor=west] at (7.55,0) {$0$ is previous \quad weight $1/p$};
-\node[anchor=west] at (7.55,-1.15) {$6\to 0$ absent \quad weight $1/q$};
+\node[anchor=west] at (7.55,1.15) {$p_2\to p_0$ exists \quad weight $1$};
+\node[anchor=west] at (7.55,0) {$p_0$ is previous \quad weight $1/p$};
+\node[anchor=west] at (7.55,-1.15) {$p_6\to p_0$ absent \quad weight $1/q$};
 \end{tikzpicture}
-\caption[Three possible steps after a visit to 1]{The previous page is $0$. Green arrows show the next choices. The right column lists bias factors before normalization.}
+\caption[Three possible steps after a visit to $p_1$]{The previous page is $p_0$. Green arrows show the next choices. The right column lists bias factors before normalization.}
 \end{figure}
 
 \subhead{The effect of the two parameters}
-With $w=1$, $p=1$ and $q=2$, the weights for $(0,2,6)$ after
-$0\to 1$ are $(1,1,1/2)$. Dividing by $5/2$ gives $(.4,.4,.2)$.
+With $w=1$, $p=1$ and $q=2$, the weights for $(p_0,p_2,p_6)$ after
+$p_0\to p_1$ are $(1,1,1/2)$. Dividing by $5/2$ gives $(.4,.4,.2)$.
 Increasing $p$ to two while holding $q$ fixed would give
 $(.25,.50,.25)$. The return becomes less likely and both alternatives
 gain probability. These effects depend on which edges exist. At
-$6$, even a strong bias cannot create an alternative to $5$.
+$p_6$, even a strong bias cannot create an alternative to $p_5$.
 
 \clearpage
 \subsection{Adding click weights without removing hyperlinks}
@@ -689,14 +689,14 @@ If $m_v=0$ the static and weighted transition distributions agree for
 the same previous vertex.
 
 \begin{table}[H]\centering\small
-\caption[Reweighting transitions from 1]{The same step $0\to 1$ under both sampling rules. Multiply each proposal weight by the bias and divide by the sum of the products.}
+\caption[Reweighting transitions from $p_1$]{The same step $p_0\to p_1$ under both sampling rules. Multiply each proposal weight by the bias and divide by the sum of the products.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
 Next & $c_{1x}$ & $w_{1x}$ & Bias & Product & Static prob. & Weighted prob.\\
 \midrule
-0 & 12 & 45.333 & 1 & 45.333 & .4000 & .2918\\
-2 & 60 & 93.333 & 1 & 93.333 & .4000 & .6009\\
-6 & 0 & 33.333 & .5 & 16.667 & .2000 & .1073\\
+$p_0$ & 12 & 45.333 & 1 & 45.333 & .4000 & .2918\\
+$p_2$ & 60 & 93.333 & 1 & 93.333 & .4000 & .6009\\
+$p_6$ & 0 & 33.333 & .5 & 16.667 & .2000 & .1073\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -716,7 +716,7 @@ Next & $c_{1x}$ & $w_{1x}$ & Bias & Product & Static prob. & Weighted prob.\\
 \end{procedurebox}
 
 \subhead{What happens at a dead end?}
-An accepted move to page 5 ends the walk because its row is empty.
+An accepted move to page $p_5$ ends the walk because its row is empty.
 That differs from PageRank, which recycles mass at an empty row.
 Each article starts one path. The sampler runs all active paths in
 batches and uses the first proposal without a rejection test.
@@ -725,11 +725,11 @@ Appendix~\ref{app:cost} derives the acceptance rule and sampling cost.
 \clearpage
 \subsection{What skip-gram learns from one walk}
 
-With seed 17, the static walk beginning at $0$ is $0,2,0,2,3,5$.
+With seed 17, the static walk beginning at $p_0$ is $p_0,p_2,p_0,p_2,p_3,p_5$.
 A window radius of three makes the third token adjacent in the training
 objective to all five other positions. Repeated tokens supply repeated
-examples. A singleton walk at $5$ creates no context pairs, though
-$5$ still occurs in paths from other starts.
+examples. A singleton walk at $p_5$ creates no context pairs, though
+$p_5$ still occurs in paths from other starts.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
@@ -737,13 +737,13 @@ $5$ still occurs in paths from other starts.
  \node[page] (p\i) at (2.1*\i,0) {\vid{\v}};
  \node[text=muted] at (2.1*\i,-.8) {\i};
 }
-\node[rootpage] at (p3) {0};
+\node[rootpage] at (p3) {$p_0$};
 \foreach \j in {1,2,4,5,6}{
  \draw[flow,sea] (p3.north) to[out=90,in=90,looseness=.68] (p\j.north);
 }
 \node[anchor=north] at (6.3,-1.15) {\textbf{Center at position 3}};
 \end{tikzpicture}
-\caption[Skip-gram contexts within a walk]{A context window on one sampled path. Both occurrences of $2$ contribute a positive pair with $0$. Arrows denote training pairs.}
+\caption[Skip-gram contexts within a walk]{A context window on one sampled path. Both occurrences of $p_2$ contribute a positive pair with $p_0$. Arrows denote training pairs.}
 \end{figure}
 
 \subhead{From a prediction objective to a practical update}
@@ -760,7 +760,7 @@ maximize
  \sigma(a)=\frac{1}{1+e^{-a}}.
 \]
 For one term with label $y$ and dot product $a$, the derivative
-with respect to $a$ is $y-\sigma(a)$. If the $0,2$ score is zero,
+with respect to $a$ is $y-\sigma(a)$. If the $p_0,p_2$ score is zero,
 the positive example gives $+0.5$. A noise example at zero gives
 $-0.5$. With three noise samples and all four scores zero, the initial
 objective is $4\log(1/2)\approx-2.773$.
@@ -832,10 +832,10 @@ the prior is $\pi_j=(1/j)/Z_k$, where $Z_k=\sum_{i=1}^k1/i$.
 \State \Return $c_{uv}+\tau\pi_u(v)$ for every $v\in C(u)$
 \end{procedurebox}
 
-At $0$, $Z_5=137/60$. The position weights are
-$(60,30,20,15,12)/137$. Adding ten units gives $1$ a bonus of
-$600/137=4.380$ and $3$ a bonus of $200/137=1.460$. The original
-four-click lead of $3$ shrinks to $1.080$. The order would reverse
+At $p_0$, $Z_5=137/60$. The position weights are
+$(60,30,20,15,12)/137$. Adding ten units gives $p_1$ a bonus of
+$600/137=4.380$ and $p_3$ a bonus of $200/137=1.460$. The original
+four-click lead of $p_3$ shrinks to $1.080$. The order would reverse
 when $\tau>4\cdot137/40=13.7$.
 
 \toytable{Prior scores at the June settings. Only Count+PPR uses one unit of mass.}{
@@ -872,10 +872,10 @@ input list \cite{course}.
 \draw[sea,very thick] (mB)--(qB);
 \draw[ink,very thick] (mC)--(qC);
 \node[anchor=west,align=left] at (9.6,-1.6)
- {\textcolor{ink}{\textbf{3 ranks 1 and 2}}\\Borda $=12-1-2=9$\\[8pt]
-  \textcolor{sea}{\textbf{2 ranks 4 and 1}}\\Borda $=12-4-1=7$};
+ {\textcolor{ink}{\textbf{$p_3$ ranks 1 and 2}}\\Borda $=12-1-2=9$\\[8pt]
+  \textcolor{sea}{\textbf{$p_2$ ranks 4 and 1}}\\Borda $=12-4-1=7$};
 \end{tikzpicture}
-\caption[Two input lists for rank fusion]{Lines connect the same destination across two rankings. $3$ is near the top of both lists.}
+\caption[Two input lists for rank fusion]{Lines connect the same destination across two rankings. $p_3$ is near the top of both lists.}
 \end{figure}
 
 \begin{procedurebox}{Fuse two complete candidate lists}
@@ -891,9 +891,9 @@ input list \cite{course}.
 
 \toytable{The same two lists under three fixed combination rules.}{\toySum\toyBorda\toyRecip}
 
-Markov prefers $1$ over $2$ by 0.3431. PPR favors $2$ by 0.1608.
+Markov prefers $p_1$ over $p_2$ by 0.3431. PPR favors $p_2$ by 0.1608.
 The larger difference survives CombSUM. Both rank rules promote
-$2$ over $1$. With orders in hand, fusion in \path{course_predict.py}
+$p_2$ over $p_1$. With orders in hand, fusion in \path{course_predict.py}
 takes $O(k)$ time and space. Constructing the two orders from scores
 costs $O(k\log k)$ time.
 
@@ -916,18 +916,18 @@ move when we change the evidence used to rank it?
 \setlength{\tabcolsep}{2pt}\setlength{\fboxsep}{2pt}
 \renewcommand{\arraystretch}{1.38}
 \begin{tabular}{@{}l@{\hskip 14pt}ccccc@{}}
- & 1 & 2 & 3 & 4 & 5\\
+ & $p_1$ & $p_2$ & $p_3$ & $p_4$ & $p_5$\\
 \toyRanks
 \end{tabular}
-\caption[Rank changes across fifteen scoring rules]{Each column follows one candidate from $0$. A darker cell indicates an earlier position. Static and weighted means use the three Node2Vec seeds.}
+\caption[Rank changes across fifteen scoring rules]{Each column follows one candidate from $p_0$. A darker cell indicates an earlier position. Static and weighted means use the three Node2Vec seeds.}
 \label{fig:rankmap}
 \end{figure}
 
 \subhead{Three different reasons to move a page}
-Page 2 moves from fifth under Count to first under local PPR. It has
-zero history from $0$ but receives links from three other candidates.
-Page 5 falls from first under global PageRank to fifth under CycleRank.
-It attracts substantial mass yet has no return path. Finally, page 1 falls
+Page $p_2$ moves from fifth under Count to first under local PPR. It has
+zero history from $p_0$ but receives links from three other candidates.
+Page $p_5$ falls from first under global PageRank to fifth under CycleRank.
+It attracts substantial mass yet has no return path. Finally, page $p_1$ falls
 from second under CombSUM to fourth under Borda. The two inputs
 stay fixed. Only the transformation from scores into votes changes.
 
@@ -992,15 +992,15 @@ traffic during discovery.
 \clearpage
 \subsection{A complete traversal with one restart}
 
-Use the eight-page graph, a single start $0$, catalog order
-$0,1,2,3,4,5,6,7$ and seed 2601. After reading $0$ all five
-destinations enter the frontier. BFS takes $1$ first, while the traffic
-policy takes $5$ because $b_5=80$. Its next choice is $2$ with 75.
+Use the eight-page graph, a single start $p_0$, catalog order
+$p_0,p_1,p_2,p_3,p_4,p_5,p_6,p_7$ and seed 2601. After reading $p_0$ all five
+destinations enter the frontier. BFS takes $p_1$ first, while the traffic
+policy takes $p_5$ because $b_5=80$. Its next choice is $p_2$ with 75.
 The observed-inlink rule initially faces a five-way tie.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\foreach \row/\labeltext in {0/After 0,1/After 1,2/After 2,3/After 3}{
+\foreach \row/\labeltext in {0/After $p_0$,1/After $p_1$,2/After $p_2$,3/After $p_3$}{
  \node[anchor=east] at (0,-1.02*\row) {\labeltext};
 }
 \foreach \y/\x/\v in {0/0/A,0/1/B,0/2/C,0/3/D,0/4/E,1/0/B,1/1/C,1/2/D,1/3/E,1/4/F,2/0/C,2/1/D,2/2/E,2/3/F,3/0/D,3/1/E,3/2/F}{
@@ -1012,15 +1012,15 @@ The observed-inlink rule initially faces a five-way tie.
 }
 \node[anchor=west,align=left] at (6.7,-1.46) {\textbf{BFS queue}\\[4pt]
 The head is on the left.\\
-$1$ first discovers $6$.\\
-$2$ and $3$ add no new IDs.\\
-$4$ stays ahead of $5$.};
+$p_1$ first discovers $p_6$.\\
+$p_2$ and $p_3$ add no new IDs.\\
+$p_4$ stays ahead of $p_5$.};
 \end{tikzpicture}
 \caption[Breadth-first frontier after four visits]{A newly discovered page joins the back. Another link to a waiting page does not move it forward.}
 \end{figure}
 
 \begin{table}[H]\centering\small
-\caption[Traversal traces on eight articles]{Fetch order from the simulator. The first four visits define one illustrative budget. All policies restart to reach $7$.}
+\caption[Traversal traces on eight articles]{Fetch order from the simulator. The first four visits define one illustrative budget. All policies restart to reach $p_7$.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{\qquad}cccc@{}}
 \toprule
 Policy & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\ \midrule
@@ -1032,15 +1032,15 @@ Prior traffic & \toyTraffic
 \end{tabular*}
 \end{table}
 
-After $0,1,2,3$, candidate $5$ has two observed inlinks, from
-$0$ and $3$. Candidate $4$ has only one because $7$ has yet to
-be seen. The priority queue takes $5$ next. BFS keeps $4$ ahead.
-No other page points to $7$, so reaching it requires catalog access.
+After $p_0,p_1,p_2,p_3$, candidate $p_5$ has two observed inlinks, from
+$p_0$ and $p_3$. Candidate $p_4$ has only one because $p_7$ has yet to
+be seen. The priority queue takes $p_5$ next. BFS keeps $p_4$ ahead.
+No other page points to $p_7$, so reaching it requires catalog access.
 
 \subhead{What a four-page budget changes}
-At budget four BFS has fetched $\{0,1,2,3\}$. Its closed Count
-list for $0$ is $3,1,2$. The traffic policy has fetched $\{0,5,2,1\}$,
-yielding $1,5,2$. Both open systems can still return $3,1,4,5,2$. Fetching
+At budget four BFS has fetched $\{p_0,p_1,p_2,p_3\}$. Its closed Count
+list for $p_0$ is $p_3,p_1,p_2$. The traffic policy has fetched $\{p_0,p_5,p_2,p_1\}$,
+yielding $p_1,p_5,p_2$. Both open systems can still return $p_3,p_1,p_4,p_5,p_2$. Fetching
 the globally popular destination early can exclude the best historical
 destination from the closed answer.
 

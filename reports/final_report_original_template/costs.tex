@@ -27,8 +27,8 @@ matrix takes expected $O(n_W+L_W)$ time. Then
 $O(n_W+m_W+T)$ space including its residual trace.
 
 \subhead{Why rows outside a neighborhood still matter}
-For example, page 1 has three links but only two survive in the
-local graph around page 0. Both retained links have probability
+For example, page $p_1$ has three links but only two survive in the
+local graph around page $p_0$. Both retained links have probability
 $1/2$ in its local transition row. A partial row normalized by the
 global degree would silently lose one third of its probability.
 
@@ -41,10 +41,10 @@ many incoming links while offering few outgoing ones. The chosen
 base controls both the evidence available to a ranker and its cost.
 
 \begin{table}[H]\centering\small
-\caption[Which pages enter the computation?]{Graph scopes for $0$. All four systems return scores for the same five destinations.}
+\caption[Which pages enter the computation?]{Graph scopes for $p_0$. All four systems return scores for the same five destinations.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
 \toprule
-Method & Vertices & Edges & Includes $7$ & Includes $6$\\ \midrule
+Method & Vertices & Edges & Includes $p_7$ & Includes $p_6$\\ \midrule
 Global PageRank & 8 & 18 & Yes & Yes\\
 Local PPR & 6 & 12 & No & No\\
 Global HITS & 8 & 18 & Yes & Yes\\
@@ -54,9 +54,9 @@ Rooted HITS & 7 & 15 & Yes & No\\
 \end{table}
 
 \subhead{What the implementation actually scans}
-The rooted HITS base for page 0 retains 15 edges. To build it,
+The rooted HITS base for page $p_0$ retains 15 edges. To build it,
 \path{course_graph.py} inspects 17 row entries before rejecting the
-two edges to $6$. The other missing edge, $6\to 5$, lies in a row
+two edges to $p_6$. The other missing edge, $p_6\to p_5$, lies in a row
 that the algorithm never reads. Filtering a subgraph can therefore
 be more expensive than counting its internal links suggests.
 

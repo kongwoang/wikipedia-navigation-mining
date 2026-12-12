@@ -1,88 +1,82 @@
 \chapter{Discussion and Conclusion}
 \section{Where should the next unit of effort go?}
 
-\begingroup
-\setlength{\intextsep}{8pt}
+\begingroup\setlength{\intextsep}{6pt}
 \begin{figure}[H]
 \centering
-\includegraphics[width=.91\linewidth]{gaps.pdf}
-\caption[Components of the shortfall from a perfect ranking]{July shortfall from 1 at 100,000 pages. From left to right the components are $O-D$, $F-O$, $H-F$ and $1-H$. The small first segment for prior traffic is 0.0018.}
+\includegraphics[width=.96\linewidth]{gaps.pdf}
+\caption[Components of the shortfall from a perfect ranking]{July gap $1-D$ at 100,000 visits with Count. The segments are $O-D$, $F-O$, $H-F$ and $1-H$. The first four rows use static links. The last row repeats the traffic crawl on the union. The two small admission gains are 0.0018 and 0.0014.}
 \label{fig:gaps}
 \end{figure}
 \endgroup
 
-With BFS, missed sources are the largest part of the shortfall. With
-prior traffic, missing edges and ordering errors each exceed the two
-crawl effects combined (Figure~\ref{fig:gaps}).
+\subhead{When the crawler misses sources}
+BFS loses 0.2933 points to missed sources. Prioritizing observed
+inlinks raised closed NDCG by 0.1829. Edition-wide traffic added
+another 0.1230. A service that reads the current page on demand can
+skip discovery if resolved titles suffice.
 
-\subhead{If the source page is already available}
-A service that reads the current page on demand can resolve direct
-targets and look up their counts immediately. A service that needs
-target text to generate explanations or verify content may still
-require a closed list (Table~\ref{tab:policies100}).
+\subhead{When the index misses links}
+With static links the traffic crawler loses 0.1534 to missing targets
+and 0.1454 to ordering. We reran all ten starts on the union of
+61,355,544 links. No run restarted. The crawler reached 90.04\% of
+weighted labeled sources. Closed, open, full and oracle scores were
+0.7277, 0.7291, 0.7867 and 0.9796. Both visits and lists can change.
+Section~\ref{sec:sql} isolates the candidate change.
 
-\subhead{If the system must build a collection in advance}
-Prioritizing observed inlinks requires only the links already read
-and improved July closed NDCG by 0.1829 over BFS at 100,000 pages.
-Allowing the crawler to consult historical incoming traffic raised it
-by a further 0.1230. This comparison assumes the availability of
-edition-wide statistics at discovery time.
+\subhead{When the index is nearly complete}
+On the union, absent targets cost only 0.0204. Ordering costs 0.1929,
+or 71\% of the gap. Count scores higher but the ceiling rises faster.
+These losses bound potential improvements under fixed conditions.
 
-\subhead{If all direct candidates are already known}
-Global popularity helped decide where to crawl, yet Popularity alone
-scored only 0.2074 within articles. Count captures which destinations
-are popular from a specific source. For count ties, short cycles and first occurrence
-are promising on the full graph. Computing cycles requires link rows
-beyond the source.
-
-\finding{\textbf{Recommendation under the measured conditions.}
-Preserve outgoing titles and order when fetching each page. Measure
-source reach before investing in richer local walks. Report separately
-whether traffic was available to select pages.}
+\finding{\textbf{Recommendation.} Keep wikitext order, add
+\path{pagelinks} joined to \path{linktarget} and check revision
+HTML where rendering matters. Then prioritize ranking ties and
+monitor sources without history (Section~\ref{sec:holdout}).}
 
 \clearpage
 \section{Limits of the evidence}
 
 \subhead{Which reader behavior is observable?}
-Clickstream merges many readers and suppresses small counts.
+Clickstream aggregates readers and suppresses small counts.
 Unpublished links can still receive clicks. Our estimates concern
 sources with a published internal transition in the evaluation month.
-They cannot identify individual reading paths, click-through rates,
-or how an interface change would affect readers.
+They cannot identify individual paths, click-through rates or how a
+different interface would affect behavior.
 
 \subhead{Which articles and dates are represented?}
-The experiment excludes the historical core and articles outside
-the 5--500 range. The core was selected retrospectively. Other
-project analyses had already used the same calendar months on
-different sources. The new split prevents reuse of those source IDs,
-while shared targets, events and editorial changes remain possible.
-The recorded freeze documents the order of this evaluation and
-provides no independent preregistration.
+The original analysis excludes the retrospectively selected core
+and sources outside the 5--500 static degree range. The new draw
+also excludes both original panels. Its estimates refer to the
+remaining population. The two panels share the same months, graph
+and possible targets. The local prediction digest records the
+evaluation sequence. It provides no external preregistration.
+Edits, redirects and template changes also separate the May
+inventory from the choices readers actually saw.
 
-The same May index resolves earlier and later titles. Database links
-recovered many absent pairs, but edits, redirects and template changes
-still separate this inventory from a reader's actual choices.
-
-\subhead{What remains unknown about budget and model choice?}
-A page count omits network delay, cache hits, bytes transferred and the
-cost of the title index. The 24 checkpoints bracket the crossing only
-for our seeds and our definition of a page. All crawl thresholds use
-the static graph. Adding SQL links to a frontier would change the
-visit order and requires a fresh simulation.
+\subhead{How transferable are the budgets?}
+Page counts omit latency, cache hits, bytes and the cost of
+maintaining a title index or an edition-wide link graph. All 24
+budget checkpoints use static links. The union experiment repeats
+only the traffic policy at 100,000 visits. Estimating its threshold
+requires a new budget sweep. The tie rules using cycles also require
+access to other articles' link rows.
 
 \section{Conclusion}
 At 100,000 BFS visits, admitting unfetched targets recovered 0.0736
-July NDCG points. The remaining four fifths of the gap to full Count
-came from missed sources under zero scoring. On the finer grid, the
-first sustained 90\% closed checkpoints were 75,000 articles with
-traffic and 175,000 with observed inlinks. Direct selection already
-retained 96.68\% at 42,238 articles when a resolved title sufficed.
+July NDCG points. Missed sources accounted for four fifths of the
+gap to full Count. The first sustained 90\% closed means occurred at
+75,000 visits with traffic and 175,000 with observed inlinks. With
+resolved titles, direct selection retained 96.68\% at 42,238 visits,
+partly because Count performs poorly on the omitted sources.
 
-Local PPR only broke ties. Its July gain was inconclusive and August
-showed a loss of 0.0097, with a sparse-minus-rich interaction of
-$-0.0193$. Both August intervals excluded zero without adjustment.
-Cycles with position improved tie breaking in exploratory comparisons.
+Local PPR only broke ties. Its July gain was inconclusive. In
+August the gain was $-0.0097$ and the sparse-minus-rich interaction
+was $-0.0193$. Both unadjusted intervals excluded zero.
 
-A larger candidate set improved average Count but hurt it on sources
-with no history. A follow-up should test how to rank these extra links
-on new articles and measure the cost of obtaining them.
+Adding database links raised the July ceiling from 0.8466 to 0.9796.
+Ordering became the largest remaining loss for the traffic crawler.
+In November on separate sources, prioritizing static links within
+ties and using cycles and position improved full-coverage union
+Count by 0.0320. The evidence for adding position to static cycles
+alone remains inconclusive on this panel.

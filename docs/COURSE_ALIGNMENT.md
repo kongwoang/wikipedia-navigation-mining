@@ -11,11 +11,11 @@ Ngày 12/12/2026, đã đối chiếu SHA-256 và số trang của 14 PDF trong 
 | L03, 13–27 | Phân vị, trung vị, phân bố lệch, so sánh có trọng số | [EDA](../reports/viwiki-2026/research/README.md), mục 3.2–3.4, 5.6 và 6.3 |
 | L04, 24–30 và 53–54 | Trích wikilink, đối chiếu HTML, thứ tự xuất hiện, ranh giới của bộ thu thập | [Corpus](VIWIKI_CORPUS.md), chương 3–5 |
 | L04, 20–23 và 55–58 | Precision, recall, F1, AP, CombSUM, Borda, nghịch đảo hạng | [Mã kết hợp](../src/wikinav/course_predict.py), [mã chấm](../src/wikinav/course_evaluate.py), mục 4.7, 5.5 và 6.12 |
-| L05 phần 1, 6–8 và 24–44 | Ma trận kề, bậc vào, PageRank, HITS toàn cục và HITS theo truy vấn | [Mã đồ thị](../src/wikinav/course_graph.py), mục 4.1, 4.3–4.4, 6.12 và 6.15 |
-| L05 phần 2, 32–49 | Skip-gram, lấy mẫu âm, bước đi bậc hai, p và q, kiểm tra ba seed | [Mã Node2Vec](../src/wikinav/course_walks.py), mục 4.6, 6.12, 6.14 và 6.17 |
-| L08, 15 và 19, 50–52 | Lịch sử thưa, đánh giá thứ hạng và giới hạn của tín hiệu ngầm | Mục 4.2, 5.5, 6.5, 6.13 và phụ lục A.3 |
+| L05 phần 1, 6–8 và 24–44 | Ma trận kề, bậc vào, PageRank, HITS toàn cục và HITS theo truy vấn | [Mã đồ thị](../src/wikinav/course_graph.py), mục 4.1, 4.3–4.4, 6.12 và 6.15.2 |
+| L05 phần 2, 32–49 | Skip-gram, lấy mẫu âm, bước đi bậc hai, p và q, kiểm tra ba seed | [Mã Node2Vec](../src/wikinav/course_walks.py), mục 4.6, 6.12, 6.14 và 6.15.4 |
+| L08, 15 và 19, 50–52 | Lịch sử thưa, đánh giá thứ hạng và giới hạn của tín hiệu ngầm | Mục 4.2, 5.5, 6.5, 6.13, 6.15.6, 6.16 và phụ lục A.3 |
 
-**Đọc ví dụ xuyên suốt.** Hình 4.3–4.4 biểu diễn tám bài bằng đồ thị và ma trận kề. Hình 4.13 cho thấy vì sao từ bài 0, Count chọn bài 3, PageRank chọn bài 5 và PPR chọn bài 2. Mục 4.8 thay đổi tập bài đã tải. Mục 5.5 thêm nhãn tương lai giả lập để tính điểm. [Mã kiểm chứng](../scripts/verify_method_example.py) chạy các hàm của dự án và kiểm tra riêng nghiệm dừng, vector authority và các chu trình. Kết quả trên Wikipedia nằm ở chương 6.
+**Đọc ví dụ xuyên suốt.** Hình 4.3–4.4 biểu diễn tám bài bằng đồ thị và ma trận kề. Hình 4.13 cho thấy vì sao từ bài p₀, Count chọn p₃, PageRank chọn p₅ và PPR chọn p₂. Mục 4.8 thay đổi tập bài đã tải. Mục 5.5 thêm nhãn tương lai giả lập để tính điểm. [Mã kiểm chứng](../scripts/verify_method_example.py) chạy các hàm của dự án và kiểm tra riêng nghiệm dừng, vector authority và các chu trình. Kết quả trên Wikipedia nằm ở chương 6.
 
 **Phân biệt khi bảo vệ.** BFS chọn bài để tải. Bước đi Node2Vec tạo ngữ cảnh huấn luyện. PageRank phân bổ đều khi khởi động lại, PPR cục bộ quay về bài nguồn. HITS dùng bài đang đọc làm tập gốc một phần tử, thích nghi từ bước truy hồi theo truy vấn của bài 05. Clickstream tổng hợp cặp bài theo tháng nên chỉ hỗ trợ gợi ý theo bài hiện tại. CycleRank và NDCG là phần mở rộng từ tài liệu nghiên cứu. Các bài về ý kiến, trích thực thể và quảng cáo nằm ngoài câu hỏi này.
 

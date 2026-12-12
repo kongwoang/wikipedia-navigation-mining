@@ -1,6 +1,6 @@
 # Wikipedia Navigation Mining · IT4868E
 
-The report combines vi-full-v1 and the exploratory IT4868E comparison. It uses the team's original template in main.tex. The report and supplied figures are in English. Extract the archive into an empty directory. Keep the TeX files together and preserve the report_assets and tables directories.
+The report combines vi-full-v1 and the exploratory IT4868E comparison. It uses the team's original template in main.tex. The cover content is in metadata.tex and its layout is in cover.tex. The report and supplied figures are in English. Extract the archive into an empty directory. Keep the TeX files together and preserve the report_assets and tables directories.
 
 ## Compile the report
 
@@ -60,7 +60,7 @@ The course tables live in tables/course/. The ranking table includes separate em
 
 ## Follow-up analysis
 
-Sections 3.4.1, 3.5.1, 6.8, 6.15–6.18 and Appendix A.4 describe exploratory work after the five monthly outcomes were known. The tables in tables/followup/ are separate from the frozen v1 and course evidence. Running diagnostics.py in the extracted ZIP checks the 6,000 run rows against their means, the overlap with the original budget curves, the July crossing rule, the June grid, the seed-level cosine estimates, the topic partitions and coverage bounds. It needs no network.
+Sections 3.4.1, 3.5.1, 6.8, 6.15 and Appendix A.4 describe exploratory work after the five monthly outcomes were known. The tables in tables/followup/ are separate from the frozen v1 and course evidence. Running diagnostics.py in the extracted ZIP checks the 6,000 run rows against their means, the overlap with the original budget curves, the July crossing rule, the June grid, the seed-level cosine estimates, the topic partitions and coverage bounds. It needs no network.
 
 To regenerate those tables, work from a fresh copy of the project, using the environment and [v1 data bundle](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/vi-full-v1-replay.tar.gz) described in docs/REPRODUCE_V1.md. Keep the course source and reports/viwiki-2026/course-v2/orders.npz from the study branch. Run these commands from the project root with the environment active. The embedding check requires the checked Gensim build and launches three independent single-worker jobs at once.
 
@@ -84,3 +84,35 @@ Three additional checks use data outside the replay archive. The first command n
 | embeddings.csv, embedding_runs.csv | Scores by seed and ensemble, walk digests and replay discrepancies. Only two-epoch cosine rankings have a frozen reference. |
 | spelling.csv, topics.csv | Unresolved training mass by endpoint and the first matching template family in each source |
 | sql_links.csv, sql_ceiling.csv, revisions.csv | Missing mapped pairs, expanded Count scores and oracle bounds, revision-specific anchor checks |
+
+## Union and source holdout
+
+From the full project, use the same environment, v1 replay inputs and the two checked May SQL dumps described above. The first command verifies the stored study plan, source code and predictions. Scoring the sealed November rankings needs the replay bundle and the project copy of reports/viwiki-2026/course-v2/holdout/. Rebuilding predictions and traversals also needs the union graph. Run the commands in this order.
+
+    export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+    python scripts/review_lock.py verify
+    python scripts/review_inference.py november
+    python scripts/review_union.py
+    python scripts/review_lock.py replay
+    python scripts/review_lock.py original
+    python scripts/review_inference.py original
+    python scripts/review_traffic.py
+
+The graph builder writes an ignored cache in .cache/review2/. The replay compares every newly generated ranking against the sealed arrays. The original mode creates a separate cache of the original panel. The inference code resamples sources within strata before applying the label filter. All intervals produced by these scripts are pointwise. The traffic check reruns all ten starts at 100,000 visits in July. It uses the original catalog and compares the full static traversal prefix against the v1 replay archive.
+
+| Files in tables/followup/ | Content |
+|---|---|
+| paired_extra.csv | Original panel, five months. An empty ref denotes a score. Other rows report rule minus ref. |
+| traffic_july.csv, main_page.csv | Static, union and Main Page checks for the traffic crawler, plus two popularity scores |
+| holdout_seal.json, composition_november.csv | Archived copies of the plan, prediction digest and residual stratum totals |
+| heldout_november.csv | Separate source draw, seven rankings, paired intervals and win and loss counts |
+
+The code names body_hash and body_mix indicate static links first within count ties. The mark is extraction provenance, not a verified reader-visible location. The original and new source draws share the evaluation calendar. Commit 7acfae9 preserves the local prediction lock. The report ZIP includes summary tables. The project repository carries the larger prediction archive.
+
+December has no reported score. When the official file is available, the following optional command uses the fixed rankings and the May title index. It prints the input digest and writes separate December files under reports/viwiki-2026/course-v2/.
+
+    python scripts/review_inference.py december --file data/raw/viwiki-benchmark-2026/clickstream-viwiki-2026-12.tsv.gz
+
+To rebuild the blank HUST SoICT starter from the current style and logo, run the following from the full project. The resulting ZIP has generic author and project fields, sample chapters and a Vietnamese README.
+
+    python scripts/export_report_template.py

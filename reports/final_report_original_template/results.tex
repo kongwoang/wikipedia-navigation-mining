@@ -346,14 +346,15 @@ the same 40 orders at 24 budgets. The old masks agreed at all 280
 checkpoints and every original monthly mean agreed within $10^{-12}$.
 
 \begin{table}[H]\centering\small
-\caption[First sustained 90 percent checkpoints]{Exploratory July grid. The middle two columns give the first passing mean and the lowest individual run at that closed budget. Open uses the same 90\% rule.}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\caption[First sustained 90 percent checkpoints]{July retention relative to full static Count. The first closed checkpoint uses the mean and shows the worst run there. All ten gives the first closed budget at which all runs pass. Each threshold must hold at all larger tested budgets.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Frontier rule & Closed pages & Mean & Lowest run & Open pages\\ \midrule
-Prior traffic & 75,000 & 90.15\% & 89.88\% & 75,000\\
-Observed inlinks & 175,000 & 90.40\% & 89.97\% & 150,000\\
-Breadth-first & 275,000 & 92.94\% & 89.43\% & 250,000\\
-Random frontier & 375,000 & 90.83\% & 89.71\% & 350,000\\
+Frontier rule & Closed & Mean & Worst & All ten & Open mean\\ \midrule
+Prior traffic & 75,000 & 90.15\% & 89.88\% & 100,000 & 75,000\\
+Observed inlinks & 175,000 & 90.40\% & 89.97\% & 200,000 & 150,000\\
+Breadth-first & 275,000 & 92.94\% & 89.43\% & 300,000 & 250,000\\
+Random frontier & 375,000 & 90.83\% & 89.71\% & 400,000 & 350,000\\
 \bottomrule
 \end{tabular*}
 \label{tab:refined}
@@ -364,50 +365,9 @@ through 450,000 pages. At 475,000, runs had used 1,478--3,132 extra
 starts. At 500,000 (38.46\% of all articles), they had used
 18,122--21,607. All four policies then reached about 98.95\% of
 weighted labeled sources. Their convergence depends on catalog
-access. Even before restarts, a passing mean can hide individual
-runs below the target.
-
-\clearpage
-\subsection{What if we fetch the busiest sources directly?}\label{sec:catalog}
-
-A crawler with a catalog and complete traffic history can bypass link
-discovery. We sort all article IDs by total outgoing March--May
-counts, including mapped pairs absent from the graph. We take the
-first $B$ IDs, breaking ties in the same ten seeded catalog orders.
-After 42,238 positive sources, this simply fills unused slots from the
-zero-history group. The frontier policy instead prioritizes incoming
-traffic among discovered pages. This comparison changes both the
-accessible IDs and the direction of the signal.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.99\linewidth]{catalog.pdf}
-\caption[Direct selection and traffic-guided discovery]{July share of full Count. Both policies receive the same page budget. The dotted line marks 90\%. The second marker is at 42,238 pages.}
-\end{figure}
-
-\begin{table}[H]\centering\small
-\caption[Direct selection by outgoing traffic]{Direct selection only. Reach covers all weighted evaluation sources or the labeled subset. The last two columns give score retention.}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-Pages & All reached & Labeled reached & Closed & Open\\ \midrule
-42,238 & 9.75\% & 89.09\% & 81.14\% & 96.68\%\\
-50,000 & 10.29\% & 89.16\% & 81.24\% & 96.70\%\\
-100,000 & 13.84\% & 89.57\% & 81.96\% & 96.82\%\\
-500,000 & 42.66\% & 92.97\% & 88.12\% & 97.86\%\\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-At 100,000 pages, the two policies reach almost the same share of
-labeled sources. Direct selection scores higher with open lists
-(0.6789 versus 0.6419) but lower with closed lists (0.5747 versus
-0.6401). A popular source need not be a popular destination. Fetching
-only sources with history already retains 96.68\% when titles suffice,
-while many of their targets still lack local copies.
-
-This advantage depends on which sources receive labels. Sources
-without history account for just 10.91\% of July's weighted labeled
-estimate. A service for arbitrary articles would leave most of its
-potential queries unserved under either traffic rule.
+access. Requiring all ten runs to pass added 25,000 visits for
+each policy. Section~\ref{sec:catalog} examines direct selection
+and the effect of changing the reference score.
 
 \clearpage
 \section{Where crawl priority changes the outcome}
@@ -450,6 +410,13 @@ The traffic-informed policy reached 89.88\% of labeled sources yet
 only 21.95\% of all sampled sources after weighting. Its strong result
 reflects concentration on pages with observable activity. It offers
 much less evidence for service on arbitrary articles.
+
+\subhead{Could the changing Main Page drive this advantage?}
+We removed the 17,221 mapped training transitions from \vi{Trang Chính}
+to 140 targets when computing incoming popularity. July Popularity
+changed from 0.20738 to 0.20748 and Count+Popularity by less than
+0.00001. At 100,000 static visits, all ten traffic runs retained their
+closed and open scores. This check holds source counts and labels fixed.
 
 \clearpage
 \section{Do the results persist over time?}

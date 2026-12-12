@@ -90,21 +90,19 @@ def budget():
 
 
 def sql_comparison():
-    rows=data("followup/sql_ceiling")
-    fig,axes=plt.subplots(1,2,figsize=(6.6,2.05))
-    for ax,scope,expanded,title in zip(axes,("all","zero"),("expanded","cold"),
-                                      ("All labeled sources","No training history")):
-        base={r['month']:float(r['ndcg']) for r in data('ranking',model='count',scope=scope)}
-        y=[float(r[expanded])-base[r['month']] for r in rows]
-        bars=ax.bar(range(5),y,width=.68,color=TEAL if scope=="all" else RED)
+    fig,axes=plt.subplots(1,2,figsize=(6.6,1.94),sharey=True)
+    for ax,scope,title,color in zip(axes,("all","zero"),("All labeled sources","No training history"),(TEAL,RED)):
+        rows=data("followup/paired_extra",scope=scope,rule="union",ref="count")
+        for i,r in enumerate(sorted(rows,key=lambda r:r['month'])):
+            y,lo,hi=[float(r[k]) for k in ('estimate','lo','hi')]
+            ax.errorbar(i,y,yerr=[[y-lo],[hi-y]],fmt="o",color=color,capsize=4,lw=1.6,ms=5)
+            ax.text(i,-.028 if y>0 else .028,f'{y:+.3f}',ha='center',va='center',fontsize=8.2,color=color)
         ax.set_xticks(range(5),['Jul','Aug','Sep','Oct','Nov'])
-        ax.set(ylim=(-.125,.125),yticks=[-.1,0,.1],yticklabels=['−.10','0','+.10'])
+        ax.set(xlim=(-.5,4.5),ylim=(-.16,.16),yticks=[-.1,0,.1],yticklabels=['−.10','0','+.10'])
         ax.grid(axis='y')
         ax.axhline(0,color=SLATE,lw=.9)
-        ax.bar_label(bars,labels=[f'{v:+.3f}' for v in y],fontsize=7.7,padding=2,
-                     bbox=dict(facecolor='white',edgecolor='none',pad=.12))
         ax.set_title(title,loc='left',pad=6)
-    fig.subplots_adjust(wspace=.28)
+    fig.subplots_adjust(wspace=.10)
     save(fig,'sql_comparison')
 
 
@@ -232,17 +230,22 @@ def seeds():
 
 
 def gaps():
-    fig,a=plt.subplots(figsize=(6.6,1.94))
+    fig,a=plt.subplots(figsize=(6.6,2.17))
     full,=data("ranking",month="2026-07",model="count",scope="all")
     f,h=float(full["ndcg"]),float(full["ceiling"])
     policies=[("random_frontier","Random frontier"),("bfs","Breadth-first"),
-              ("observed_inlinks","Observed inlinks"),("train_popularity","Prior traffic")]
-    labels=["Open targets","Reach sources","Perfect ordering","Missing edges"]
+              ("observed_inlinks","Observed inlinks"),("train_popularity","Traffic · static"),("expanded","Traffic · union")]
+    labels=["Admission","Missed sources","Ordering","Missing links"]
     colors=[TEAL,INK,BLUE,GOLD]
     for i,(policy,name) in enumerate(policies):
-        rows=data("curves",month="2026-07",budget="100000",policy=policy)
-        scores={r["mode"]:float(r["ndcg"]) for r in rows}
-        d,o=scores["closed"],scores["open"]
+        if policy=="expanded":
+            rows=data("followup/traffic_july",graph="expanded")
+            assert len(rows)==10
+            d,o,f,h=[sum(float(r[k]) for r in rows)/len(rows) for k in ("closed","open","full","oracle")]
+        else:
+            rows=data("curves",month="2026-07",budget="100000",policy=policy)
+            scores={r["mode"]:float(r["ndcg"]) for r in rows}
+            d,o=scores["closed"],scores["open"]
         x=0
         for value,label,color in zip([o-d,f-o,h-f,1-h],labels,colors):
             a.barh(i,value,left=x,color=color,height=.73,label=label if i==0 else None)
@@ -252,8 +255,8 @@ def gaps():
             x+=value
         assert abs(x-(1-d))<1e-12
         a.text(x+.013,i,f"{x:.3f}",va="center",weight="bold",fontsize=8.6)
-    a.set_yticks(range(4),[name for _,name in policies])
-    a.set(xlim=(0,.91),ylim=(3.55,-.55))
+    a.set_yticks(range(len(policies)),[name for _,name in policies])
+    a.set(xlim=(0,.91),ylim=(4.55,-.55))
     a.set_xticks([])
     a.spines["bottom"].set_visible(False)
     a.legend(loc="lower right",bbox_to_anchor=(1.01,1),frameon=False,ncol=4,fontsize=8.15,

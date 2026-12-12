@@ -1,0 +1,76 @@
+{
+  "created_utc": "2026-12-12T18:02:05.547236+00:00",
+  "graph": {
+    "database": 61354426,
+    "edges": "c726decbad8c1818f3b4067d8ad70905bb92953ff636ed577333fcf18a4877fd",
+    "ptr": "611b56d82427c518141ad46b7a60d082a996d74c84df93a14b20031abc1181e6",
+    "sql": {
+      "linktarget": "24c78fbc548c4dd95748b12fd45ea8399bb11f68",
+      "pagelinks": "00b4267adb6e78e4a9c562542c41797110b87ebe"
+    },
+    "static": 9632559,
+    "union": 61355544,
+    "vertices": 1300130
+  },
+  "plan": {
+    "body_mix": "count descending, static first, static mix or union cycle score for SQL-only, hash",
+    "cycles_fraction": 0.75,
+    "draw": [
+      16000,
+      2000,
+      2000,
+      1000
+    ],
+    "estimator": "mean over labeled sources weighted by residual population / draw in each stratum",
+    "excluded": "all historical core IDs, original development and evaluation panels",
+    "future_month": "2026-12",
+    "interval": "paired percentile 95%, resample full draw within strata, PCG64 seed 962026, 5000 draws",
+    "methods": [
+      "count",
+      "lowpr",
+      "cycles",
+      "mix",
+      "union",
+      "body_hash",
+      "body_mix"
+    ],
+    "metric": "full-IDCG NDCG@10",
+    "primary": [
+      "body_mix",
+      "union"
+    ],
+    "primary_month": "2026-11",
+    "salt": "it4868e:unseen-source-panel:1",
+    "secondary": [
+      [
+        "mix",
+        "cycles"
+      ],
+      [
+        "body_hash",
+        "union"
+      ]
+    ],
+    "strata": [
+      "zero",
+      "low",
+      "medium",
+      "high"
+    ],
+    "target": "eligible residual sources with at least one published outgoing label",
+    "tie_seed": 2026
+  },
+  "sha256": {
+    "reports/viwiki-2026/course-v2/holdout/predictions.npz": "8e01fc877df16eabf0dc658f634f98c2ccd65c0517970dd6b2537e66d43a7b57",
+    "reports/viwiki-2026/full-v1/freeze.json": "e4a9cb401fce2155b93fe74dec2a1d2ce5732f006678a15326128051b87c12fa",
+    "reports/viwiki-2026/research/frozen-v1/sources.csv": "a107cbebe15a0bc7aaa1880fd4f407f93b09cae0c7b704bf791238d21e864ddc",
+    "scripts/review_edges.py": "bca593afca520aa621ff5134c107add95d6ee2b6f3d92173b89cc1c601079df9",
+    "scripts/review_lock.py": "a4f07a2d0e94a7e7e0e48dcdcb0d06d379e90ce97d3219d37bfed59d9bb22fa9",
+    "scripts/review_rankings.py": "2741c16763ba821d954d3c908c29fe8fc47e502c3c7bcc842dcf3f6e155af074",
+    "scripts/review_union.py": "73ba62efee33dc50d7efc316210742b04dcc47dadf3c1b05e3ae00ff8824d1c4",
+    "src/wikinav/course_graph.py": "38b45e4d22089187e68177544818a73081aaff968612bf453b5dc6eef645c580",
+    "src/wikinav/course_walks.py": "83fb0bdbd14cca20d1dda6eb07780d4cb9390eb521239c7126653e23cfaae906",
+    "src/wikinav/full_predict.py": "6db4d7a1bb0cc39daf9b8e47ecea354fa1698d297f5d30908d6680b8602448cb",
+    "src/wikinav/ranking.py": "961763066ed876164200c42c377a23cd891c7423d6fdec9ff5a6f7c38b4bcccd"
+  }
+}

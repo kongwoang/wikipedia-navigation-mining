@@ -10,7 +10,7 @@ Chương 4 giải thích các thuật toán bằng đồ thị giả lập gồm
 
     PYTHONPATH=src .venv/bin/python scripts/verify_method_example.py
 
-Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục 6.12–6.14 so sánh phương pháp trên dữ liệu thật, phân tích trường hợp thiếu lịch sử và kiểm tra độ ổn định qua các tháng. Bảng 6.13 ghi số nguồn tăng, giảm hoặc giữ nguyên NDCG@10 theo từng cặp phương pháp.
+Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục 6.12–6.14 so sánh phương pháp trên dữ liệu thật, phân tích trường hợp thiếu lịch sử và kiểm tra độ ổn định qua các tháng. Bảng 6.12 ghi số nguồn tăng, giảm hoặc giữ nguyên NDCG@10 theo từng cặp phương pháp.
 
 ## Khi nào cấu trúc hữu ích?
 
@@ -29,7 +29,7 @@ Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục
 
 **Tập cơ sở của HITS quan trọng.** Tính authority quanh bài nguồn nâng NDCG@10 thêm 0,1707 so với dùng một điểm cố định trên toàn đồ thị. Khoảng bootstrap 95% riêng cho chênh lệch là 0,1624 đến 0,1790. Tập cơ sở trung vị chỉ có 16 bài, lớn nhất lên tới 110.259 bài vì phải tra các liên kết vào.
 
-**Trọng số cạnh thay đổi kết luận về Node2Vec.** Trung bình cosine ba seed trước khi xếp hạng, phiên bản dùng lưu lượng tăng 0,1456 điểm, khoảng 95% từ 0,1351 đến 0,1557. Phần tăng này sử dụng thêm dữ liệu hành vi. Cả hai phiên bản đều dùng một đường đi ngắn trên mỗi bài và hai epoch. Mục 6.17 tăng số epoch lên bốn với cùng đường đi và đối chiếu tích vô hướng giữa vector đầu vào và đầu ra. [Kết quả](../../final_report_original_template/tables/followup/embeddings.csv) còn phụ thuộc vào ngân sách huấn luyện.
+**Trọng số cạnh thay đổi kết luận về Node2Vec.** Trung bình cosine ba seed trước khi xếp hạng, phiên bản dùng lưu lượng tăng 0,1456 điểm, khoảng 95% từ 0,1351 đến 0,1557. Phần tăng này sử dụng thêm dữ liệu hành vi. Cả hai phiên bản đều dùng một đường đi ngắn trên mỗi bài và hai epoch. Mục 6.15.4 tăng số epoch lên bốn với cùng đường đi và đối chiếu tích vô hướng giữa vector đầu vào và đầu ra. [Kết quả](../../final_report_original_template/tables/followup/embeddings.csv) còn phụ thuộc vào ngân sách huấn luyện.
 
 **Một phương pháp có thể mạnh ở nhóm hẹp.** Trong 139/16.000 nguồn thiếu lịch sử nhưng có nhãn tháng 7, CycleRank đạt 0,4221 so với 0,2775 của Count + vị trí. Trong tầng 1–99 lượt, thứ tự đảo lại với 0,4082 và 0,6960. Hai [ví dụ chọn sau khi chấm](cases.csv) cho thấy liên kết quay lại giúp đích Cynoglossus đứng đầu, nhưng đích Ngôn ngữ học xã hội không thuộc chu trình ngắn nào nên rơi xuống hạng 13. Cần dữ liệu mới để kiểm định một chính sách đổi mô hình theo lịch sử.
 
@@ -39,7 +39,7 @@ Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục
 
 Các tháng đã được xem ở nghiên cứu gốc. Những kết quả này mang tính khám phá, các khoảng bootstrap chưa hiệu chỉnh nhiều phép thử. [Chi phí](cost.json) · [Dấu dự đoán](seal.json) · [Đánh giá](evaluation.json) · [Kiểm tra độc lập](verification.json)
 
-Mục 6.15–6.17 mở rộng so sánh với kỳ vọng hoán vị đều, đảo PageRank, dùng chu trình để phân xử khi Count bằng nhau và kiểm tra Node2Vec. [Các bảng bổ sung](../../final_report_original_template/tables/followup/) được lưu riêng để bảo toàn các dự đoán và bảng điểm cũ. Xem thêm [cách chạy phần bổ sung](../../final_report_original_template/BUILD.md#follow-up-analysis).
+Mục 6.15.2–6.15.4 mở rộng so sánh với kỳ vọng hoán vị đều, đảo PageRank, dùng chu trình để phân xử khi Count bằng nhau và kiểm tra Node2Vec. [Các bảng bổ sung](../../final_report_original_template/tables/followup/) được lưu riêng để bảo toàn các dự đoán và bảng điểm cũ. Xem thêm [cách chạy phần bổ sung](../../final_report_original_template/BUILD.md#follow-up-analysis).
 
 ## Chạy lại
 
@@ -74,3 +74,13 @@ python scripts/course_cases.py
 ```
 
 Khi huấn luyện lại, thời gian, checksum phụ thuộc thời gian và kết quả số có thể khác. Dùng `git diff -- reports/viwiki-2026/course-v2/ranking.csv` để so với bản lưu. Tệp `orders.npz` trong Git là bản gốc, quá trình huấn luyện chỉ tạo mảng mới trong `results/`.
+
+
+### Kiểm tra trên nhóm nguồn mới
+
+Mục 6.16 dùng [quy tắc và mã băm](holdout/seal.json) cùng [bảy bộ dự đoán](holdout/predictions.npz) đã lưu trong commit 7acfae9. Nhóm loại toàn bộ nguồn của các mẫu trước khi chọn [21.000 nguồn khác](composition_november.csv). [Kết quả tháng 11](../../final_report_original_template/tables/followup/heldout_november.csv) cho thấy trên cùng tập đích gộp, điểm tăng từ 0,7827 lên 0,8147. Tháng 11 đã được quan sát ở nhóm nguồn khác. Chưa chấm tháng 12.
+
+Chạy hai lệnh sau từ thư mục gốc với gói dữ liệu v1 đã giải nén. Để dựng lại đồ thị gộp và chạy lại crawler, xem [hướng dẫn chi tiết](../../final_report_original_template/BUILD.md#union-and-source-holdout).
+
+    PYTHONPATH=src python scripts/review_lock.py verify
+    PYTHONPATH=src python scripts/review_inference.py november

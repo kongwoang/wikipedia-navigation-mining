@@ -57,7 +57,8 @@ def check_followup(rank):
         ("bfs", 275000, 250000), ("random_frontier", 375000, 350000),
         ("direct_out", None, 42238),
     ]:
-        for col, expected in (("relative", closed), ("open_relative", opened)):
+        for col, expected in (("relative", closed), ("open_relative", opened),
+                              ("seed_min", None if closed is None else closed + 25000)):
             series = sorted((b, float(r[col])) for (m, p, b), r in means.items()
                             if m == "2026-07" and p == policy)
             first = next((b for i, (b, _) in enumerate(series)
@@ -103,6 +104,68 @@ def check_followup(rank):
     for r in read("followup/sql_links") + read("followup/revisions"):
         assert 0 <= int(r["found"]) <= int(r["pairs"])
         assert 0 <= int(r["recovered"]) <= int(r["mass"])
+    seal = json.loads((T/"followup/holdout_seal.json").read_text())
+    assert seal["plan"]["primary"] == ["body_mix", "union"]
+    assert seal["graph"]["union"] == 61355544
+    composition = read("followup/composition_november")
+    assert [int(r["draw"]) for r in composition] == seal["plan"]["draw"]
+    assert sum(int(r["population"]) for r in composition) == 334085
+    n = sum(int(r["labeled"]) for r in composition)
+    assert n == 3604 and int(composition[0]["labeled"]) == 98
+
+    def contrasts(name):
+        rows = read("followup/" + name)
+        index = {(r["month"], r["scope"], r["rule"], r["ref"]): r for r in rows}
+        assert len(index) == len(rows)
+        for (month, scope, model, ref), r in index.items():
+            val = float(r["estimate"])
+            assert float(r["lo"]) <= val <= float(r["hi"])
+            if ref:
+                x = index[month, scope, model, ""]
+                y = index[month, scope, ref, ""]
+                close(val, float(x["estimate"]) - float(y["estimate"]))
+                assert int(r["wins"]) + int(r["losses"]) <= int(r["n"])
+                if scope == "zero" and (model, ref) in [("body_hash", "count"), ("body_mix", "mix")]:
+                    assert int(r["losses"]) == 0
+            else:
+                assert 0 <= val <= 1
+        return index
+
+    extra = contrasts("paired_extra")
+    heldout = contrasts("heldout_november")
+    for scope, size in (("all", n), ("zero", 98)):
+        for model in seal["plan"]["methods"]:
+            assert int(heldout["2026-11", scope, model, ""]["n"]) == size
+    for r in read("followup/sql_ceiling"):
+        m = r["month"]
+        for col, rule in [("static", "static_h"), ("union", "union_h"),
+                          ("count", "count"), ("expanded", "union")]:
+            close(r[col], extra[m, "all", rule, ""]["estimate"])
+        close(r["cold"], extra[m, "zero", "union", ""]["estimate"])
+        for k in ("wins", "losses"):
+            assert r[k] == extra[m, "all", "union", "count"][k]
+
+    july = "2026-07"
+    traffic = {(r["graph"], r["seed"]): r for r in read("followup/traffic_july")}
+    assert len(traffic) == 30
+    for r in runs[july, "train_popularity", 100000]:
+        for graph in ("static", "without_main", "expanded"):
+            t = traffic[graph, r["seed"]]
+            assert int(t["restarts"]) == 0
+            model, limit = ("union", "union_h") if graph == "expanded" else ("count", "static_h")
+            close(t["full"], extra[july, "all", model, ""]["estimate"])
+            close(t["oracle"], extra[july, "all", limit, ""]["estimate"])
+            if graph != "expanded":
+                for col in ("closed", "open"):
+                    close(t[col], r[col])
+    for r in read("followup/main_page"):
+        close(r["original"], rank[july, "all", r["rule"]]["ndcg"])
+        assert int(r["mass"]) == 17221 and abs(float(r["without"]) - float(r["original"])) < .0001
+    retention = means[july, "direct_out", 42238]
+    close(retention["open_relative"], float(retention["open"]) /
+          float(extra[july, "all", "count", ""]["estimate"]))
+    assert round(float(retention["open"]) / float(extra[july, "all", "cold_cycles", ""]["estimate"]), 4) == .9364
+    print("Checked paired estimates, new source counts, traffic replays and Main Page sensitivity.")
     print("Checked 6,000 budget runs, original checkpoints, ranking and extraction summaries.")
 
 

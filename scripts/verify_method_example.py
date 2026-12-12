@@ -100,7 +100,7 @@ def render():
         lines.append(r"\newcommand{\toy" + key + "}{" + body + "}")
 
     dense = a.toarray()
-    matrix = [label + " & " + " & ".join(r"\edgecell" if x else "0" for x in row) + r" \\"
+    matrix = ["$p_" + label + "$" + " & " + " & ".join(r"\edgecell" if x else "0" for x in row) + r" \\"
               for label, row in zip(NODES, dense)]
     macro("Adjacency", "\n".join(matrix))
     state = np.ones(len(NODES)) / len(NODES)
@@ -117,7 +117,7 @@ def render():
     ranks = {}
 
     def display(perm):
-        return "$" + ",".join(perm) + "$"
+        return "$" + ",".join("p_" + v for v in perm) + "$"
 
     def score_row(key, title, values, digits=4):
         cells = ["$" + f"{x:.{digits}f}" + "$" for x in values]
@@ -166,7 +166,7 @@ def render():
                         ("Observed", "observed_inlinks"), ("Traffic", "train_popularity")):
         path, _ = traverse(policy, 2601, list(range(len(NODES))), g["ptr"], g["edges"],
                            g["pop"].astype(int).tolist(), 1, [1, 4, 8])
-        macro(key, " & ".join(NODES[i] for i in path) + r" \\")
+        macro(key, " & ".join("$p_" + NODES[i] + "$" for i in path) + r" \\")
     # Only now introduce future labels, including unreachable page 6.
     labels = {"2": 30, "3": 12, "6": 10}
     for key, title, values in (("Raw", "Count", f["count"]), ("Walk", "Local PPR", q),
