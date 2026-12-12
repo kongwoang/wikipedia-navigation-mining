@@ -58,8 +58,8 @@ guide is \path{docs/VIWIKI_FULL.md}. The run needs the May snapshot,
 the historical mapping database, the enriched training tables and
 the March--November Clickstream files. The earlier 10,000-page
 \href{https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/data-viwiki-v1.0.0}{data release}
-documents the initial collection. The full benchmark uses additional
-local data.
+documents the initial collection. The \href{https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/v1.0.0}{v1.0.0 replay bundle}
+supplies the processed graph and the frozen rankings.
 
 \subhead{Execution from the project root}
 With the benchmark environment active and inputs in place, verify
@@ -101,3 +101,52 @@ the original score for every labeled source and each of the five
 count-based rankings. The script
 \path{figures.py} draws the statistical charts. The explanatory
 diagrams are embedded directly in the \LaTeX{} source.
+
+\clearpage
+\section{Replaying the course comparison}
+
+\subhead{Shared evidence}
+The extension uses the same 21,000 evaluation sources, 503,674
+candidate pairs, training counts and published labels as the original
+study. The comparison plan and code are recorded in
+\path{docs/VIWIKI_COURSE_V2.md} and \path{src/wikinav/course_*.py}.
+The temporal holdout follows Lecture 02. Lectures 04 and 05 motivate
+the retrieval measures, fusion rules and link algorithms. The
+distinction in Lecture 08 between implicit feedback and ordered
+sessions matters here. The data contain monthly article pairs,
+so the query consists of one source with no reader identifier.
+
+\subhead{Independent calculation}
+We saved the extra permutations before rescoring the months.
+A second implementation computed NDCG, precision, recall, F1,
+average precision and reciprocal rank directly from each ordered list.
+Across 492,206 list evaluations, the largest absolute discrepancy in
+any exported stratum or overall mean was below $3.5\times10^{-14}$.
+This includes individual seeds and equal orderings. The 26 recorded
+configurations yielded 24 distinct orderings across the complete panel.
+
+\subhead{Execution}
+Use a clean copy of the course branch with the v1 replay bundle
+extracted. Run the following commands after activating the study
+environment. The first command installs the project's checked
+Gensim build. The walk step uses two independent workers.
+
+{\small
+\begin{verbatim}
+export PYTHONPATH=src
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python scripts/install_gensim_fix.py
+python -m wikinav.course_graph
+python -m wikinav.course_walks --workers 2
+python -m wikinav.course_predict prepare
+python -m wikinav.course_predict seal
+python -m wikinav.course_evaluate
+python scripts/verify_course.py
+python scripts/course_cases.py
+\end{verbatim}
+}
+
+The archived tables are in \path{tables/course/} in the report
+source. Timing and floating-point results can vary by platform.
+The project also supplies the sealed orderings for replay without
+training embeddings.

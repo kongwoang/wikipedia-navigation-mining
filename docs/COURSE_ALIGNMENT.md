@@ -1,4 +1,23 @@
-# Liên hệ học phần IT4868E trong phạm vi đã thống nhất
+# Đối chiếu đồ án với Web Mining IT4868E
+
+Ngày 12/12/2026, đã đối chiếu SHA-256 và số trang của 14 PDF trong thư mục học phần với [danh mục](COURSE_SLIDE_INDEX.md) và [manifest](evidence/course-slides-manifest.json). Cả 733 trang khớp bộ cũ. Đã trích lại văn bản, đọc các phần liên quan và kiểm tra trực quan những trang có sơ đồ hoặc thuật toán. Số trang tính cả bìa. Thư mục không kèm rubric chấm điểm riêng.
+
+[Chương 6 trong PDF](../reports/final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Thiết kế](VIWIKI_COURSE_V2.md) · [Kết quả và tái lập](../reports/viwiki-2026/course-v2/README.md)
+
+| Bài và trang PDF | Ứng dụng vào đồ án | Vị trí kiểm tra |
+|---|---|---|
+| L01, 13–14 và 39–46 | Thu thập, làm sạch, độ phủ và chi phí xử lý dữ liệu Web | Chương 3 và 5 |
+| L02 phần 1, 10–11 | Dữ liệu theo thời gian, chọn tham số trên tập riêng | [Lưới tháng 6](../reports/viwiki-2026/course-v2/validation.csv) |
+| L03, 13–27 | Phân vị, trung vị, phân bố lệch, so sánh có trọng số | [EDA](../reports/viwiki-2026/research/README.md), hình 6.2–6.3 |
+| L04, 24–30 và 53–54 | Trích wikilink, đối chiếu HTML, thứ tự xuất hiện, ranh giới của bộ thu thập | [Corpus](VIWIKI_CORPUS.md), chương 3–5 |
+| L04, 20–23 và 55–58 | Precision, recall, F1, AP, CombSUM, Borda, nghịch đảo hạng | [Mã kết hợp](../src/wikinav/course_predict.py), [mã chấm](../src/wikinav/course_evaluate.py), mục 6.3–6.4 |
+| L05 phần 1, 6–8 và 24–44 | Ma trận kề, bậc vào, PageRank, HITS toàn cục và HITS theo truy vấn | [Mã đồ thị](../src/wikinav/course_graph.py), hình 6.1 |
+| L05 phần 2, 32–49 | Skip-gram, lấy mẫu âm, bước đi bậc hai, p và q, kiểm tra ba seed | [Mã Node2Vec](../src/wikinav/course_walks.py), mục 6.2 và 6.6 |
+| L08, 15 và 19, 50–52 | Lịch sử thưa, đánh giá thứ hạng và giới hạn của tín hiệu ngầm | Mục 6.5, phụ lục A.3 |
+
+**Phân biệt khi bảo vệ.** BFS chọn bài để tải. Bước đi Node2Vec tạo ngữ cảnh huấn luyện. PageRank phân bổ đều khi khởi động lại, PPR cục bộ quay về bài nguồn. HITS dùng bài đang đọc làm tập gốc một phần tử, thích nghi từ bước truy hồi theo truy vấn của bài 05. Clickstream tổng hợp cặp bài theo tháng nên chỉ hỗ trợ gợi ý theo bài hiện tại. CycleRank và NDCG là phần mở rộng từ tài liệu nghiên cứu. Các bài về ý kiến, trích thực thể và quảng cáo nằm ngoài câu hỏi này.
+
+## Ghi chú lịch sử về benchmark tiếng Tây Ban Nha
 
 Ngày 05/11/2026. Đã review 14 PDF / 733 trang từ bộ slide người dùng cung cấp; [inventory và trang nguồn](COURSE_SLIDE_INDEX.md), [manifest](evidence/course-slides-manifest.json). Không có rubric assignment riêng trong ZIP.
 

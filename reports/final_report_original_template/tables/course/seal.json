@@ -1,0 +1,37 @@
+{
+  "models": [
+    "indegree",
+    "pagerank",
+    "hits_global",
+    "hits_root",
+    "cycle3",
+    "n2v_static_17",
+    "n2v_static_29",
+    "n2v_static_43",
+    "n2v_static",
+    "n2v_weighted_17",
+    "n2v_weighted_29",
+    "n2v_weighted_43",
+    "n2v_weighted",
+    "markov",
+    "fusion",
+    "combsum",
+    "borda",
+    "reciprocal"
+  ],
+  "sha256": {
+    "configs/vi-course-v2.toml": "70f26d286e389988fd423a6b78bdf7eb91a0be0fad2c7913161c494d5e1135c3",
+    "docs/VIWIKI_COURSE_V2.md": "26e0da5449709a04a179d4cb5d39980f0872633cb52475827b702ba40a83e46d",
+    "reports/viwiki-2026/course-v2/cost.json": "e0fba45f3b7bad83b10a4ee3df72112fff12989463ead37db6c4220757ee2663",
+    "reports/viwiki-2026/course-v2/validation.csv": "b9277a1c854a5249e010faa9406b1ad40059f2ccb68b46cea8e2f33eb53ca597",
+    "results/vi-course-v2/orders.npz": "eeaf178215e6cd1b454e3fb6291a2e51d6888215e47c76256fb912ee1d3d23b0",
+    "results/vi-full-v1/freeze.json": "e4a9cb401fce2155b93fe74dec2a1d2ce5732f006678a15326128051b87c12fa",
+    "src/wikinav/course_evaluate.py": "34553a350b5d3365757dca4be9065f360a6d7fa633a3efcc72ffd41eb4712f01",
+    "src/wikinav/course_graph.py": "38b45e4d22089187e68177544818a73081aaff968612bf453b5dc6eef645c580",
+    "src/wikinav/course_predict.py": "eaa7de9b55d12f042d7aebbb1a4c5002dc747f5db895a70b4e6d8fb12ac962d9",
+    "src/wikinav/course_walks.py": "83fb0bdbd14cca20d1dda6eb07780d4cb9390eb521239c7126653e23cfaae906",
+    "src/wikinav/embeddings.py": "a9cca3eb9d4893fb2c6438d05a77647c0006d47d8b82ecd4ab48132ac46c60bd",
+    "src/wikinav/full_evaluate.py": "1d33deabe0684dbac03fd04cdc4d9c1e47a99516eb5aac47c04383f4b92ded77"
+  },
+  "timestamp": "2026-12-12T15:37:50.539076+00:00"
+}

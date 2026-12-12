@@ -4,9 +4,15 @@
 
 Đồ án Web Mining · IT4868E · Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội
 
-[**Đọc báo cáo PDF**](reports/final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Tải v1.0.0](https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/v1.0.0) · [Mã LaTeX](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/Wikipedia_Navigation_Original_Template_Source.zip) · [Tái lập kết quả](docs/REPRODUCE_V1.md)
+[**Đọc báo cáo PDF**](reports/final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Tải v1.0.0](https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/v1.0.0) · [Mã LaTeX](reports/final_report_original_template/Wikipedia_Navigation_Original_Template_Source.zip) · [Tái lập kết quả](docs/REPRODUCE_V1.md)
 
 Khi người đọc đang ở một bài Wikipedia, ta nên xếp những liên kết nào lên đầu? Nhóm nghiên cứu câu hỏi này khi chỉ có thể tải một phần Wikipedia tiếng Việt. Cùng ngân sách **100.000 bài**, cách chọn bài khiến điểm xếp hạng tháng 7 chênh lệch từ **0,2045 đến 0,6401**.
+
+## Bổ sung theo chương trình IT4868E
+
+[Đối chiếu slide với code](docs/COURSE_ALIGNMENT.md) · [Thực nghiệm và cách chạy lại](reports/viwiki-2026/course-v2/README.md) · [Bảng điểm năm tháng](reports/viwiki-2026/course-v2/ranking.csv)
+
+Chương 6 so sánh PageRank, HITS, PPR, Node2Vec, CycleRank, Markov và các cách kết hợp thứ hạng trên cùng tập đích. Tháng 7, HITS theo bài nguồn đạt 0,2661 so với 0,0954 của HITS toàn cục. Count + vị trí dẫn đầu trên toàn mẫu với 0,7142. Trong 139 nguồn có nhãn nhưng thiếu lịch sử, CycleRank đạt 0,4221 so với 0,2775 của Count + vị trí. Phần bổ sung dùng lại những tháng đã phân tích nên có tính khám phá. Bản phát hành v1.0.0 vẫn giữ báo cáo ban đầu.
 
 ## 100.000 bài có đủ không?
 

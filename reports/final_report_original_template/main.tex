@@ -116,6 +116,11 @@ In a secondary analysis, weighting links by their order of appearance
 raised the score from 0.7012 to 0.7142. Pairs without published
 training counts accounted for 98\% of this gain.
 
+An exploratory comparison on the same panel found that expanding
+HITS around the source raised July NDCG from 0.0954 to 0.2661.
+Short cycles were especially useful on the 139 labeled sources
+without published training traffic.
+
 A crawler prioritizing destinations by
 historical incoming traffic reached 91.29\% of the full-graph Count score
 at 100,000 pages. The three policies without traffic information during discovery first
@@ -127,11 +132,11 @@ and on what the ranking system requires from each destination.
 coverage, personalized PageRank, next-article ranking.
 
 \begingroup
-\fontsize{10.5pt}{12pt}\selectfont
+\fontsize{10pt}{11.2pt}\selectfont
 \setlength{\parskip}{0pt}
 \makeatletter
 % Fit the expanded list of sections at the original contents font size.
-\patchcmd{\l@chapter}{\vskip 1.0em}{\vskip 5pt}{}{}
+\patchcmd{\l@chapter}{\vskip 1.0em}{\vskip 3pt}{}{}
 \makeatother
 \tableofcontents
 \endgroup
@@ -140,6 +145,8 @@ coverage, personalized PageRank, next-article ranking.
 \listoffigures
 \clearpage
 \let\clearpage\relax
+\fontsize{10.5pt}{12pt}\selectfont
+\setlength{\parskip}{0pt}
 \listoftables
 \chapter*{List of Abbreviations}
 \addcontentsline{toc}{chapter}{List of Abbreviations}
@@ -148,8 +155,10 @@ API & Application programming interface\\
 BFS & Breadth-first search\\
 CI & Confidence interval\\
 DCG & Discounted cumulative gain\\
+HITS & Hyperlink-Induced Topic Search\\
 HTML & HyperText Markup Language\\
 IDCG & Ideal discounted cumulative gain\\
+MAP & Mean average precision\\
 MRR & Mean reciprocal rank\\
 NDCG & Normalized discounted cumulative gain\\
 PPR & Personalized PageRank\\
@@ -164,6 +173,7 @@ XML & Extensible Markup Language\\
 \input{data}
 \input{methods}
 \input{results}
+\input{course}
 \input{discussion}
 \appendix
 \input{appendix}

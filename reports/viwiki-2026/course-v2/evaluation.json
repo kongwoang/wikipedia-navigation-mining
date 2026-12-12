@@ -1,0 +1,25 @@
+{
+  "started": "2026-12-12T15:37:50.977787+00:00",
+  "finished": "2026-12-12T15:38:06.091385+00:00",
+  "models": 26,
+  "identical_orders": [
+    [
+      "markov",
+      "count_pop"
+    ],
+    [
+      "fusion",
+      "count_pop"
+    ],
+    [
+      "fusion",
+      "markov"
+    ]
+  ],
+  "sha256": {
+    "seal.json": "29ecd911b0552f615899c6b910b69ef3f002e92c157a721022e13710e614ae09",
+    "ranking.csv": "c3fe161f1021ad3775ebf1464bd214ee547789922857fec13d0a875fd1aeb2d0",
+    "budget.csv": "8e8f27b9f7b5af262f84a8af67fcb4a4b791e10b8a6295b15eca11b419f61d3b",
+    "paired.csv": "f366bcbafc0abc67592e3abf5b1616d6603edd0eec55d121b2b790c8de334791"
+  }
+}

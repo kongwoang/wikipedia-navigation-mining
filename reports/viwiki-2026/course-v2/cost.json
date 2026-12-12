@@ -1,0 +1,125 @@
+{
+  "graph": {
+    "setup": {
+      "wall_s": 0.34792779100098414,
+      "cpu_s": 0.33210700000000004,
+      "peak_mib": 286.5625
+    },
+    "pagerank": {
+      "iterations": 92,
+      "change": 9.00562636322426e-12,
+      "wall_s": 2.3145737080012623,
+      "cpu_s": 2.311974,
+      "peak_mib": 452.96875
+    },
+    "hits_global": {
+      "iterations": 35,
+      "change": 7.103978513718872e-10,
+      "wall_s": 1.3613399589994515,
+      "cpu_s": 1.3558780000000001,
+      "peak_mib": 452.96875
+    },
+    "hits_root_and_cycles": {
+      "max_nodes": 110259,
+      "median_nodes": 16.0,
+      "max_iterations": 607,
+      "max_change": 9.998565145370504e-10,
+      "rooted_pairs": 78846,
+      "rooted_triangles": 785067,
+      "wall_s": 4.79037708299802,
+      "cpu_s": 4.778777,
+      "peak_mib": 452.96875
+    },
+    "sha256": "2559b0be3f8040f21e861d3aca3fb4d886231bd15323b0d5c44d2bd9e3688336"
+  },
+  "static-17": {
+    "name": "static-17",
+    "tokens": 10291092,
+    "nodes": 1300130,
+    "seed": 17,
+    "walk_seconds": 1.9579149169985612,
+    "sha256": "a32e3c71ee01984d2a6b11be7066eacf9106de7415f4e4e90b4ee3f52e79e82d",
+    "wall_s": 67.0304055000015,
+    "cpu_s": 67.648664,
+    "peak_mib": 1044.828125
+  },
+  "static-29": {
+    "name": "static-29",
+    "tokens": 10292815,
+    "nodes": 1300130,
+    "seed": 29,
+    "walk_seconds": 1.3976037920001545,
+    "sha256": "c66011903ef8f52c33d3cae4826fbfbeded12453742167648d9fc4ad8b9d8642",
+    "wall_s": 62.67825804200038,
+    "cpu_s": 63.464940999999996,
+    "peak_mib": 1242.671875
+  },
+  "static-43": {
+    "name": "static-43",
+    "tokens": 10290400,
+    "nodes": 1300130,
+    "seed": 43,
+    "walk_seconds": 1.2829890840002918,
+    "sha256": "ba195e986010f1de55353d23213df4f3b621545db5fe6abfc765a4f3799ea809",
+    "wall_s": 71.02787170900046,
+    "cpu_s": 71.19205500000001,
+    "peak_mib": 1242.671875
+  },
+  "weighted-17": {
+    "name": "weighted-17",
+    "tokens": 10301321,
+    "nodes": 1300130,
+    "seed": 17,
+    "walk_seconds": 9.144343500000105,
+    "sha256": "f2d7f6f23d2bd7c76e9ffc7dd5324750bd891b1edb3d640f0fa0c210f3e51ce2",
+    "wall_s": 72.36219258300116,
+    "cpu_s": 73.01309,
+    "peak_mib": 1262.46875
+  },
+  "weighted-29": {
+    "name": "weighted-29",
+    "tokens": 10301593,
+    "nodes": 1300130,
+    "seed": 29,
+    "walk_seconds": 7.849479917000281,
+    "sha256": "6d1070eb0ca5d81e013af73c62ae91441f62699d8724c263953f907ddf1cd303",
+    "wall_s": 68.50613762499779,
+    "cpu_s": 69.32675000000002,
+    "peak_mib": 1374.625
+  },
+  "weighted-43": {
+    "name": "weighted-43",
+    "tokens": 10301245,
+    "nodes": 1300130,
+    "seed": 43,
+    "walk_seconds": 8.397153165999043,
+    "sha256": "ce002c8127ae243c305652d775d1523cd931cc852f805e8e5da369d0eea39dcb",
+    "wall_s": 74.04987066600006,
+    "cpu_s": 74.18107900000001,
+    "peak_mib": 1374.625
+  },
+  "local": {
+    "choice": {
+      "model": "fusion",
+      "mass": 10,
+      "mix": 1.0,
+      "weight": 1.0,
+      "ndcg": 0.72736098974688,
+      "sources": 977
+    },
+    "ppr": {
+      "residual": 9.999976888219742e-11,
+      "iterations": 34,
+      "solves": 21000
+    },
+    "sha256": "e21feb94c738d53a5a4025623534324b15aae237df05ac62e76ff8c212e738d0",
+    "wall_s": 14.285644792002131,
+    "cpu_s": 14.529221999999999,
+    "peak_mib": 539.15625
+  },
+  "combine": {
+    "wall_s": 24.45402204200218,
+    "cpu_s": 24.437079,
+    "peak_mib": 287.96875
+  }
+}

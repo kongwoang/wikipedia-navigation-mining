@@ -1,0 +1,290 @@
+\chapter{Link Analysis and Rank Fusion}\label{ch:course}
+\section{How much does the query change authority?}
+
+A page with thousands of incoming links may be a poor next step
+from one particular article. We tested this distinction by taking the
+current article as the query and ranking the same direct destinations
+as in Chapter~\ref{ch:results}. This chapter extends the study after
+the original July--November results were known. All comparisons
+here are exploratory. We kept the source panels, monthly split,
+candidate sets and tie rule fixed.
+
+\subhead{Prestige across the entire edition}
+In-degree counts incoming links. PageRank also accounts for the rank
+and out-degree of each linking page. With probability 0.85 a walk
+follows a uniformly chosen link. A restart or a visit to a dangling
+page redistributes mass uniformly across articles. Each destination
+therefore has the same global score wherever it appears.
+
+\subhead{Hubs and authorities for one query}
+For adjacency matrix $A$, a good hub points to good authorities
+and a good authority receives links from good hubs. Starting with a
+uniform positive vector $a$, HITS alternates
+$h\gets Aa$ and $a\gets A^\top h$, normalizing $a$ to unit length
+after each pair of updates. We stop when the change in $a$ has
+Euclidean norm below $10^{-9}$. We round authority to nine decimal
+places before breaking ties.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+ dot/.style={draw=ink,fill=pale,circle,minimum size=8mm,inner sep=1pt},
+ link/.style={->,thick,draw=ink}]
+\draw[rounded corners=7pt,draw=sea!75,fill=lightsea!30](-.8,-1.14) rectangle (6.45,1.20);
+\node[dot] (a) at (0.1,0) {$a$};
+\node[dot,fill=ink,text=white] (u) at (2.65,0) {$u$};
+\node[dot,draw=sea,fill=lightsea] (v) at (5.50,.62) {$v$};
+\node[dot,draw=sea,fill=lightsea] (w) at (5.50,-.55) {$w$};
+\draw[link] (a) -- (u);
+\draw[link] (u) -- (v);
+\draw[link] (u) -- (w);
+\draw[link] (a) to[bend left=14] (v);
+\node[anchor=west,text width=6.6cm,align=left] at (6.8,0) {Root $W=\{u\}$\\
+Base $S=\{a,u,v,w\}$\\
+Candidates $C(u)=\{v,w\}$};
+\end{tikzpicture}
+\caption[HITS with an article query]{A worked example. Article $a$ contributes to the authority of $v$ even though $u$ has no link to $a$.}
+\end{figure}
+
+We compared HITS on the whole graph with a rooted version using
+the expansion rule from Lecture 05 \cite{course}. Starting at the
+known ID $u$ replaces the text retrieval step. The induced base
+contains $u$, its incoming neighbors and its outgoing neighbors.
+The median base had 16 pages, but the largest had 110,259.
+Even with a limit of 500 direct candidates, reverse links can make
+one query expensive.
+
+\clearpage
+\section{What do paths around an article tell us?}
+
+\subhead{A short return path}
+For a source $u$ we enumerate simple directed cycles through $u$
+of length two or three. Each cycle gives every other member $v$
+a contribution $\exp(-\ell)$, where $\ell$ is its length. We score
+only direct candidates. A link back to $u$ contributes about 0.135,
+while a triangular return path contributes about 0.050. A destination
+on a reciprocal link and three triangles therefore receives about
+0.285. This bounded version of CycleRank \cite{cyclerank} uses
+links alone. Every intermediate page on such a cycle lies in the
+same base used for rooted HITS.
+
+\subhead{Learning from synthetic paths}
+Node2vec \cite{node2vec} represents each page by a vector. After a
+step $t\to v$, the sampler chooses the next neighbor $x$ with
+probability proportional to
+\[
+ w_{vx}\,\alpha(t,x),\qquad
+ \alpha(t,x)=\begin{cases}
+  1/p & x=t,\\
+  1 & x\ne t\text{ and }x\to t,\\
+  1/q & \text{otherwise}.
+ \end{cases}
+\]
+Our directed convention checks the link from $x$ back to $t$.
+With $p=1$ and $q=2$, an outward step receives half the weight
+of an otherwise equal return step. With three equally weighted
+choices, one of each type, their probabilities are 0.4, 0.4 and 0.2.
+The first step uses edge weights alone. The walk stops at a dangling page.
+
+We used one walk per article, up to eight vertices per walk.
+Skip-gram predicted nearby vertices within three positions using
+three negative samples, 32 dimensions and two epochs. Each run
+used a single training worker. We averaged the source--destination
+cosines across seeds 17, 29 and 43. Cosine is symmetric even though
+the observed transitions have direction.
+
+\subhead{Isolating the role of traffic}
+The static walk uses $w_{vx}=1$. The weighted walk uses
+$w_{vx}=c_{vx}+100/d^+(v)$ on the same edges, where $d^+$ is
+out-degree. The added mass keeps every observed hyperlink reachable.
+At a page with no published training counts the two transition rules
+coincide. Other pages can still change its learned representation.
+These walks generate contexts for training. The crawler in Chapter~4
+uses its queue to decide which pages become available.
+
+\clearpage
+\section{Combining evidence and measuring retrieval}
+
+\subhead{From observed counts to Markov probabilities}
+We used the June development panel to tune a first-order Markov
+model. Let $m_u$ be the sum of training counts over candidates and
+let $b_u(v)$ be incoming traffic plus one, normalized over that list.
+For $k$ candidates the score is
+\[
+ M_u(v)=\frac{c_{uv}+\mu[(1-\eta)/k+\eta b_u(v)]}{m_u+\mu}.
+\]
+If the denominator vanishes we use $b_u$. We tried
+$\mu\in\{0,10,100,1000\}$ and $\eta\in\{0,0.5,1\}$.
+The 977 labeled June sources selected $\mu=10,\eta=1$.
+The denominator is constant within a query, so this yields exactly
+the Count+Pop ordering from Chapter~4.
+
+\subhead{What survives when only the order is available?}
+Let $Q$ be local PPR normalized over candidates. For a weighted
+sum $\lambda M+(1-\lambda)Q$, we varied $\lambda$ in steps of
+0.25 from zero to one. June selected $\lambda=1$, giving the
+Markov order again. We also tested the three rules below from
+Lecture 04 \cite{course}. Both input lists include all candidates,
+with ranks $r_M$ and $r_Q$ after breaking ties.
+
+\begin{table}[H]
+\caption[Combining two retrieval lists]{The three fixed combinations use identical input scores. Borda rewards consensus, while the reciprocal rule gives early positions greater influence.}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+Rule & Score for one candidate & Information retained\\
+\midrule
+CombSUM & $M+Q$ & Magnitudes of normalized scores\\
+Borda & $2(k+1)-r_M-r_Q$ & Sum of positional points\\
+Reciprocal & $1/r_M+1/r_Q$ & Inverse positions\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subhead{Binary relevance beside graded relevance}
+Let $D$ contain all destinations with published transitions from
+a source and $h_i$ count hits through position $i$. Precision at ten
+is $h_{10}/10$, recall is $h_{10}/|D|$ and F1 is
+$2h_{10}/(10+|D|)$. Empty slots count as misses. Average precision
+(AP) adds $h_i/i$ at each relevant rank in the full returned list
+and divides by $|D|$. For hits at 1 and 3 with a third target missing,
+AP is $(1+2/3)/3=0.556$. We average each measure across labeled
+sources with the original design weights. MAP denotes mean AP.
+A missing published transition is ambiguous, so precision measures
+agreement with observable labels.
+
+\subhead{Why rank fusion can lose information}
+Suppose Markov places $v$ first with probability 0.9 and $w$ second
+with 0.1. PPR puts $w$ first with 0.51 and $v$ second with 0.49.
+CombSUM favors $v$ by 0.78. Borda and reciprocal scoring both
+produce a tie. Equal rank differences can conceal very different
+amounts of evidence.
+
+\clearpage
+\section{Which signals rank the next article well?}
+
+\begin{table}[H]
+\caption[Retrieval and ranking on the July panel]{July 2026, with 3,904 labeled sources. All measures except MAP use a cutoff of ten. The last column is recall for destinations without a published training count from the same source, on 1,500 eligible sources.}
+\centering\small
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Method & NDCG & Precision & Recall & F1 & MAP & Unseen\\
+\midrule
+Uniform & .2073 & .0994 & .3420 & .1295 & .1789 & .2681\\
+In-degree & .0911 & .0514 & .1859 & .0682 & .1041 & .1727\\
+PageRank & .0889 & .0506 & .1857 & .0676 & .1014 & .1745\\
+Global HITS & .0954 & .0524 & .1932 & .0701 & .1061 & .1778\\
+Rooted HITS & .2661 & .1254 & .4081 & .1612 & .2226 & .3125\\
+Local PPR & .1763 & .0907 & .3044 & .1176 & .1588 & .2467\\
+Short cycles & .4437 & .1879 & .6018 & .2401 & .3696 & \key{.4452}\\
+Node2vec & .2736 & .1260 & .4083 & .1613 & .2303 & .3085\\
+Weighted node2vec & .4192 & .1707 & .5306 & .2166 & .3565 & .3406\\
+\midrule
+Markov backoff & .6966 & .2462 & .6890 & .3013 & .6456 & .2138\\
+CombSUM & .6878 & .2378 & .6796 & .2937 & .6331 & .2059\\
+Borda & .3340 & .1565 & .4838 & .1966 & .2731 & .2338\\
+Reciprocal & .5016 & .2093 & .6526 & .2678 & .4051 & .2124\\
+Count & .7012 & .2462 & .6961 & .3021 & .6487 & .2311\\
+Count+Position & \key{.7142} & \key{.2527} & \key{.7248} & \key{.3115} & \key{.6572} & .3289\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.94\linewidth]{course_effects.pdf}
+\caption[Changes under matched inputs]{First method minus second. Lines show individual 95\% percentile intervals from 5,000 paired resamples within traffic strata. These exploratory intervals have no family-wise adjustment.}
+\end{figure}
+
+Rooting HITS improved 2,570 sources and hurt 139. Weighting walks
+by clicks helped 2,562 and hurt 583. Even so, weighted node2vec
+trailed Markov by 0.2774. The best result on previously unobserved
+pairs came from short cycles. Recovering these pairs and ranking
+all transitions favor different signals.
+
+\clearpage
+\section{Where short cycles help and where they fail}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.98\linewidth]{course_history.pdf}
+\caption[Short cycles by history and month]{Left, four July strata by published training transitions. Right, only sources with no published training transitions. The panels have different vertical scales. Monthly labels cover 139, 151, 128, 109 and 121 sources in this stratum.}
+\end{figure}
+
+Count+Position scored 0.7142 overall in July, compared with 0.4437
+for short cycles. The ordering reversed among the 139 labeled
+sources with zero recorded training traffic. Cycles scored 0.4221
+against 0.2775 for Count+Position. They helped 72 sources, hurt 26
+and tied on 41. A post-hoc bootstrap within these 139 sources gave
+a difference of 0.1446 with a 95\% interval of 0.0869 to 0.2038.
+Only 139 of 16,000 sampled sources in this stratum supplied July
+labels. The result is conditional on that selection.
+
+The cycle advantage persisted in this stratum for all five months.
+It narrowed to 0.0274 in October. Even a small amount of recorded
+traffic changed the comparison. In the July stratum with 1--99
+transitions, Count+Position scored 0.6960 against 0.4082 for cycles.
+
+\subhead{A return link supplies useful evidence}
+From \vi{Họ Cá lưỡi trâu}, all 19 published July transitions led to
+\emph{Cynoglossus}. The destination linked back and belonged to
+three rooted triangles. Cycles ranked it first among 14 destinations.
+Count+Position ranked it twelfth, outside the scoring cutoff.
+
+\subhead{A useful link can have no return path}
+From \vi{Tiếng Tiệp Khắc}, the only published July destination was
+\vi{Ngôn ngữ học xã hội}, with 24 transitions. It belonged to no
+two- or three-edge cycle through the source. It ranked thirteenth
+under the cycle rule with fixed tie breaking and first under
+Count+Position. We chose both cases after seeing the outcomes to
+illustrate how the rules work. A policy switching between rules
+according to traffic needs evaluation on fresh data.
+
+\clearpage
+\section{Stability, cost and the crawl boundary}
+
+\begin{table}[H]
+\caption[Additional methods over five months]{Design-weighted NDCG@10 with all direct candidates available. Node2vec uses the mean of three cosine scores before ranking.}
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & July & August & September & October & November\\
+\midrule
+Global HITS & .0954 & .0952 & .0891 & .0915 & .0880\\
+Rooted HITS & .2661 & .2706 & .2609 & .2672 & .2600\\
+Short cycles & .4437 & .4458 & .4361 & .4332 & .4282\\
+Node2vec & .2736 & .2813 & .2725 & .2747 & .2667\\
+Weighted node2vec & .4192 & .4249 & .4220 & .4280 & .4169\\
+Markov backoff & .6966 & .7023 & .6997 & .7123 & .6905\\
+Count+Position & .7142 & .7165 & .7156 & .7300 & .7102\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subhead{How sensitive are the learned scores?}
+Across single seeds, July NDCG ranged from 0.2731 to 0.2753 for
+static walks and from 0.4013 to 0.4106 for weighted walks. The
+weighted ensemble scored 0.4192. Averaging similarities can change
+the order, so its score can exceed every individual run. The observed
+differences apply to this small training budget.
+
+\subhead{What does each method require?}
+On the same prepared snapshot, PageRank took 2.31 seconds for
+92 iterations and global HITS took 1.36 seconds for 35 iterations.
+Rooted HITS and short cycles together took 4.79 seconds for 21,000
+queries with a precomputed reverse index. Each embedding run took
+about 63--74 seconds, including sampling, training and cosine scoring.
+Two runs could execute concurrently. Peak memory reached 1,375 MiB
+in a training process. These measurements exclude acquisition and
+do not give an end-to-end network latency estimate.
+
+\subhead{Does the budget result survive a second ranking rule?}
+At 100,000 BFS pages, Count+Position scored 0.3397 in closed mode
+and 0.4128 in open mode. The 0.0731 difference is close to the
+0.0736 obtained with Count. With traffic-guided discovery, closed
+Count+Position reached 0.6513, about 91.2\% of its own full score.
+We held the original position weights fixed when filtering targets
+and repeated the calculation at all 280 checkpoints for July.
+Rooted HITS and short cycles require additional link rows. Their
+full-graph scores cannot be assigned to a limited crawl for free.

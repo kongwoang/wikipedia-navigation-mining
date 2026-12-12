@@ -1,0 +1,23 @@
+{
+  "scalar_checks": 492206,
+  "metrics": [
+    "ndcg",
+    "precision10",
+    "recall10",
+    "f1_10",
+    "map",
+    "mrr"
+  ],
+  "max_error": 3.497202527569243e-14,
+  "subgroup": {
+    "contrast": "cycle3-count_position",
+    "scope": "zero",
+    "n": 139,
+    "delta": 0.14463733681912538,
+    "wins": 72,
+    "losses": 26,
+    "lower95": 0.08686796503335184,
+    "upper95": 0.20378281344179097
+  },
+  "verifier_sha256": "b7a8c3851ee2271cf4867ab38e609325b9f06e7807178b28c9d3ce41eb912308"
+}

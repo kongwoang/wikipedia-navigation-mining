@@ -1,4 +1,4 @@
-"""Check the v1.0.0 source tree, optionally verify or package the vi-full-v1 replay."""
+"""Check the IT4868E course tree and optionally package the vi-full-v1 replay."""
 import argparse
 import csv
 import gzip
@@ -17,7 +17,8 @@ RUN = STUDY / "full-v1"
 WORK = ROOT / "results/vi-full-v1"
 PDF = REPORT / "Wikipedia_Navigation_Original_Template.pdf"
 SOURCE = REPORT / "Wikipedia_Navigation_Original_Template_Source.zip"
-OUT = ROOT / ".cache/releases/v1.0.0"
+COURSE = STUDY / "course-v2"
+OUT = ROOT / ".cache/releases/vi-course-v2"
 BUNDLE = "vi-full-v1-replay.tar.gz"
 
 
@@ -62,7 +63,21 @@ def verify_source():
                  RUN / "freeze.json", *[RUN / f"{k}.csv" for k in evaluation["tables"]]):
         verify(REPORT / "tables" / path.name, digest(path))
 
-    sums = (ROOT / "data/versions/vi-full-v1/SHA256SUMS").read_text().splitlines()
+    course = read(COURSE / "evaluation.json")
+    for name, expected in course["sha256"].items():
+        verify(COURSE / name, expected)
+    for name, expected in read(COURSE / "seal.json")["sha256"].items():
+        path = ROOT / name
+        if name == "results/vi-course-v2/orders.npz":
+            path = COURSE / "orders.npz"
+        elif name == "results/vi-full-v1/freeze.json":
+            path = RUN / "freeze.json"
+        verify(path, expected)
+    verify(ROOT / "scripts/verify_course.py", read(COURSE / "verification.json")["verifier_sha256"])
+    for path in (REPORT / "tables/course").iterdir():
+        if path.suffix in {".json", ".csv"}:
+            verify(path, digest(COURSE / path.name))
+    sums = (COURSE / "SHA256SUMS").read_text().splitlines()
     assets = {line.split()[1]: line.split()[0] for line in sums}
     for path in (PDF, SOURCE):
         verify(path, assets[path.name])
@@ -133,7 +148,7 @@ def package(paths):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--data", action="store_true", help="also check extracted replay inputs and arrays")
-    cli.add_argument("--package", action="store_true", help="verify and build the v1.0.0 release assets")
+    cli.add_argument("--package", action="store_true", help="build local report assets and vi-full-v1 replay")
     args = cli.parse_args()
     verify_source()
     if args.data or args.package:

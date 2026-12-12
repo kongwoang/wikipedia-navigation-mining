@@ -222,6 +222,57 @@ def gaps():
     save(fig,"gaps")
 
 
+
+def course():
+    rows=data('course/ranking')
+    def score(name, month='07', scope='all'):
+        r,=[r for r in rows if r['model']==name and r['month']=='2026-'+month and r['scope']==scope]
+        return float(r['ndcg'])
+
+    fig,(left,right)=plt.subplots(1,2,figsize=(7.05,2.55),gridspec_kw={'width_ratios':[1.22,1]})
+    fig.subplots_adjust(wspace=.27,top=.79,bottom=.19)
+    methods=[('cycle3','Short cycles',TEAL,'o'), ('count_position','Count + position',GOLD,'s'),
+             ('n2v_weighted','Weighted node2vec',BLUE,'^')]
+    for name,label,color,marker in methods:
+        left.plot(range(4),[score(name,scope=k) for k in ['zero','low','medium','high']],
+                  label=label,color=color,lw=1.7,marker=marker,ms=5)
+        right.plot(range(5),[score(name,m,'zero') for m in ['07','08','09','10','11']],
+                   color=color,lw=1.7,marker=marker,ms=5)
+    for ax in (left,right):
+        ax.grid(axis='y')
+        ax.tick_params(labelsize=8.3)
+    left.set_xticks(range(4),['0','1–99','100–999','≥1,000'])
+    left.set(ylim=(.1,.94),yticks=[.2,.4,.6,.8],ylabel='NDCG@10')
+    left.set_title('July by training transitions',loc='left',fontsize=9.4)
+    right.set_xticks(range(5),['Jul','Aug','Sep','Oct','Nov'])
+    right.set(ylim=(.20,.46),yticks=[.20,.25,.30,.35,.40,.45])
+    right.set_title('No published history',loc='left',fontsize=9.4)
+    fig.legend(*left.get_legend_handles_labels(),loc='upper center',ncol=3,frameon=False,
+               bbox_to_anchor=(.5,1.11),fontsize=8.8,columnspacing=1.35,handletextpad=.5)
+    save(fig,'course_history')
+
+    fig,ax=plt.subplots(figsize=(6.9,2.55))
+    comparisons=[('hits_root','hits_global','Rooted vs. global HITS'),
+                 ('n2v_weighted','n2v_static','Weighted vs. static walks'),
+                 ('n2v_static','ppr_local','Static walks vs. local PPR'),
+                 ('count_position','markov','Position + count vs. Markov'),
+                 ('combsum','markov','CombSUM vs. Markov'),
+                 ('reciprocal','markov','Reciprocal vs. Markov'),
+                 ('borda','markov','Borda vs. Markov')]
+    ax.axvline(0,lw=1,color=SLATE)
+    for i,(a,b,label) in enumerate(comparisons):
+        r,=data('course/paired',a=a,b=b)
+        d,lo,hi=[float(r[k]) for k in ('delta','lower95','upper95')]
+        color=TEAL if d>0 else RED
+        ax.plot([lo,hi],[i,i],color=color,lw=2)
+        ax.scatter(d,i,color=color,s=22,zorder=3)
+        ax.text(hi+.018,i,f'{d:+.3f}',va='center',fontsize=8.4,color=color,weight='bold')
+    ax.set_yticks(range(len(comparisons)),[r[2] for r in comparisons])
+    ax.set(ylim=(6.45,-.48),xlim=(-.4,.32),xlabel='July difference in NDCG@10')
+    ax.grid(axis='x')
+    save(fig,'course_effects')
+
+
 if __name__=='__main__':
-    for draw in (degree, boundary, contrast, history, decomposition, budget, seeds, months, panel, gaps):
+    for draw in (degree, boundary, contrast, history, decomposition, budget, seeds, months, panel, gaps, course):
         draw()

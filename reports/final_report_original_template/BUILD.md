@@ -1,6 +1,6 @@
 # Wikipedia Navigation Mining · IT4868E
 
-The vi-full-v1 report uses the team's original template in main.tex. The report and supplied figures are in English. Extract the archive into an empty directory. Keep the TeX files together and preserve the report_assets and tables directories.
+The report combines vi-full-v1 and the exploratory IT4868E comparison. It uses the team's original template in main.tex. The report and supplied figures are in English. Extract the archive into an empty directory. Keep the TeX files together and preserve the report_assets and tables directories.
 
 ## Compile the report
 
@@ -17,7 +17,7 @@ Use Python 3.11 or newer with NumPy and Matplotlib. The tested versions were Num
     python diagnostics.py
     python figures.py
 
-The first command checks the SHA-256 digests for the two sample lists, six evaluation tables and five monthly score files. It also checks the monthly estimates, group contributions and the per-source decomposition for July. It writes panel.csv, contributions.csv and pair_breakdown.csv in tables. The second command regenerates ten vector charts. The other six diagrams are native TikZ in the chapter files. Recompile after changing the figures.
+The first command checks the SHA-256 digests for the two sample lists, six evaluation tables and five monthly score files. It also checks the monthly estimates, group contributions and the per-source decomposition for July. It writes panel.csv, contributions.csv and pair_breakdown.csv in tables. The second command regenerates twelve vector charts. The other seven diagrams are native TikZ in the chapter files. Recompile after changing the figures.
 
 | Evidence in tables/ | Interpretation |
 |---|---|
@@ -36,10 +36,14 @@ The archived NPZ arrays contain article IDs and scores. There are no individual 
 
 ## Recompute from the full project
 
-The source ZIP reproduces the report and its statistical figures. Reconstructing the original experiment also requires the project code, raw dumps, monthly Clickstream files, mapping database, and local frozen artifacts. See Appendix A and docs/VIWIKI_FULL_PROTOCOL.md in the project. The local benchmark output paths are deliberately kept separate from this report.
+The source ZIP reproduces the report and its statistical figures. To replay both studies, use the project code and the processed v1.0.0 replay bundle. The raw XML is needed only to extract the graph again. See Appendix A and docs/VIWIKI_FULL_PROTOCOL.md in the project. The local benchmark output paths are deliberately kept separate from this report.
 
 The optional extraction below runs only from the full project root, using the benchmark environment and frozen predictions. It checks the prediction digest and recreates tables/pair_components.csv from July relevance and ranks. Then rerun diagnostics.py in the report directory.
 
     PYTHONPATH=src .venv/bin/python reports/final_report_original_template/pair_audit.py
 
 The source archive contains the resulting components, so this extraction is optional when rebuilding the document.
+
+## Chapter 6
+
+The course tables live in tables/course/. The ranking table includes separate embedding seeds and identical rankings from different scoring rules. The two figures course_effects.pdf and course_history.pdf use paired.csv and ranking.csv. The case identifiers and ranks are in cases.csv. Run the commands in Appendix A.3 from a separate copy of the full project to retrain. To replay fixed predictions, see reports/viwiki-2026/course-v2/README.md in the project.
