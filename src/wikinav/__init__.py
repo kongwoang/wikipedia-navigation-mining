@@ -1,3 +1,3 @@
-"""Small-graph reference implementation; no real-data benchmark claims."""
+"""Wikipedia navigation ranking, crawl simulation and evaluation."""
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"

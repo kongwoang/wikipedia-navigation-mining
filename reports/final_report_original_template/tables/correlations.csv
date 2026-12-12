@@ -1,0 +1,13 @@
+traffic,scope,feature,n,spearman
+incoming,all,in_degree,1300130,0.376578916741373
+incoming,all,out_degree,1300130,0.34379812875923343
+incoming,all,pagerank,1300130,0.3567879661729909
+incoming,positive,in_degree,69373,0.2708392885581913
+incoming,positive,out_degree,69373,0.2949383639238684
+incoming,positive,pagerank,69373,0.16327524398948437
+outgoing,all,in_degree,1300130,0.29966332144859537
+outgoing,all,out_degree,1300130,0.2806688290264853
+outgoing,all,pagerank,1300130,0.2830471521262647
+outgoing,positive,in_degree,42238,0.29085162134646947
+outgoing,positive,out_degree,42238,0.3210116257460926
+outgoing,positive,pagerank,42238,0.19667563308075894

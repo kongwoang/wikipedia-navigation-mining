@@ -1,0 +1,69 @@
+{
+  "chosen": {
+    "count_pop": 10,
+    "count_ppr": 1,
+    "count_position": 10,
+    "count_shuffled": 10
+  },
+  "dev_audit": {
+    "file": "clickstream-viwiki-2026-06.tsv.gz",
+    "duplicate_key_groups": 0,
+    "types": [
+      {
+        "type": "other",
+        "rows": 3828,
+        "mass": 106973,
+        "min": 10,
+        "max": 754
+      },
+      {
+        "type": "external",
+        "rows": 241213,
+        "mass": 29693489,
+        "min": 10,
+        "max": 658664
+      },
+      {
+        "type": "link",
+        "rows": 145546,
+        "mass": 5083067,
+        "min": 10,
+        "max": 10679
+      }
+    ],
+    "ledger": {
+      "kept": {
+        "rows": 142351,
+        "mass": 4928479
+      },
+      "non_link": {
+        "rows": 245041,
+        "mass": 29800462
+      },
+      "self_loop": {
+        "rows": 4,
+        "mass": 60
+      },
+      "unmapped": {
+        "rows": 3191,
+        "mass": 154528
+      }
+    },
+    "sha256": "ee78b55ab2c9ca97d90eec05e069a3d03c0df9e3ddf421910b93b2e5ddb12fc1",
+    "panel_sources": 977,
+    "panel_pairs": 6457,
+    "panel_clicks": 233745,
+    "oov_pairs": 69,
+    "oov_clicks": 2239
+  },
+  "ppr": {
+    "residual": 9.99575127530461e-11,
+    "iterations": 34,
+    "solves": 977
+  },
+  "cost": {
+    "wall_s": 3.667786874999365,
+    "cpu_s": 3.94843,
+    "peak_mib": 561.984375
+  }
+}

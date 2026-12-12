@@ -1,0 +1,171 @@
+\documentclass[a4paper,12pt]{extreport}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}
+\usepackage{newpxtext}
+\usepackage[a4paper,left=25mm,right=20mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newpxmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[justification=centering,font=small]{caption}
+\usepackage{float}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{184863}
+\definecolor{sea}{HTML}{147569}
+\newcommand{\vi}[1]{{\fontencoding{T5}\fontfamily{cmr}\selectfont #1}}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage[skip=8pt plus 1pt,indent=20pt]{parskip}
+\usepackage[nottoc]{tocbibind}
+\usepackage{xurl}
+\usepackage[unicode]{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    citecolor=black,
+    urlcolor=ink,
+    linkcolor=black,
+    pdftitle={Wikipedia Navigation Mining},
+    pdfauthor={Pham Cong Hoang, Nguyen Hoang Quan, Doan Hai Dang, Nguyen Ba Dat},
+    pdfsubject={IT4868E Web Mining Final Project Report}
+}
+\graphicspath{{report_assets/}}
+\setcounter{tocdepth}{1}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\titleformat{\chapter}[display]{\normalfont\bfseries}
+    {\large\chaptertitlename\ \thechapter}{5pt}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\renewcommand{\bibname}{References}
+\setlength{\emergencystretch}{1.4em}
+\urlstyle{same}
+
+\newcommand{\projecturl}{https://github.com/kongwoang/wikipedia-navigation-mining}
+\newcommand{\member}[2]{%
+    \parbox{7cm}{\centering
+        {\large\textbf{#1}}\\
+        Student ID: #2}}
+
+% These definitions support the diagrams and labels in the expanded study.
+\usepackage{etoolbox}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{muted}{HTML}{526779}
+\definecolor{lightsea}{HTML}{ECF6F3}
+\definecolor{pale}{HTML}{EFF4F7}
+\newcommand{\subhead}[1]{\subsection*{#1}}
+\newcommand{\finding}[1]{\par #1\par}
+\newcommand{\key}[1]{\textbf{#1}}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+    {\Large \textbf{HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY}}\\[4pt]
+    {\large School of Information and Communications Technology}\\[2pt]
+    \rule{12cm}{0.4pt}\\[1.4cm]
+
+    \includegraphics[width=0.70\textwidth]{logo-soict-hust-1-1.png}\\[1.4cm]
+
+    {\fontsize{30pt}{34pt}\selectfont \textbf{FINAL PROJECT REPORT}}\\[0.4cm]
+    {\fontsize{17pt}{21pt}\selectfont WEB MINING -- IT4868E}\\[0.8cm]
+    {\fontsize{23pt}{28pt}\selectfont \textbf{Wikipedia Navigation Mining}}\\[0.3cm]
+    {\large How Much of Vietnamese Wikipedia Must We Crawl?}\\[1.0cm]
+
+    \begin{tabular}{cc}
+        \member{Pham Cong Hoang}{202416698} & \member{Nguyen Hoang Quan}{202416738} \\[0.9cm]
+        \member{Doan Hai Dang}{202416669} & \member{Nguyen Ba Dat}{202400097}
+    \end{tabular}
+
+    \vfill
+    {\Large \textbf{Lecturer}}\\[6pt]
+    {\large \textbf{Dr. Nguyen Kiem Hieu}}
+    \vfill
+    {\large Hanoi, December 2026}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+A crawler can read a link before it downloads the page at the other end.
+For a system that ranks the next article a reader might visit, how much
+does that distinction matter? We separate three decisions on Vietnamese
+Wikipedia by varying which articles to fetch, which links to admit,
+and how to rank the destinations.
+
+We reconstructed a directed graph of 1,300,130 articles and 9,632,559
+links from the 1 May 2026 snapshot. We used March--May Wikimedia
+Clickstream counts for training and June for validation. We then held
+predictions fixed from July through November. Of 21,000 evaluation
+sources sampled by traffic stratum, 3,904 had published July transitions.
+Our primary measure was normalized discounted cumulative gain at ten
+(NDCG@10), weighted for the sampling design. A labeled source that
+the crawler missed received zero.
+
+At a budget of 100,000 pages, breadth-first search scored 0.3343 when
+destinations had to be fetched. Admitting every direct destination
+resolvable through a shared title and redirect index raised the score
+to 0.4079. The paired gain was 0.0736 (Bonferroni-adjusted 98.33\%
+interval 0.0665 to 0.0810). Unfetched sources accounted for about
+80\% of the initial gap to the full-graph score of 0.7012. Adding local
+Personalized PageRank to historical counts gave a change of $-0.0024$
+on the full candidate sets (adjusted interval $-0.0093$ to $0.0042$).
+In a secondary analysis, weighting links by their order of appearance
+raised the score from 0.7012 to 0.7142. Pairs without published
+training counts accounted for 98\% of this gain.
+
+A crawler prioritizing destinations by
+historical incoming traffic reached 91.29\% of the full-graph Count score
+at 100,000 pages. The three policies without traffic information during discovery first
+crossed 90\% at the next measured budget, 500,000 pages. The appropriate
+budget therefore depends on the information available to the crawler
+and on what the ranking system requires from each destination.
+
+\noindent\textbf{Keywords.} Web crawling, Wikipedia, clickstream, candidate
+coverage, personalized PageRank, next-article ranking.
+
+\begingroup
+\fontsize{10.5pt}{12pt}\selectfont
+\setlength{\parskip}{0pt}
+\makeatletter
+% Fit the expanded list of sections at the original contents font size.
+\patchcmd{\l@chapter}{\vskip 1.0em}{\vskip 5pt}{}{}
+\makeatother
+\tableofcontents
+\endgroup
+\clearpage
+\begingroup
+\listoffigures
+\clearpage
+\let\clearpage\relax
+\listoftables
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{@{}ll@{}}
+API & Application programming interface\\
+BFS & Breadth-first search\\
+CI & Confidence interval\\
+DCG & Discounted cumulative gain\\
+HTML & HyperText Markup Language\\
+IDCG & Ideal discounted cumulative gain\\
+MRR & Mean reciprocal rank\\
+NDCG & Normalized discounted cumulative gain\\
+PPR & Personalized PageRank\\
+RQ & Research question\\
+XML & Extensible Markup Language\\
+\end{tabular}
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\input{introduction}
+\input{literature}
+\input{data}
+\input{methods}
+\input{results}
+\input{discussion}
+\appendix
+\input{appendix}
+\input{references}
+\end{document}

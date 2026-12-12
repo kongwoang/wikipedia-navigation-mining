@@ -1,0 +1,244 @@
+\chapter{Data and Exploratory Analysis}
+\section{From article text to a directed graph}
+
+Let $G=(V,E)$ represent one edition of Wikipedia at a fixed date.
+Each vertex is an article ID. An edge $(u,v)$ means that article $u$
+contains a link resolving to article $v$. An edge permits movement in
+one direction. Ten mentions of the same destination still give one
+choice to the ranker. We preserve their frequency and the first
+position separately.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+ cell/.style={rounded corners=3pt,fill=pale,draw=ink!40,align=center,minimum height=1.26cm,text width=4cm},
+ arrow/.style={->,thick,ink!75}]
+\node[cell] (raw) at (0,1) {May XML snapshot\\Articles and aliases};
+\node[cell] (click) at (0,-1) {Monthly Clickstream\\Title pairs and counts};
+\node[cell] (graph) at (5.3,1) {Parse and resolve links\\Keep first positions};
+\node[cell] (pair) at (5.3,-1) {Resolve title pairs\\Sum repeated IDs};
+\node[cell,fill=lightsea,draw=sea] (joint) at (10.6,0) {Join by article IDs\\Check coverage};
+\draw[arrow](raw)--(graph);
+\draw[arrow](click)--(pair);
+\draw[arrow,dashed](raw.south east)--(pair.north west);
+\draw[arrow](graph.east)--(joint.west);
+\draw[arrow](pair.east)--(joint.west);
+\end{tikzpicture}
+\caption[From text and counts to comparable pairs]{Two observations of navigation. The dashed arrow supplies the same May title and redirect index to every month. Unmatched pairs survive the coverage audit.}
+\label{fig:join}
+\end{figure}
+
+We extracted non-redirect articles in namespace zero from the 1 May
+2026 Wikimedia dump \cite{dump}. Of 313,885 redirect pages, 293 did
+not resolve to an article ID. We parsed static wikilinks, excluded
+templates, references, fragment-only links and non-article targets,
+resolved aliases, and removed self-links. The 11,785,220 retained
+occurrences yielded \key{9,632,559 directed edges} among
+\key{1,300,130 articles}. Following the distinction made in
+WikiLinkGraphs \cite{wikilinkgraphs}, we treat the choice of parser
+as part of the graph definition. A rendered page may expose additional
+routes.
+
+\subhead{A separate crawl checks extraction}
+On 8--9 December we collected 10,000 revisions through the MediaWiki
+API from 20 seeds. We cycled through hashed lists of body links from
+the seeds to reach 500 HTML pages, then repeated this selection on
+their destinations for the larger sample. We stored response checksums
+and revision IDs. The parser produced 771,835 source--title pairs and
+290,208 edges internal to the sample. For 500 matched HTML and
+wikitext revisions, the median target-set overlap
+$|A\cap B|/|A\cup B|$ was 0.844 among nonempty unions. Agreement
+does not establish accuracy, since both parsers can miss a link. We
+use the May snapshot for prediction and keep December text out of
+the models.
+
+\clearpage
+\section{What the smaller collections overrepresent}
+
+An article's out-degree $d^+(u)$ counts the choices it offers. Its
+in-degree $d^-(u)$ counts the articles that link to it. We compute
+both on the same May graph before comparing subsets. Otherwise a
+small subset would lose edges by construction.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.97\linewidth]{degree.pdf}
+\caption[Out-degree across three collections]{Each curve gives the fraction of its collection with at least $k$ distinct targets. Only 28.45\% of all articles have five or more.}
+\label{fig:degree}
+\end{figure}
+
+\begin{table}[H]
+\caption[Article selection and representativeness]{Median degrees, fraction of sources with mapped March--May traffic, and share of global PageRank.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Collection & Out-degree & In-degree & Active & PageRank share\\ \midrule
+Original 9,947 & 30 & 50 & 52.00\% & 31.75\%\\
+Enriched 100,000 & 16 & 11 & 42.24\% & 61.56\%\\
+All 1,300,130 & 2 & 0 & 3.25\% & 100.00\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Of the December sample, 9,947 articles were in the historical core.
+They represent less than 1\% of the graph but carry nearly one third of
+its global PageRank. Starting around selected topics favors connected
+articles. The enriched sample also favors active pages because it
+explicitly includes both ends of every mapped training pair.
+
+This explains a seemingly promising result. The enriched subset
+recovers as much linked training traffic as the full graph. Its
+selection rule guarantees the required endpoints. A crawler with a
+budget of 100,000 articles must find those endpoints one page at a
+time. We measure that process separately.
+
+\clearpage
+\section{Connectivity, prominence and traffic}
+
+If we ignore edge direction, 1,298,138 articles belong to a single
+weakly connected component (99.85\%). Requiring a directed path in
+both directions reduces the largest component to 468,016 articles
+(36.00\%). Only 10.86\% of edges have a reverse edge. The graph
+includes 701,339 articles with no incoming link and 4,215 with no
+outgoing link, including 1,964 isolated vertices. A crawler following
+only outgoing edges cannot discover a zero-in-degree article unless
+it starts there or obtains its ID elsewhere.
+
+\subhead{A global measure of prominence}
+Imagine a reader who follows a uniformly chosen outgoing link with
+probability 0.85 and otherwise jumps to a uniformly chosen article.
+At a page without links the reader always jumps. Global PageRank
+$\pi$ is the stationary probability of occupying each article under this
+rule \cite{pagerank}. With row transition matrix $P$ and uniform
+dangling rows, it satisfies
+\[
+ \pi=0.85P^\top\pi+0.15\,\mathbf{1}/|V|.
+\]
+The fixed-point residual in the $L_1$ norm fell to
+$7.65\times10^{-12}$ after 92 iterations.
+
+\begin{table}[H]
+\caption[Prominence and incoming transitions]{Spearman rank correlation with published incoming transitions in March--May. Tied values receive their average rank.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Articles compared & In-degree & Out-degree & PageRank\\ \midrule
+All 1,300,130 & 0.377 & 0.344 & 0.357\\
+69,373 with incoming traffic & 0.271 & 0.295 & 0.163\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The PageRank correlation falls by more than half when we condition
+on receiving any published traffic. The distinction between zero and
+positive observations contributes to the all-article association.
+For example, \vi{Thực vật có hoa} ranked first by PageRank and had
+265,430 incoming links but just 164 recorded transitions in. Conversely,
+\vi{Lê Minh Hưng} had 70 incoming links and 44,529 transitions in.
+These counts exclude direct visits and external referrals.
+
+Global prominence could still guide a crawler to useful pages. To
+answer which destination a reader might choose \emph{from a given
+source}, we test a walk that restarts at that specific source.
+
+\clearpage
+\section{How much behavior can the graph explain?}
+
+A monthly Clickstream row records a referrer, a destination, a
+transition type and a count \cite{clickstream}. We retain the
+\texttt{link} type. The smallest published count in each file was ten.
+We check for duplicate raw keys, normalize titles and merge aliases
+after mapping. Throughout this report, a click denotes one recorded
+transition in this aggregate data.
+
+\begin{table}[H]
+\caption[Training traffic reconciliation]{March--May 2026 training ledger. The last two rows partition the retained traffic.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Operation & Transitions\\ \midrule
+Input of type \texttt{link} & 16,672,141\\
+Remove unresolved endpoints & $-94,098$\\
+Remove self-transitions & $-119$\\ \midrule
+\textbf{Mapped traffic on 218,318 distinct pairs} & \textbf{16,577,924}\\
+\quad Present in the graph (182,392 pairs) & 13,930,406\\
+\quad Absent from the graph (35,926 pairs) & 2,647,518\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Two directions of missingness}
+The graph contains a corresponding edge for 84.03\% of mapped traffic.
+Reversing the denominator gives a different result. Only 182,392 of
+9,632,559 edges have a published count, leaving 98.11\% without one.
+Low traffic, the publication threshold and mapping can all produce
+zeros. The count of zero supplies no direct evidence that readers
+avoided a link.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.98\linewidth]{boundary.pdf}
+\caption[Traffic inside and outside the core]{Partition of 5,104,662 mapped transitions from the same 9,947 core sources. Percentages use traffic as the denominator.}
+\label{fig:boundary}
+\end{figure}
+
+Figure~\ref{fig:boundary} isolates two causes of incomplete coverage.
+Allowing targets outside the core raises the share from 34.12\% to
+84.95\%. The remaining 15.05\% requires a different remedy. A link
+added after the snapshot, a template-generated link or a title mismatch
+could each leave a transition without a static edge.
+
+\clearpage
+\section{Time split and sampling}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,box/.style={align=center,minimum height=1.35cm,rounded corners=2pt,text width=2.48cm,fill=pale}]
+\node[box] (a) at (0,0) {\textbf{Mar--May}\\Train};
+\node[box] (b) at (3.13,0) {\textbf{Jun}\\Tune};
+\node[box,fill=sea,text=white] (c) at (6.26,0) {\textbf{Jul}\\Primary test};
+\node[box,fill=lightsea] (d) at (9.39,0) {\textbf{Aug}\\Replication};
+\node[box,fill=lightsea] (e) at (12.52,0) {\textbf{Sep--Nov}\\Later tests};
+\foreach \i/\j in {a/b,b/c,c/d,d/e} {\draw[->,ink,thick] (\i.east)--(\j.west);}
+\draw[ink] (4.83,-.86)--(4.83,-1)--(13.93,-1)--(13.93,-.86);
+\node[font=\footnotesize,text=ink] at (9.38,-1.32) {Same rankings and crawl orders throughout};
+\end{tikzpicture}
+\caption[Calendar split and prediction freeze]{All months are in 2026. June tunes the models on separate development sources.}
+\label{fig:timeline}
+\end{figure}
+
+The training months already show turnover. Of May traffic, 11.67\%
+came from pairs absent in April, but only 2.72\% came from previously
+unobserved sources. A familiar source can acquire a new destination.
+We therefore evaluate such pairs separately.
+
+\subhead{Who enters the evaluation?}
+We restricted the population to articles with 5--500 distinct direct
+targets and excluded the 9,947 historical core IDs, including 800
+previously evaluated sources. The lower bound avoids extremely short
+lists and the upper bound limits local graph size. We stratified by
+mapped outgoing training traffic, including pairs without a static edge.
+A SHA-256 ordering of salted IDs within each stratum selected development
+and evaluation sources without replacement, before outcome filtering.
+
+\begin{table}[H]
+\caption[Source populations and July observability]{Source counts by training history. The final column divides labeled July sources by sampled evaluation sources.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+History & Population & Dev & Evaluation & July labels & Rate\\ \midrule
+0 & 325,206 & 4,000 & 16,000 & 139 & 0.87\%\\
+1--99 & 20,860 & 500 & 2,000 & 940 & 47.00\%\\
+100--999 & 12,004 & 500 & 2,000 & 1,836 & 91.80\%\\
+$\geq 1,000$ & 2,265 & 250 & 1,000 & 989 & 98.90\%\\ \midrule
+Total & 360,335 & 5,250 & 21,000 & 3,904 & 18.59\%\\
+\bottomrule
+\end{tabular*}
+\label{tab:sampling}
+\end{table}
+
+A planning check had found May labels for 1.23\% of articles with
+no March--April history. Sampling 16,000 such sources for July yielded
+only 139 labels under the new window and exclusions. We kept the
+original draw. The resulting uncertainty is important when interpreting
+an apparent advantage on these sources.

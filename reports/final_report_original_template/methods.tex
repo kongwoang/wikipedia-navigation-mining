@@ -1,0 +1,284 @@
+\chapter{Methods}
+\section{From counts to a ranked list}
+
+For a source $u$, the candidate set $C(u)=\{v:(u,v)\in E\}$ contains
+all its direct targets. Let $c_{uv}$ be the mapped March--May count
+on a pair and $b_v=\sum_x c_{xv}$ the total arriving at $v$ from any
+source. A first-order Markov model uses the current article as its
+state. Conditional on a recorded move to a candidate and a positive
+denominator, its empirical transition probability is
+\[
+ \widehat{p}(v\mid u)=\frac{c_{uv}}{\sum_{x\in C(u)} c_{ux}} .
+\]
+The denominator is constant for a given source, so sorting the counts
+gives the same ranking. With all counts zero, the probability is
+undefined. We still return a deterministic list.
+
+\subhead{Adding information when observations are scarce}
+A prior $q_u$ distributes one unit of weight over the candidates. A
+combined model ranks by $s(u,v)=c_{uv}+\tau q_u(v)$. The scalar
+$\tau$ controls how many extra counts to distribute. For example, if
+two links have 20 and 19 clicks and their prior weights are 0.2 and
+0.8, setting $\tau=1$ leaves the first ahead (20.2 versus 19.8).
+At $\tau=10$, the second leads (22 versus 27).
+
+\begin{table}[H]
+\caption[Eight scoring rules]{Scores before tie breaking. Here $r_v$ is the first-occurrence rank and each proportional prior sums to one.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.75cm}Yp{4.65cm}@{}}
+\toprule
+Model & Score or prior & Information used\\ \midrule
+Uniform & Same score for all & Tie rule only\\
+Popularity & $b_v$ & Global traffic\\
+Local PPR & $q_u^{\mathrm{walk}}(v)$ & Links among neighbors\\
+Count & $c_{uv}$ & Local traffic\\ \midrule
+Count+Pop & $q_u(v)\propto b_v+1$ & Incoming traffic prior\\
+Count+PPR & $q_u=q_u^{\mathrm{walk}}$ & Local structure prior\\
+Count+Position & $q_u(v)\propto 1/r_v$ & Wikitext order\\
+Count+Shuffled & Permuted position weights & Within-source control\\
+\bottomrule
+\end{tabularx}
+\label{tab:models}
+\end{table}
+
+Every model orders equal scores by a common hash of seed 2026, source
+ID and target ID. This prevents the storage order of the graph from
+giving the Count baseline a hidden position signal.
+
+\clearpage
+\section{Personalized PageRank on one neighborhood}
+
+The local graph contains $u$, its direct targets, and all directed edges
+between those vertices. It has at most 501 vertices. We normalize each
+nonempty adjacency row to a uniform distribution over its outgoing
+neighbors in this graph. An empty row returns all probability to $u$.
+Writing this matrix as $P_u$ and the unit vector at the source as $e_u$,
+we solve
+\[
+ p_u=\tfrac12 e_u+\tfrac12 P_u^\top p_u,
+ \qquad q_u^{\mathrm{walk}}(v)=
+ \frac{p_u(v)}{\sum_{x\in C(u)}p_u(x)}.
+\]
+At each step the walker restarts with probability one half. This
+emphasizes short paths from $u$. We normalize over destinations after
+the walk, since the source itself cannot be recommended.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small,
+ vertex/.style={circle,draw=ink,thick,minimum size=9mm,fill=pale},
+ edge/.style={->,thick,ink}]
+\node[vertex] (u) at (0,0) {$u$};
+\node[vertex] (a) at (3,1.1) {$A$};
+\node[vertex,draw=sea,fill=lightsea] (b) at (3,-1.1) {$B$};
+\draw[edge] (u)--(a);
+\draw[edge] (u)--(b);
+\draw[edge,sea] (a)--(b);
+\draw[edge,dashed] (b) to[bend left=35] node[below,font=\footnotesize]{empty row} (u);
+\node[align=left,text width=8.1cm,anchor=west] at (5,0) {
+$A$ receives $p_u(u)/4$ from $u$.\\[5pt]
+$B$ receives $p_u(u)/4$ directly and\\
+$p_u(A)/2$ through $A$.\\[6pt]
+\textcolor{sea}{\textbf{Target weights}\quad $q(A)=0.4,\ q(B)=0.6$}};
+\end{tikzpicture}
+\caption[A worked local random walk]{Illustrative graph. The dashed return handles a vertex with no outgoing edge. The restart common to every vertex is omitted for clarity.}
+\label{fig:ppr}
+\end{figure}
+
+If the crawler has yet to fetch $A$, it may know both targets but
+miss $A\rightarrow B$. Treating the missing row as empty changes the
+weights to 0.5 and 0.5. This is the structural information that fetching
+a target can add even when the target is already eligible.
+
+We iterate until the $L_1$ equation residual is at most $10^{-10}$
+and require convergence within 1,000 iterations. We round target
+weights to ten decimal places to reduce numerical tie breaking.
+The model represents local connectivity. Edges leading outside this
+neighborhood play no part in the walk.
+
+\clearpage
+\section{Which pages does a crawler discover?}
+
+The simulator reveals an article's outgoing list only when the crawler
+fetches that article. A \emph{frontier} stores discovered IDs awaiting
+a visit. The budget counts distinct fetched articles, including initial
+pages and restarts. A shared catalog provides article IDs, names and
+redirects. Every crawler sees the same index.
+
+\begin{table}[H]
+\caption[Crawl policies and information access]{Four rules for picking the next article from the frontier. Only the final rule can inspect historical traffic during discovery.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.45cm}Y>{\raggedright\arraybackslash}p{4.18cm}@{}}
+\toprule
+Policy & Selection rule & Required information\\ \midrule
+Breadth-first & Oldest waiting ID & Discovery order\\[3pt]
+Random frontier & Uniform draw without revisiting fetched pages & Current frontier\\[3pt]
+Observed inlinks & Most distinct fetched articles linking to the waiting ID & Edges read so far\\[3pt]
+Prior traffic & Highest $b_v$ among waiting IDs & Global March--May incoming counts\\
+\bottomrule
+\end{tabularx}
+\label{tab:policies}
+\end{table}
+
+For each seed from 2601 through 2610, we sort catalog IDs by a
+seeded SHA-256 digest and fetch the first 20. We then apply each rule
+to the same starting set. Each fetched page exposes links in order of
+first occurrence, with article ID breaking ties. We enqueue a target
+at most once and update observed inlinks as new sources arrive.
+Priority ties follow catalog order. Random draws use PCG64 with the
+run seed.
+
+When the frontier empties, the crawler visits the next unseen catalog
+ID. This provision matters on a directed graph. We record restart
+counts to show when performance depends on catalog access.
+
+\subhead{Comparisons at equal budgets}
+We save prefixes of 1,000, 5,000, 10,000, 25,000, 50,000, 100,000 and
+500,000 pages from each traversal. Four policies and ten seeds give
+40 runs and 280 checkpoints. Each checkpoint reuses its run's earlier
+pages. The full graph is a separate reference. No policy receives the
+evaluation source list, future labels or global in-degrees.
+
+\finding{\textbf{Information available to the ranker.} After discovery,
+every policy uses the same historical pair counts to rank targets.
+Only the prior-traffic crawler can also use training counts to decide
+which article to fetch next.}
+
+\clearpage
+\section{Three ways a system can lose score}
+
+Denote the set of pages fetched at a checkpoint by $S$. For a reached
+source $u\in S$, the closed system admits $C(u)\cap S$. The open
+system admits all of $C(u)$ via the title index. Both return an empty
+list when $u\notin S$. We filter the complete ordering before taking
+the top 20. Filtering a truncated list could leave valid substitutes
+unseen below the cutoff.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+ cell/.style={rounded corners=3pt,fill=pale,draw=ink!40,minimum height=1.23cm,text width=3.6cm,align=center}]
+\node[cell] (d) at (0,0) {\textbf{Closed $D$}\\Both pages fetched};
+\node[cell,draw=sea,fill=lightsea] (o) at (5.5,0) {\textbf{Open $O$}\\Source fetched};
+\node[cell] (f) at (11,0) {\textbf{Full $F$}\\All sources available};
+\draw[->,ink,thick](d)--(o);
+\draw[->,ink,thick](o)--(f);
+\node[anchor=north,align=center,text=sea] at (2.75,-.94) {Change eligibility\\$O-D$};
+\node[anchor=north,align=center,text=ink] at (8.25,-.94) {Reach missing sources\\$F-O$};
+\end{tikzpicture}
+\caption[Separating source and target effects]{All three systems rank by Count. The same source has the same ideal ranking in all three comparisons.}
+\label{fig:mechanism}
+\end{figure}
+
+For each labeled source, let $F$, $O$ and $D$ denote its three ranking
+scores. Since the open list on a fetched source equals the full list,
+\[
+ F-D=\underbrace{F-O}_{\text{unreached sources}}
+     +\underbrace{O-D}_{\text{target eligibility}} .
+\]
+The first term is zero for every reached source and equals $F$ for
+every missed one. The second is zero for every missed source. On a
+reached source it can be negative when a newly admitted destination
+outranks a relevant one. Averaging with common weights preserves the
+identity.
+
+\subhead{What is left for a better scoring rule?}
+Even after reaching the source and allowing its direct targets, Count
+may put the right article too far down the list. We calculate an
+oracle ceiling $H$ by sorting eligible destinations using future counts
+only for evaluation. Then $H-F$ measures available ranking improvement
+on the full graph. The remaining $1-H$ reflects labels the static
+candidate set cannot recover. These terms separate a limitation of
+the graph from a limitation of Count.
+
+\clearpage
+\section{Measuring a ranked answer}
+
+Let $y_{uv}$ be the published count for the evaluation month, with
+zero gain assigned to unobserved destinations. For a list
+$v_1,\ldots,v_k$, the discounted cumulative gain at ten is
+\[
+ \mathrm{DCG}_{10}(u)=\sum_{i=1}^{\min(10,k)}
+ \frac{\log_2(1+y_{uv_i})}{\log_2(i+1)},\qquad
+ \mathrm{NDCG}_{10}(u)=\frac{\mathrm{DCG}_{10}(u)}
+ {\mathrm{IDCG}_{10}(u)} .
+\]
+The logarithm in the numerator dampens large counts. The denominator
+inside the sum rewards early ranks. The ideal gain $\mathrm{IDCG}$
+orders \emph{all} published targets by descending count, including
+targets outside the candidate set \cite{ndcg}. If a known source points
+to an unresolved title, we retain that title in the ideal ranking.
+In July this affected 528 of 27,120 evaluation pairs and 33,215 of
+1,274,112 transitions.
+
+\subhead{A worked example}
+Suppose one destination has 12 transitions and the others have no
+published count. The ideal gain is $\log_2(13)$. At rank one the
+normalized score is 1. At rank two it is
+$\log_2(13)/[\log_2(3)\log_2(13)]\approx0.6309$. An omitted
+destination scores zero. Recomputing the ideal from the returned list
+would make the hardest omissions disappear from the comparison.
+
+\begin{table}[H]
+\caption[Complementary evaluation measures]{Additional views of what the top results recover. A relevant destination has a published evaluation count.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Y@{}}
+\toprule
+Measure & Question answered\\ \midrule
+Recall@$k$, $k=5,10,20$ & What fraction of the source's relevant destinations appear in the first $k$?\\[3pt]
+Traffic recall@10 & What fraction of the source's transition volume do the top ten recover?\\[3pt]
+MRR@10 & How early is the first hit? Its reciprocal rank is zero if no hit appears by ten.\\[3pt]
+Unseen-pair recall@10 & Among sources with a newly observed pair, what fraction of such destinations appear by ten?\\[3pt]
+Pair and traffic coverage & What share of weighted labeled pairs or transitions is eligible before ranking?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A labeled source with an empty answer scores zero. A source with no
+published label has no ideal ranking. It remains in sampling and reach
+counts and contributes no ranking score.
+
+\clearpage
+\section{Weighting and uncertainty}
+
+The sample deliberately allocates more slots per population member
+to busy sources. Let $N_h$ denote stratum size and $n_h$ the number
+drawn before checking for labels. Each drawn article $u$ in that
+stratum represents $w_u=N_h/n_h$ articles. With $I_u$ indicating
+a published evaluation label, the estimate for a source metric $m_u$ is
+\[
+ \widehat\mu(m)=\frac{\sum_u w_u I_u m_u}{\sum_u w_u I_u}.
+\]
+A sampled zero-history article represents roughly 20.33 articles,
+compared with 2.265 in the busiest stratum. The weights correct the
+sampling design. They cannot recover the behavior of the unlabeled
+population. We also report equal weights on the labeled sample and
+weights proportional to $w_u$ times evaluation traffic.
+
+\subhead{Three paired contrasts}
+For each source let $g$ be the score of Count+PPR minus Count on
+the full graph. The first contrast is $\widehat\mu(g)$. The second
+is the difference between $\widehat\mu(g)$ below 100 training
+transitions and $\widehat\mu(g)$ at or above 100. This directly tests
+whether history modifies the gain. The third is the average of
+$\widehat\mu(O-D)$ across ten BFS runs at 100,000 pages.
+
+\subhead{How the intervals were computed}
+For each month we drew 5,000 bootstrap replicates using PCG64 with
+seed 962026. Each replicate samples $n_h$ sources with replacement
+within each stratum, including unlabeled sources. All models share
+the draw. For the crawl comparison we also sample ten runs with
+replacement and apply that same run selection across sources. We keep
+June parameters fixed. No replicate had an undefined contrast.
+
+For the three July comparisons we use Bonferroni-adjusted percentile
+intervals with tails $0.05/6$ and $1-0.05/6$. A positive claim requires
+the adjusted lower endpoint to exceed zero. Secondary results use
+pointwise 95\% intervals where reported. These intervals reflect source
+and seed variation conditional on this graph. They do not account for
+all dependence caused by shared targets or common events.
+
+\finding{\textbf{Decision rule for the budget study.} At each checkpoint
+we average closed NDCG across seeds and divide by full-graph Count.
+A policy passes at its first checkpoint at or above 90\% if it also
+passes every larger measured checkpoint.}

@@ -1,5 +1,9 @@
 # Phạm vi thống nhất — Wikipedia Navigation Mining
 
+**Kết quả vi-full-v1 ngày 12/12/2026.** Đã chạy 40 mô phỏng, chấm 8 mô hình theo từng tháng từ tháng 7 đến tháng 11 và kiểm tra chéo trên dự đoán đã khóa. [Kết quả, khoảng tin cậy và giới hạn](../reports/viwiki-2026/full-v1/RESULTS.md).
+
+**12/12/2026 · Nghiên cứu mở rộng.** [Giao thức vi-full-v1](VIWIKI_FULL_PROTOCOL.md) quy định ba phép so sánh cho đồ thị toàn Wikipedia tiếng Việt. Đã khóa 5.250 nguồn chọn tham số và 21.000 nguồn đánh giá. [Kiểm tra trước thực nghiệm](../reports/viwiki-2026/research/PREFLIGHT.md) ghi rõ phần đã chạy. Kết quả từ các nghiên cứu trước giữ nguyên phạm vi ban đầu.
+
 **Cập nhật 09/12/2026.** Đã thực hiện benchmark xếp hạng trên corpus tự crawl 10.000 bài Wikipedia tiếng Việt. Thí nghiệm kết hợp bản lưu liên kết tháng 5 với lượt chuyển tiếp Clickstream tiếng Việt, đánh giá theo thời gian và kiểm tra độ nhạy với phạm vi đồ thị. [Kết quả tiếng Việt](../reports/viwiki-2026/RESULTS.md) · [Thiết kế](VIWIKI_BENCHMARK_PROTOCOL.md) · [Corpus](VIWIKI_CORPUS.md)
 
 **Phạm vi benchmark đã chốt ngày 05/11/2026.** Các quyết định dưới đây ghi lại phạm vi của nghiên cứu tiếng Tây Ban Nha. [Planning cũ](PROJECT_PLAN_LEGACY.md) lưu lịch sử. [Báo cáo chính](../reports/REPORT.md) và [kịch bản bảo vệ](../reports/PRESENTATION.md) trình bày kết quả nghiên cứu đó.

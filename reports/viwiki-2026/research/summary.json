@@ -1,0 +1,190 @@
+{
+  "inputs": {
+    "data/processed/viwiki-full-20260501/sources.parquet": "a72bcc986a70087a318222a3c2abe2bc92ddd2579bbcfe4130dc992f7167d87d",
+    "data/processed/viwiki-full-20260501/links.parquet": "fd9bb54efc560a5a8940faf5a36aa43b188969a8b79fbf38294098f2b5c6694d",
+    "data/processed/viwiki-full-20260501/pages.parquet": "05a5c6ff03c7d86e76533a356aef1b23fb8dbc5424b9ef085ddb3a7bb0ffcd28",
+    "data/processed/viwiki-100000/pages.csv": "b1481937beeeccfcd3380a5c4640af5dbe8b49027edf70e4786a8ba695b24e5e",
+    "data/processed/viwiki-100000/train_monthly.parquet": "b3c0dcd577ebac63edd616f3d9cdd1f113da5a9029972679b09cb77fed83ed1e",
+    "data/processed/viwiki-benchmark-2026/manifest.json": "ddbcc07e18268413be0528b953ec9f094f268c1bd7800c0950b5a184631ef714",
+    "data/processed/viwiki-benchmark-2026/historical_cohort.csv": "4fe426622c3134e9aa0860ca9490a624d46a38c5f3a326e25892d25f5221378c"
+  },
+  "stats": {
+    "nodes": 1300130,
+    "edges": 9632559,
+    "density": 5.698603659516129e-06,
+    "reciprocal": 1046112,
+    "isolated": 1964,
+    "components": [
+      {
+        "mode": "weak",
+        "count": 1978,
+        "singleton": 1964,
+        "largest": 1298138,
+        "fraction": 0.9984678455231399
+      },
+      {
+        "mode": "strong",
+        "count": 824477,
+        "singleton": 822577,
+        "largest": 468016,
+        "fraction": 0.35997631006130154
+      }
+    ],
+    "pagerank": {
+      "alpha": 0.85,
+      "iterations": 92,
+      "residual_l1": 7.648574821534987e-12,
+      "mass": 1.0000000000005649,
+      "tolerance": 1e-11
+    },
+    "raw_audits": [
+      {
+        "duplicate_key_groups": 0,
+        "file": "clickstream-viwiki-2026-03.tsv.gz",
+        "ledger": {
+          "kept": {
+            "mass": 5461258,
+            "rows": 147626
+          },
+          "non_link": {
+            "mass": 29268901,
+            "rows": 209564
+          },
+          "self_loop": {
+            "mass": 84,
+            "rows": 4
+          },
+          "unmapped": {
+            "mass": 14651,
+            "rows": 255
+          }
+        },
+        "types": [
+          {
+            "mass": 29167590,
+            "max": 494401,
+            "min": 10,
+            "rows": 206026,
+            "type": "external"
+          },
+          {
+            "mass": 5475993,
+            "max": 6112,
+            "min": 10,
+            "rows": 147885,
+            "type": "link"
+          },
+          {
+            "mass": 101311,
+            "max": 1666,
+            "min": 10,
+            "rows": 3538,
+            "type": "other"
+          }
+        ]
+      },
+      {
+        "duplicate_key_groups": 0,
+        "file": "clickstream-viwiki-2026-04.tsv.gz",
+        "ledger": {
+          "kept": {
+            "mass": 5894714,
+            "rows": 150952
+          },
+          "non_link": {
+            "mass": 29353313,
+            "rows": 212571
+          },
+          "unmapped": {
+            "mass": 14723,
+            "rows": 199
+          }
+        },
+        "types": [
+          {
+            "mass": 29240918,
+            "max": 483949,
+            "min": 10,
+            "rows": 208763,
+            "type": "external"
+          },
+          {
+            "mass": 5909437,
+            "max": 19939,
+            "min": 10,
+            "rows": 151151,
+            "type": "link"
+          },
+          {
+            "mass": 112395,
+            "max": 1305,
+            "min": 10,
+            "rows": 3808,
+            "type": "other"
+          }
+        ]
+      },
+      {
+        "duplicate_key_groups": 0,
+        "file": "clickstream-viwiki-2026-05.tsv.gz",
+        "ledger": {
+          "kept": {
+            "mass": 5221952,
+            "rows": 151288
+          },
+          "non_link": {
+            "mass": 28195533,
+            "rows": 222073
+          },
+          "self_loop": {
+            "mass": 35,
+            "rows": 2
+          },
+          "unmapped": {
+            "mass": 64724,
+            "rows": 1211
+          }
+        },
+        "types": [
+          {
+            "mass": 28086641,
+            "max": 470540,
+            "min": 10,
+            "rows": 217930,
+            "type": "external"
+          },
+          {
+            "mass": 5286711,
+            "max": 2962,
+            "min": 10,
+            "rows": 152501,
+            "type": "link"
+          },
+          {
+            "mass": 108892,
+            "max": 926,
+            "min": 10,
+            "rows": 4143,
+            "type": "other"
+          }
+        ]
+      }
+    ],
+    "train_clicks": 16577924,
+    "train_pairs": 218318,
+    "linked_pairs": 182392,
+    "linked_clicks": 13930406,
+    "active_sources": 42238,
+    "with_links_no_history": 1253709,
+    "with_links_no_linked_history": 1257145,
+    "active_no_linked_history": 3468
+  },
+  "numpy": "2.3.5",
+  "scipy": "1.16.3",
+  "duckdb": "1.5.6",
+  "months": [
+    "2026-03",
+    "2026-04",
+    "2026-05"
+  ]
+}

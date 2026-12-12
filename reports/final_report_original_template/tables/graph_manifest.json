@@ -1,0 +1,44 @@
+{
+  "snapshot": "2026-05-01",
+  "archive": {
+    "url": "https://dumps.wikimedia.org/viwiki/20260501/viwiki-20260501-pages-articles-multistream.xml.bz2",
+    "bytes": 1175447970,
+    "sha1": "110aa7d613783778af4b7cf9e08c17c50b8640b8",
+    "checksum_source": "https://dumps.wikimedia.org/viwiki/20260501/dumpstatus.json"
+  },
+  "stats": {
+    "articles": 1300130,
+    "unique_ids": 1300130,
+    "revisions": 1300130,
+    "nonempty": 1300130,
+    "parsed": 1300130,
+    "text_bytes": 4801865387,
+    "raw_title_pairs": 16497637,
+    "redirects": 313885,
+    "unresolved_redirects": 293,
+    "edges": 9632559,
+    "occurrences": 11785220,
+    "invalid_edges": 0,
+    "profiles": 1300130,
+    "outgoing_sources": 1295915,
+    "destinations": 598791,
+    "isolated": 1964,
+    "sum_in": 9632559,
+    "sum_out": 9632559,
+    "train_sources": 42238,
+    "train_clicks": 16577924,
+    "train_pairs": 218318,
+    "linked_clicks": 13930406,
+    "inventory_changes": 0,
+    "previous_revision_changes": 0,
+    "previous_edge_changes": 0,
+    "orphan_train_ids": 0,
+    "random_access_checks": 100
+  },
+  "sha256": {
+    "pages.parquet": "05a5c6ff03c7d86e76533a356aef1b23fb8dbc5424b9ef085ddb3a7bb0ffcd28",
+    "links.parquet": "fd9bb54efc560a5a8940faf5a36aa43b188969a8b79fbf38294098f2b5c6694d",
+    "sources.parquet": "a72bcc986a70087a318222a3c2abe2bc92ddd2579bbcfe4130dc992f7167d87d",
+    "redirects.parquet": "d6325fd4c48764ebd5b481ff1bc795f4d4ae408ff2a690c5e78e5e558d8c21c6"
+  }
+}

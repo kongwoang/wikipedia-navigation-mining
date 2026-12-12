@@ -1,0 +1,119 @@
+{
+  "capture_end_utc": "2026-12-09T00:37:30.882150+00:00",
+  "capture_start_utc": "2026-12-08T12:06:31.707878+00:00",
+  "code_sha256": {
+    "crawl.py": "e6de2834ebfaadd8e2c6a21745fffcb92c44f57806f076d00bccc8e120761b8c",
+    "vi_corpus.py": "f863e4b9079996b1aca3aaf2cc61206edf51394a3086c855d6c00d6af650ed40",
+    "vi_export.py": "1c27b08d2ab5abd6c13315fd133ad752afa214a32147bedfb3cf2197c7847490",
+    "vi_revisions.py": "6b623d71c5d1a278562850164f991afcd767dfd9270621e049290144898828e4"
+  },
+  "counts": {
+    "html_edges": 59031,
+    "html_internal_edges": 38050,
+    "html_occurrences": 88745,
+    "internal_edges": 290208,
+    "source_edges": 771835,
+    "source_occurrences": 1022296,
+    "sources_with_internal_edge": 9849
+  },
+  "edition": "vi",
+  "files": {
+    "articles.jsonl.gz": {
+      "bytes": 77414889,
+      "sha256": "773124b5da0ebe24dc708a881f7963f3ca36ddefa494ceaac941353ccec30f44"
+    },
+    "html_articles.jsonl.gz": {
+      "bytes": 4039894,
+      "sha256": "338099cd9436ad9282b28ce075f2acd37bef2c804e300a65ed9c26de3881729e"
+    },
+    "html_links.csv.gz": {
+      "bytes": 566590,
+      "sha256": "571e40430efc16d2f59a23ede6e343485fb0d1e0ef0473d7c2d1333049f3f96a"
+    },
+    "links.csv.gz": {
+      "bytes": 7162104,
+      "sha256": "4cbcb0afcff5503d10c3b906854df968f481058e8d13b56c522e7161b2fd8226"
+    },
+    "pages.csv": {
+      "bytes": 3380391,
+      "sha256": "a4ae2725c3b3a90a8d6851c3bd036760a5193ee1cfa9995c7a3cb1ce5ee7bf18"
+    }
+  },
+  "html_pages": 500,
+  "median_html_source_jaccard": 0.8442405708460754,
+  "mwparserfromhell": "0.7.2",
+  "nonempty_pairs_for_jaccard": 500,
+  "paired_html_revision_matches": 500,
+  "raw_manifests": {
+    "revisions.json": "853252c6423e0dc49b20ef4ccfd78f91df5027e67ac7d92db5623125bf991560",
+    "selection.json": "13007beec51d4daddbd0ce9f80c679d5d934817b9c51195e632b5080eb725e67"
+  },
+  "seed_pages": 20,
+  "selected_by_seed": {
+    "Bánh chưng": 526,
+    "Ca trù": 526,
+    "Cần Thơ": 477,
+    "Hồ Hoàn Kiếm": 523,
+    "Múa rối nước": 461,
+    "Ngôn ngữ quốc gia": 350,
+    "Nhã nhạc cung đình Huế": 512,
+    "Phố cổ Hội An": 559,
+    "Phở": 502,
+    "Quan họ": 365,
+    "Sông Hồng": 392,
+    "Tranh Đông Hồ": 505,
+    "Truyện Kiều": 539,
+    "Trống đồng Đông Sơn": 540,
+    "Văn Miếu – Quốc Tử Giám": 487,
+    "Vườn quốc gia Phong Nha – Kẻ Bàng": 609,
+    "Vịnh Hạ Long": 512,
+    "Áo dài": 519,
+    "Đà Lạt": 583,
+    "Đồng bằng sông Cửu Long": 513
+  },
+  "skipped_expansion_candidates": 749,
+  "skipped_panel_candidates": 5,
+  "source_pages": 10000,
+  "top_internal_indegree": [
+    {
+      "sources": 3186,
+      "title": "Việt Nam"
+    },
+    {
+      "sources": 1782,
+      "title": "Trung Quốc"
+    },
+    {
+      "sources": 1481,
+      "title": "Hoa Kỳ"
+    },
+    {
+      "sources": 1351,
+      "title": "Hà Nội"
+    },
+    {
+      "sources": 1238,
+      "title": "Pháp"
+    },
+    {
+      "sources": 1027,
+      "title": "Chữ Hán"
+    },
+    {
+      "sources": 1011,
+      "title": "Nhật Bản"
+    },
+    {
+      "sources": 908,
+      "title": "Tiếng Anh"
+    },
+    {
+      "sources": 755,
+      "title": "Ấn Độ"
+    },
+    {
+      "sources": 726,
+      "title": "Châu Âu"
+    }
+  ]
+}

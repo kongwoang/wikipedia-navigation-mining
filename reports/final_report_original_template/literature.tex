@@ -1,0 +1,161 @@
+\chapter{Background and Related Work}
+\section{What can public transitions tell us?}
+
+A reading session records a sequence, whereas Wikimedia Clickstream
+aggregates requests by referring page, destination and month
+\cite{clickstream}. This difference determines which questions the
+data can answer. Suppose two readers follow the paths
+$A\!\rightarrow\!B\!\rightarrow\!C$ and $D\!\rightarrow\!B\!\rightarrow\!E$.
+Swapping the final pages leaves every observed pair count unchanged.
+A model can learn the distribution of published destinations after $B$.
+The table alone cannot establish whether arriving from $A$ changes
+the reader's choice.
+
+Singer et al.\ compared Markov models of different orders and found
+that the value of longer memory depends on how states are defined
+\cite{singer}. At the level of individual pages, a first-order model
+offers a practical starting point. Arora et al.\ compared real navigation
+sequences with simulations built from Clickstream across eight Wikipedia
+editions \cite{arora}. For several downstream measures the differences
+were small, supporting the use of public counts for aggregate questions.
+Neither finding identifies an individual reader's path in our data.
+
+\subhead{Free browsing and goal-directed paths}
+Server logs show that many visits end after a single page and that
+browsing patterns vary with context \cite{piccardi}. A game such as
+Wikispeedia gives each participant a destination to reach. West and
+Leskovec found that players often pass through high-degree articles
+early in a route \cite{wayfinding}. The game supplies a goal that the
+public monthly table lacks. Our evaluation conditions on an observed
+internal transition, so it says little about visits that end immediately.
+
+\subhead{Observation and interpretation}
+A recorded count combines exposure, selection and publication rules.
+Even a high count does not reveal the fraction of readers who saw a
+particular link and followed it. We use counts as graded relevance for
+offline ranking. We keep sources without labels in our coverage
+statistics and restrict ranking averages to sources with at least one
+published destination.
+
+\clearpage
+\section{Which links attract attention?}
+
+Two destinations can have identical graph distance from a source and
+very different visibility. Lamprecht et al.\ found that features of
+article structure, including placement in the lead, helped explain
+free browsing \cite{lamprecht}. Dimitrov et al.\ related link use to
+screen position, semantic similarity and network structure
+\cite{dimitrov}. A historical revision preserves source order more
+reliably than it preserves the layout seen by a particular reader. We
+therefore use first occurrence in wikitext as a measurable proxy and
+shuffle this order within each source as a control.
+
+\subhead{Relatedness, prominence and prediction}
+Global PageRank measures importance under a random walk
+\cite{pagerank}. Personalization changes the distribution from which
+the walk restarts \cite{ppr}. Here it always restarts at the current
+source article. Among the closest studies, CycleRank uses cyclic paths
+to estimate which articles are relevant to a given source and compares
+its rankings with click data and editorial links \cite{cyclerank}.
+Schwarzer et al.\ also distinguish recommendations based on link
+structure from those based on textual similarity \cite{schwarzer}.
+Our comparison asks whether a structural score adds predictive value
+after the system has already observed traffic on the same pair.
+
+Graph embeddings offer another way to encode proximity. DeepWalk
+and node2vec learn representations from sampled paths
+\cite{deepwalk,node2vec}. Dallmann et al.\ found that the relative
+performance of learned representations and co-occurrence counts
+changed with the source of the paths \cite{dallmann}. We use an
+explicit local walk in the present benchmark. Its transition matrix
+lets us remove the rows that the crawler has yet to observe while
+keeping all direct destinations eligible.
+
+\subhead{A missing link can mean two different things}
+A navigation trace may suggest a useful link that an editor has never
+added \cite{missing,placement}. Our crawler can also miss a destination
+that an editor already linked. Only the second case can be repaired by
+changing the crawl boundary alone. We require the edge to be present
+in the May graph before attributing any loss to that boundary.
+
+\clearpage
+\section{Crawling, sampling and evaluation}
+
+URL ordering affects how quickly a crawler reaches important pages
+\cite{cho}. Najork and Wiener observed that breadth-first search tends
+to discover high-PageRank pages early \cite{najork}. For navigation
+prediction, the useful page may be a reader's starting point, a direct
+destination, or an intermediate node for computing a score. Those roles
+lead to different definitions of crawl quality.
+
+\begin{table}[H]
+\caption[How research objectives differ]{How the evaluation target changes the interpretation of a sample.}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.55cm}YY@{}}
+\toprule
+Research objective & What is measured & What remains open here\\ \midrule
+Crawl priority \cite{cho,najork} & Speed of reaching important pages & Are the sources with future traffic reached?\\[3pt]
+Graph sampling \cite{leskovec,kurant} & Preservation or distortion of graph statistics & Which direct destinations become ineligible?\\[3pt]
+Graph ranking \cite{holzmann} & Stability of PageRank on incomplete graphs & Does a changed score affect the next month's ranking?\\[3pt]
+Item evaluation \cite{sampled} & Metric behavior when alternatives are sampled & What happens if relevant items themselves are missing?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kurant et al.\ showed how incomplete traversal can favor high-degree
+nodes under a random graph model \cite{kurant}. Leskovec and Faloutsos
+found that a good sampling method depends on the graph properties
+one wants to preserve \cite{leskovec}. Holzmann et al.\ studied how
+a partial crawl changes PageRank order \cite{holzmann}. These results
+motivate separate measurements of source reach, target eligibility and
+ranking quality.
+
+Evaluation choices can also affect the comparison. Krichene and
+Rendle showed that sampling alternatives can change the apparent
+ordering of recommenders \cite{sampled}. Ji et al.\ demonstrated how
+ignoring the global timeline can expose recommenders to future data
+\cite{leakage}. We use the same future labels for every candidate set
+and one calendar split for all sources. The question we address is how
+much the three mechanisms contribute under a common, explicit page
+budget on Vietnamese Wikipedia.
+
+\clearpage
+\section{What transfers from cold-start research?}
+
+A recommender often has to rank an item with little historical activity.
+Kula combined item metadata with interactions to learn representations
+for this setting \cite{kula}. Volkovs et al.\ trained a model to work
+even when preference information was withheld \cite{dropout}. Both
+approaches suggest a testable question for Wikipedia. When local
+counts are scarce, can a feature already present in the article help
+order its links?
+
+The analogy has limits. A newly created item in a catalog can be
+identified from its creation date. In Clickstream, an established article
+can have no published outgoing count in a given window. Moreover,
+publication acts on individual pairs. A source with one recorded pair
+can still have many links with unrecorded traffic. We distinguish
+missing source history from missing pair history throughout.
+
+\subhead{Two competing explanations}
+Suppose a graph score improves on a tied list for sources with zero
+counts. The gain could reflect a source-specific relationship between
+two articles. It could also reflect a preference for destinations that
+attract traffic from almost everywhere. Work on inherited popularity
+bias in cold-start recommendation illustrates how these preferences
+can persist in new models \cite{meehan}. We include an incoming-traffic
+prior as a competing explanation and report a direct comparison.
+
+\subhead{Time changes the target}
+Cui and Yan study temporal generalization in link prediction on a
+dynamic Wikipedia graph \cite{tgat}. Predicting whether an edge will
+occur among sampled pairs differs from ordering the complete outgoing
+list of one article. We borrow the temporal question and hold rankings
+fixed while the month of observation advances. Later, we separate
+changes on recurring sources from changes in which sources appear.
+
+\finding{\textbf{Scope of the survey.} The project review selected 26
+works on navigation, graph models, crawl order and sparse evaluation.
+We compare their data, assumptions and tasks. Results from games,
+session logs and aggregate monthly counts have different denominators,
+so we do not pool their metric values.}

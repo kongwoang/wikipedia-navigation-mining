@@ -1,0 +1,97 @@
+\chapter{Introduction}
+\section{What a crawler knows after one visit}
+
+A web crawler retrieves a page, extracts its links and decides which
+page to retrieve next. A reader makes a different choice among the
+same links. This project connects \emph{web structure mining}, which
+studies the network of available links, with \emph{web usage mining},
+which studies the transitions readers actually make.
+
+Consider the Vietnamese Wikipedia article \vi{Cá thái dương}. Its May
+revision contained 32 distinct outgoing article links. In one simulated
+crawl, we fetched the source and 30 of those destinations. The two
+remaining pages accounted for a small fraction of its links. Yet one
+of them, \vi{Họ Cá mặt trăng}, was the only destination with a
+published transition count from this source in July.
+
+This example exposes a choice in the design of a navigation system.
+A crawler can extract the title of a destination from the source page.
+With a title index, it can resolve the destination to an article ID and
+look up its historical traffic. A system that requires the destination's
+own text or links must obtain additional data. Treating both systems
+as if they required the same crawl can hide a substantial loss in
+predictive coverage.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small,
+ box/.style={rounded corners=3pt,draw=ink!45,fill=pale,minimum height=1.05cm,text width=3.2cm,align=center},
+ note/.style={font=\footnotesize,text=muted,align=center}]
+\node[box] (s) at (0,0) {Fetched source\\\vi{Cá thái dương}};
+\node[box] (d) at (5,0.95) {30 fetched\\destinations};
+\node[box,fill=lightsea,draw=sea] (x) at (5,-.95) {2 unfetched\\destinations};
+\draw[->,ink,thick] (s.east) -- (d.west);
+\draw[->,sea,thick] (s.east) -- (x.west);
+\node[note,anchor=west,text width=4.9cm] (a) at (7.5,.95) {No published July transitions\\from this source};
+\node[note,anchor=west,text width=4.9cm,text=sea] (b) at (7.5,-.95) {41 published transitions to\\\vi{Họ Cá mặt trăng}};
+\draw[->,ink!60] (d.east)--(a.west);
+\draw[->,sea] (x.east)--(b.west);
+\end{tikzpicture}
+\caption[One example of a missing destination]{One source in the July evaluation. BFS reached 30 of its 32 direct targets by page 100,000 (seed 2601). The omitted pair had 60 published transitions during training.}
+\label{fig:fish}
+\end{figure}
+
+We study the following task. Given the current article, return a ranked
+list of direct destinations that agrees with the next month's published
+transition counts. Each source supplies one query. A query can fail
+because the crawler never reaches that source, because a relevant
+destination is excluded, or because the scoring rule ranks it too low.
+
+For the example in Figure~\ref{fig:fish}, no change in the ordering of
+the 30 fetched pages can retrieve the July destination. On other pages
+an additional candidate can push a relevant one down the list.
+Chapter~\ref{ch:results} examines both outcomes.
+
+\clearpage
+\section{Research questions and contributions}
+
+A prediction system can spend resources on fetching articles, resolving
+more outgoing links, or computing richer scores. We designed three
+paired comparisons to distinguish their effects.
+
+\subhead{RQ1. What do links add to historical counts?}
+For each source, we keep every resolvable direct destination eligible.
+We compare a ranking by local counts with one that gives extra weight
+to destinations reached through links among those neighbors. A gain
+would support using the additional structure for ordering candidates.
+
+\subhead{RQ2. Does the answer depend on how much history is available?}
+We compare the change in ranking quality between sources with fewer
+than 100 published training transitions and those with at least 100.
+We also report the subgroup with no published history. An absent count
+can result from limited public observations, so this group can include
+articles that people have read for years.
+
+\subhead{RQ3. What is the value of admitting an unfetched destination?}
+We give two systems the same 100,000 pages from a breadth-first crawl.
+Both use the same recorded counts and the same tie rule. One requires
+a fetched destination. The other admits any direct link that a shared
+index can resolve. The comparison measures how much the eligibility
+rule costs at a fixed budget.
+
+\subhead{Contributions}
+We built a historical link graph with revision-level provenance and
+checked it against a smaller corpus. We then implemented a simulator
+that records what four crawlers could discover at seven budgets. Finally,
+we evaluated eight ranking methods on a separate source panel and
+decomposed the gap to full coverage into source and destination losses.
+
+The first two comparisons give every method the same targets. The
+third fixes the score of every target and changes who can enter the
+list. We expected positive differences on all three comparisons and
+set their directions before evaluating the new source panel.
+
+\finding{\textbf{Scope of the budget question.} We report the first
+measured budget that sustains 90\% of the full-graph Count score.
+This is a comparison across seven discrete checkpoints. It does not
+identify an exact minimum or a universal fraction of Wikipedia.}

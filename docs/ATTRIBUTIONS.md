@@ -8,7 +8,7 @@
 
 Raw archives không nằm trong Git. URLs, fingerprints và nguồn checksum nằm trong `docs/evidence/`; prepared/frozen manifests đi kèm report bundle. Title tiếng Tây Ban Nha giữ nguyên để đối chiếu nguồn, không tự dịch thành node ID khác.
 
-Đồ thị tiếng Việt được trích từ wikitext và chuyển hướng trong bản lưu ngày 01/05/2026 cho các mã bài thuộc corpus tháng 12. Chỉ mục của corpus ghi URL và revision ID từng bài để truy nguyên nội dung, tác giả và giấy phép tại nguồn. [Bản lưu viwiki](https://dumps.wikimedia.org/viwiki/20260501/) · [Ghi công corpus](VIWIKI_CORPUS.md)
+Đồ thị tiếng Việt của [vi-full-v1](VIWIKI_FULL.md) được trích từ wikitext và chuyển hướng trong bản lưu ngày 01/05/2026 của cộng đồng Wikipedia tiếng Việt. Bảng `pages.parquet` giữ mã phiên bản để tra lịch sử bài qua `https://vi.wikipedia.org/w/index.php?oldid=<revision_id>`. Thí nghiệm trên mẫu lõi trước đây chỉ dùng các mã bài thuộc corpus tháng 12. Chỉ mục của corpus ghi URL và revision ID từng bài để truy nguyên nội dung, tác giả và giấy phép tại nguồn. [Bản lưu viwiki](https://dumps.wikimedia.org/viwiki/20260501/) · [Ghi công corpus](VIWIKI_CORPUS.md)
 
 ## Software
 

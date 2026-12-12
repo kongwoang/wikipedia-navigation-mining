@@ -1,54 +1,61 @@
 # Wikipedia Navigation Mining
 
-**When Do Hyperlinks Help Beyond Click History?**
-Đồ án Web Mining — IT4868E. Xếp hạng bài tiếp theo dựa trên article đang đọc, không có user/session personalization.
+**How Much of Vietnamese Wikipedia Must We Crawl?**
 
-**Thông điệp chính:** hyperlink mô tả các đường đi có thể có; lịch sử clicks phản ánh những đường đi đã được sử dụng. Trong sample lịch sử này, local frequency là baseline mạnh. Topology giúp tìm một số destinations chưa có published training count, nhưng chưa tạo gain tổng thể đáng tin cậy khi kết hợp với behavior.
+Đồ án Web Mining · IT4868E · Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội
 
-## Đọc theo thứ tự
+[**Đọc báo cáo PDF**](reports/final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Tải v1.0.0](https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/v1.0.0) · [Mã LaTeX](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/Wikipedia_Navigation_Original_Template_Source.zip) · [Tái lập kết quả](docs/REPRODUCE_V1.md)
 
-1. [Phạm vi và backlog đã thống nhất](docs/PROJECT_PLAN.md).
-2. [Báo cáo chính: câu hỏi → dữ liệu → so sánh → insight](reports/REPORT.md).
-3. [Slide thuyết trình (PPTX)](reports/deliverables/Wikipedia_Navigation_IT4868E.pptx), [kịch bản bảo vệ](reports/PRESENTATION.md) và [demo từ predictions thật](reports/generated/demo.html).
-4. [Trạng thái thực tế](docs/IMPLEMENTATION_STATUS.md) và [tái lập](reports/REPRODUCIBILITY.md).
+Khi người đọc đang ở một bài Wikipedia, ta nên xếp những liên kết nào lên đầu? Nhóm nghiên cứu câu hỏi này khi chỉ có thể tải một phần Wikipedia tiếng Việt. Cùng ngân sách **100.000 bài**, cách chọn bài khiến điểm xếp hạng tháng 7 chênh lệch từ **0,2045 đến 0,6401**.
 
-[Đối chiếu slide môn học](docs/COURSE_ALIGNMENT.md) · [Danh mục14 PDF/733 trang](docs/COURSE_SLIDE_INDEX.md).
+## 100.000 bài có đủ không?
 
-## Benchmark Wikipedia tiếng Việt 2026
+Trong mô phỏng, nếu biết trước số lượt chuyển đến từng bài trong ba tháng huấn luyện, ưu tiên bài có nhiều lượt đến đạt **91,29% điểm của Count trên toàn đồ thị**. Count xếp đích theo số lần chuyển từ chính bài đang đọc. Tỷ lệ 91,29% so sánh hai điểm NDCG@10, không biểu thị tỷ lệ dự đoán đúng.
 
-Dữ liệu dùng trong các thí nghiệm được phát hành tại [data-viwiki-v1.0.0](https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/data-viwiki-v1.0.0). [Danh mục, checksum và cách khôi phục](data/versions/viwiki-v1.0.0/README.md)
+![Điểm tương đối theo ngân sách và so sánh các chiến lược tại 100.000 bài](reports/viwiki-2026/full-v1/budget.png)
 
-[Corpus Wikipedia tiếng Việt](docs/VIWIKI_CORPUS.md) có toàn văn của 10.000 bài và 290.208 cạnh nối các bài trong mẫu. Trong đó 500 bài có thêm HTML để đối chiếu cách trích liên kết trên cùng phiên bản. [Bản ZIP đầy đủ](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/data-viwiki-v1.0.0/viwiki-10000.zip) · [Chỉ mục bài](data/corpora/viwiki-10000/pages.csv) · [Bảng cạnh](data/corpora/viwiki-10000/links.csv.gz).
+| Chiến lược chọn bài tiếp theo để tải | Nguồn có nhãn đã tải | NDCG@10 đóng | NDCG@10 mở |
+|---|---:|---:|---:|
+| Chọn ngẫu nhiên trong hàng chờ | 47,40% | 0,2045 | 0,3356 |
+| Duyệt theo chiều rộng (BFS) | 55,82% | 0,3343 | 0,4079 |
+| Ưu tiên bài có nhiều liên kết trỏ tới từ các bài đã tải | 79,03% | 0,5171 | 0,5680 |
+| Ưu tiên bài có nhiều lượt chuyển đến trong lịch sử | 89,88% | **0,6401** | **0,6419** |
 
-Đánh giá điều hướng dùng đồ thị ngày 01/05/2026 của 9.947 bài trong corpus, kết hợp với Clickstream tiếng Việt tháng 3–11. Có thể xem điểm của từng mô hình hoặc mở demo để tra bài nguồn và đối chiếu dự đoán với lượt chuyển tiếp thực tế. [Kết quả tiếng Việt](reports/viwiki-2026/RESULTS.md) · [Demo](reports/viwiki-2026/main/demo.html) · [Thiết kế thí nghiệm](docs/VIWIKI_BENCHMARK_PROTOCOL.md) · [Thí nghiệm mở rộng ứng viên và vị trí liên kết](reports/viwiki-2026/expansion/RESULTS.md)
+*Trung bình 10 lần khởi tạo, tháng 7/2026, ngân sách 100.000 bài. Điểm Count trên toàn đồ thị là 0,7012. Chế độ đóng yêu cầu đã tải cả nguồn lẫn đích. Chế độ mở cho phép xếp hạng mọi đích trực tiếp tra được mã bài từ danh mục chung, kể cả khi chưa tải nội dung đích.*
 
-## Phạm vi cô đọng
+- **Khi chỉ biết các liên kết đã đọc**, ưu tiên bài có nhiều liên kết trỏ tới cho kết quả tốt nhất trong ba chiến lược không dùng lịch sử lưu lượng. Cả ba lần đầu vượt 90% ở mốc 500.000 bài. Không có phép đo giữa 100.000 và 500.000.
+- **Với BFS**, mở đích tăng 0,0736 điểm, với khoảng tin cậy hiệu chỉnh 98,33% từ 0,0665 đến 0,0810. Khoảng 80% phần điểm thiếu ban đầu so với toàn đồ thị đến từ những bài nguồn chưa tải.
+- **Trên toàn đồ thị**, thêm Personalized PageRank cục bộ vào Count đạt 0,6988. Chưa có bằng chứng về cải thiện. Trong phân tích bổ sung, kết hợp Count với thứ tự liên kết trong wikitext đạt 0,7142.
 
-- **Thu thập và kiểm tra dữ liệu:** MediaWiki API + HTML crawler, raw cache/revisions, main-body links/anchor/context extraction.
-- **So sánh chính:** Markov, HITS-global, PPR-H, Node2Vec-H và score fusion; Uniform/Global Popularity là2 reference baselines.
-- **Giải thích:** matched weighting ablations, training-unobserved transitions, một gain/một failure, temporal uncertainty và cost.
+[Phân tích kết quả và giới hạn](reports/viwiki-2026/full-v1/RESULTS.md) · [Bảng xếp hạng](reports/viwiki-2026/full-v1/ranking.csv) · [Đường cong ngân sách](reports/viwiki-2026/full-v1/curves.csv) · [Khoảng tin cậy](reports/viwiki-2026/full-v1/contrasts.csv)
 
-Benchmark eswiki 2018 đã hoàn tất: Jan–Mar train, April validation, May primary test, June fixed-model horizon; independent H 01/03/2018. Có200 sampled sources,127/122có observable labels ở May/June. May macro full NDCG@10: Markov 0,8991; PPR-H0,3126; fusion 0,9034. Fusion−behavior Δ0,00429,95% CI [−0,00076;0,01035]: chưa xác nhận reliable improvement.
+## Nghiên cứu được thực hiện thế nào?
 
-**Đã tự crawl và audit 20 trang bằng API + HTML:** 20/20 revision matches, 1.397 API edges, 1.049 body edges sau sửa extraction. Rà 120 occurrences bằng agent phát hiện 2 lỗi context; raw captures được giữ nguyên, parser correction có provenance riêng. Đây là diagnostic audit, chưa có human gold hoặc held-out extraction accuracy. Current crawl 2026 tách khỏi ranking2018. [Audit và annotations](reports/crawl/audit-v2/AUDIT.md) · [Cách chạy crawler](docs/CRAWLING_EXTENSION.md).
+| Bước | Dữ liệu và phương pháp | Đọc thêm |
+|---|---|---|
+| Tổng quan | 26 công trình về điều hướng, cấu trúc liên kết, thu thập và đánh giá | [So sánh tài liệu](reports/viwiki-2026/research/LITERATURE.md) |
+| Dựng đồ thị | Bản lưu viwiki ngày 01/05/2026, 1.300.130 bài và 9.632.559 cạnh có hướng | [Cách trích liên kết](docs/VIWIKI_FULL.md) |
+| Phân tích dữ liệu | 16.577.924 lượt chuyển nội bộ đã ánh xạ trong tháng 3–5, PageRank, độ thưa, thiên lệch mẫu | [Biểu đồ và bảng EDA](reports/viwiki-2026/research/README.md) |
+| Thiết kế | 5.250 nguồn chọn tham số tháng 6 và 21.000 nguồn đánh giá riêng biệt | [Giao thức](docs/VIWIKI_FULL_PROTOCOL.md) · [Cấu hình](configs/vi-full-v1.toml) |
+| Thực nghiệm | 8 mô hình, 4 chiến lược × 10 lần khởi tạo × 7 mức ngân sách. Kiểm định chính tháng 7, đối chiếu đến tháng 11 | [Mô phỏng](src/wikinav/full_crawl.py) · [Dự đoán](src/wikinav/full_predict.py) · [Chấm điểm](src/wikinav/full_evaluate.py) |
 
-Trong benchmark eswiki 2018, các thí nghiệm CycleRank, adaptive, null và panel được giữ ở phụ lục. Phần tương ứng cho tiếng Việt nằm trong [báo cáo viwiki](reports/viwiki-2026/RESULTS.md).
+**Phạm vi diễn giải.** Clickstream là số lượt chuyển tổng hợp theo tháng. Các cặp ít lượt có thể vắng mặt. Nghiên cứu lấy mẫu nguồn có 5–500 đích trực tiếp và loại 9.947 bài lõi đã dùng trước đó. Tháng 7 có 3.904/21.000 nguồn có nhãn. Điểm trung bình dùng trọng số lấy mẫu và cho điểm 0 với nguồn có nhãn chưa được tải. Đây là mô phỏng ngoại tuyến trên đồ thị tĩnh. Số bài đã tải chỉ phản ánh một phần chi phí thu thập thực tế.
 
 ## Kiểm tra nhanh
 
-Python≥3.11, không tải real datasets hoặc retrain:
+Dùng Python 3.11 trở lên tại thư mục gốc. Hai lệnh dưới đây chỉ cần thư viện chuẩn và các tệp trong Git.
 
-```bash
-PYTHONPATH=src python3 -m wikinav.verify_bundle
-PYTHONPATH=src python3 -m wikinav.verify_extensions
-python3 scripts/verify_crawl_audit.py
-PYTHONPATH=src python3 -m unittest discover -s tests -p test_core.py
+```sh
+python3 scripts/verify_release.py
+PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_core.py'
 ```
 
-Mở `reports/generated/demo.html` trực tiếp để xem frozen rankings. Ngày05/11 browser origin bị saved permission chặn; interaction/visual rehearsal vẫn cần người trình bày thực hiện. Data verification không thay UI QA. [Reproduction guide](reports/REPRODUCIBILITY.md) chứa lệnh raw-to-model, dependencies, CPU/RAM requirements và giới hạn cross-platform.
+Để kiểm tra dữ liệu và chạy lại mô phỏng, xem [hướng dẫn từng bước](docs/REPRODUCE_V1.md) và [gói tái lập 316 MiB](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/vi-full-v1-replay.tar.gz). Để biên dịch báo cáo trên Overleaf hoặc TeX Live, xem [hướng dẫn LaTeX](reports/final_report_original_template/BUILD.md).
 
-## Phụ lục và bằng chứng đầy đủ
+## Dữ liệu và tác giả
 
-[Bảng 14 models](reports/RESULT_TABLES.md) · [Cases](reports/CASE_STUDIES.md) · [Báo cáo kỹ thuật đầy đủ](reports/RESEARCH_REPORT.md) · [Robustness extensions](reports/EXTENSION_RESULTS.md) · [Defense](reports/DEFENSE.md) · [Attributions](docs/ATTRIBUTIONS.md).
+`vi-full-v1` là mã nghiên cứu trong phiên bản phần mềm `v1.0.0`. Mẫu [10.000 bài tự thu qua API](docs/VIWIKI_CORPUS.md) và [100.000 bài chọn từ bản lưu](docs/VIWIKI_100K.md) phục vụ đối chiếu dữ liệu. Các tập bài trong bảng kết quả được chọn riêng bằng mô phỏng.
 
-Bảng chính rút gọn theo vai trò/môn học sau thực nghiệm; toàn bộ kết quả vẫn được giữ. Source code, tests và frozen artifacts không bị xóa khi thu gọn cách trình bày. `docs/PROJECT_PLAN.md` là nguồn scope duy nhất; các protocol cũ tiếp tục ghi đúng lịch sử các lần chạy.
+Nguồn dữ liệu gồm Wikipedia tiếng Việt do cộng đồng biên soạn và Wikimedia Clickstream. [Ghi công](docs/ATTRIBUTIONS.md) · [Bản lưu XML và dữ liệu giai đoạn trước](data/versions/viwiki-v1.0.0/README.md) · [Chỉ mục báo cáo và thí nghiệm cũ](reports/README.md) · [Lịch sử phiên bản](CHANGELOG.md)
+
+**Nhóm thực hiện** · Pham Cong Hoang, Nguyen Hoang Quan, Doan Hai Dang, Nguyen Ba Dat

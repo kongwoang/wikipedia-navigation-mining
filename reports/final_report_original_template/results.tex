@@ -1,0 +1,482 @@
+\chapter{Results}\label{ch:results}
+\section{The three primary comparisons}
+
+Of 21,000 sampled sources, 3,904 had published July labels. On these
+sources, changing the eligibility of destinations had the clearest
+effect. The evidence for using local structure to adjust the ordering
+of a fixed candidate set was weaker.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.99\linewidth]{primary.pdf}
+\caption[Primary contrasts and adjusted intervals]{July paired differences with 98.33\% bootstrap intervals. Positive values favor the proposed change. RQ2 compares the gains in two history groups.}
+\label{fig:primary}
+\end{figure}
+
+\subhead{RQ1. Does local connectivity improve the ranking?}
+Full-graph Count scored 0.7012 and Count+PPR scored 0.6988.
+The estimated change was $-0.0024$, with an adjusted interval of
+$[-0.0093,+0.0042]$. A small benefit remains compatible with these
+data. The interval also includes a loss.
+
+\subhead{RQ2. Does local connectivity help more with sparse history?}
+For sources below 100 training transitions, the score changed from
+0.5786 to 0.5737. For sources with at least 100, it changed from
+0.8180 to 0.8179. Subtracting the changes before rounding gives
+$-0.0049$ with interval $[-0.0193,+0.0088]$. There is no clear
+advantage in the sparse group.
+
+\subhead{RQ3. What does the destination rule cost?}
+At 100,000 BFS pages, changing from closed to open increased the
+mean from 0.3343 to 0.4079. The difference of \key{+0.0736} has an
+adjusted interval of $[+0.0665,+0.0810]$. Every one of the ten starts
+showed a positive mean change, ranging from 0.0688 to 0.0781.
+
+\finding{Only RQ3 met the prespecified criterion for a positive effect.
+The remaining analyses explain where the changes occurred and what
+information each system required.}
+
+\clearpage
+\section{Ranking the same destinations}
+
+We first remove crawler coverage from the comparison. All eight
+methods receive the same 503,674 source--destination candidates
+across the 21,000 evaluation articles. In July, 81.12\% of weighted
+labeled pairs and 79.89\% of weighted traffic were eligible.
+
+\begin{table}[H]
+\caption[Full-graph model comparison]{July results at rank ten. The first three metrics use all 3,904 labeled sources. New-pair recall uses the 1,500 with at least one destination unobserved from that source during training.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & NDCG & Recall & MRR & New-pair recall\\ \midrule
+Uniform & 0.2073 & 0.3420 & 0.2264 & 0.2681\\
+Popularity & 0.2074 & 0.3601 & 0.1975 & 0.2572\\
+Local PPR & 0.1763 & 0.3044 & 0.1828 & 0.2467\\ \midrule
+Count & 0.7012 & 0.6961 & 0.7769 & 0.2311\\
+Count+Pop & 0.6966 & 0.6890 & 0.7717 & 0.2138\\
+Count+PPR & 0.6988 & 0.6921 & 0.7732 & 0.2184\\
+Count+Shuffled & 0.6989 & 0.6952 & 0.7728 & 0.2313\\
+Count+Position & \key{0.7142} & \key{0.7248} & \key{0.7796} & \key{0.3289}\\
+\bottomrule
+\end{tabular*}
+\label{tab:ranking}
+\end{table}
+
+\begingroup\tolerance=1000\spaceskip=.30em plus .31em minus .07em\relax
+The structural prior also faces a more targeted test. Compared with
+Count+Pop, Count+PPR gained 0.0022 NDCG points, with a pointwise
+95\% interval of $[-0.0022,+0.0064]$. The comparison offers little
+evidence for preferring the local walk over a simple traffic prior.\par
+\endgroup
+
+\subhead{Why can Count lose to Uniform on new pairs?}
+A history-based ranking gives priority to every candidate with a
+positive count. Previously unseen pairs must compete for the remaining
+slots. A uniform ordering ignores the advantage of returning traffic,
+so it can recover more novel pairs while losing substantially on overall
+NDCG. In the busiest stratum, Count's MRR is 0.9860 but its new-pair
+recall is only 0.0101. Finding one familiar destination early and
+discovering new ones are very different objectives.
+
+\subhead{How much room remains for ranking?}
+An oracle restricted to static candidates scores 0.8466. Of the 0.2988
+gap between Count and a perfect score, 0.1454 is available to an
+improved ordering and 0.1534 lies outside that candidate set.
+Even an oracle would lose just over half the gap to missing targets.
+The acquisition and extraction choices therefore matter even with
+the complete May graph.
+
+\clearpage
+\section{How history changes the comparison}
+
+\begin{table}[H]
+\caption[July scores by training history]{Design-weighted NDCG@10 within each stratum. The weight column gives the stratum's share of the labeled estimate after correcting for selection.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+History & Labeled & Weight & Count & Count+PPR & Count+Position\\ \midrule
+0 & 139 & 10.91\% & 0.2135 & 0.1937 & 0.2775\\
+1--99 & 940 & 37.87\% & 0.6838 & 0.6832 & 0.6960\\
+100--999 & 1,836 & 42.56\% & 0.8071 & 0.8071 & 0.8104\\
+$\geq 1,000$ & 989 & 8.65\% & 0.8712 & 0.8710 & 0.8713\\
+\bottomrule
+\end{tabular*}
+\label{tab:history}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{history.pdf}
+\caption[Prior effects by history stratum]{Each row corresponds to the same training stratum in Table~\ref{tab:history}. Differences are computed before rounding.}
+\label{fig:history}
+\end{figure}
+
+June validation selected $\tau=1$ for the local walk. At this scale
+the prior mainly orders tied counts. In the July sample, adding PPR
+improved the score on 259 sources and reduced it on 323. The other
+3,322 scores were unchanged to $10^{-12}$. A change in the ranking
+below ten, or among destinations with no published July traffic, can
+leave the metric unchanged.
+
+\subhead{Why weighting matters}
+Count scores 0.7726 if every labeled article in the sample counts
+equally. Correcting for the sampling design yields 0.7012. Giving
+additional weight to evaluation traffic raises the score to 0.8376.
+These summaries respectively describe the observed draw, the
+estimated labeled source population and the sources behind large
+volumes of traffic.
+
+The training data give a reason to expect this difference. Among
+42,238 sources with mapped history, just 423 accounted for 30.58\%
+of recorded transitions. A traffic-weighted average favors the
+sources where pair history is most useful.
+
+\clearpage
+\section{Why link order deserves a separate test}
+
+The position prior uses the first occurrence of each distinct resolved
+target, ranked consecutively in wikitext order. It weights the first
+twice as much as the second and ten times as much as the tenth.
+Shuffling assigns the same weights to targets in a deterministic
+within-source permutation. This control preserves the concentration
+of the prior and its selected mass $\tau=10$.
+
+\begin{table}[H]
+\caption[Position controls and uncertainty]{July differences for Count+Position on identical candidates. Intervals are pointwise 95\% estimates for secondary comparisons.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Comparator & NDCG difference & Interval\\ \midrule
+Count & $+0.0130$ & $[+0.0065,+0.0194]$\\
+Count+Shuffled & $+0.0153$ & $[+0.0092,+0.0217]$\\
+Count+Pop & $+0.0175$ & $[+0.0118,+0.0235]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Which sources account for the gain?}
+In an exploratory breakdown we multiply each stratum's change by
+its share of the weighted labeled sample. The 139 zero-history
+sources contribute $0.1091\times0.0640\approx0.0070$ points.
+The next 940 contribute about 0.0046 points. Together the two strata
+account for \key{89.4\%} of the overall 0.01296-point gain. This
+percentage describes the observed decomposition. Only five sources
+from the zero-history stratum have labels in all five months.
+
+\begin{table}[H]
+\caption[Recall at different display depths]{Pair recall at three depths and mean per-source traffic recall at ten, on the July full graph.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & Recall@5 & Recall@10 & Recall@20 & Traffic@10\\ \midrule
+Count & 0.6238 & 0.6961 & 0.7557 & 0.7180\\
+Count+PPR & 0.6200 & 0.6921 & 0.7507 & 0.7150\\
+Count+Position & 0.6358 & 0.7248 & 0.7748 & 0.7462\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Position helps across the three depths. Its advantage in new-pair
+recall is 9.78 percentage points, compared with a rise of 0.0027 in
+MRR on all labeled sources. This pattern is consistent with improved
+retrieval beyond the first hit. Introductory text can also mention
+especially relevant concepts, so the comparison cannot establish what
+would happen if editors moved the links.
+
+\clearpage
+\section{Which pairs benefit from reranking?}
+
+Adding position improved July NDCG by 0.01296. This leaves two
+possibilities. Position might reorder links with known traffic, or it
+might distinguish links with zero counts. An exploratory audit of the saved
+rankings separates these mechanisms.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,x=1.33cm,y=1cm]
+\foreach \i/\v in {1/80,2/44,3/29,4/23,5/15,6/10,7/0,8/0,9/0,10/0}{
+  \ifnum\i<7 \def\shade{pale}\def\outline{ink}\else
+  \def\shade{lightsea}\def\outline{sea}\fi
+  \node[fill=\shade,draw=\outline!55,text=\outline,minimum width=1.15cm,
+    minimum height=.8cm,rounded corners=2pt] at (\i,0) {\textbf{\v}};
+  \node[text=muted,font=\footnotesize] at (\i,.68) {Rank \i};
+}
+\node[ink] at (3.5,-.85) {Six slots for observed pairs};
+\node[sea] at (8.5,-.85) {Four slots for unseen pairs};
+\end{tikzpicture}
+\caption[Why zero-count ordering matters]{Illustrative top ten with training counts shown in the boxes. When six candidates have positive counts, the remaining four positions depend on how the other candidates are ordered.}
+\end{figure}
+
+Each positive training count is at least ten. The selected position
+prior adds strictly less than ten to any candidate, so it cannot promote
+a zero above a positive count. It can change \emph{which} zeros appear
+in the top ten. Local PPR at $\tau=1$ preserved the full sequence of
+count values across all 503,674 slots, reordering only ties.
+
+\subhead{Separating the gains}
+For each source we divided DCG into terms with $c_{uv}>0$ and terms
+with $c_{uv}=0$. Both use the same full ideal denominator and source
+weights. The components therefore add to NDCG, even for a source
+with only one kind of pair.
+
+\begin{table}[H]
+\caption[Contribution of previously unseen pairs]{Exploratory July change from Count by training pair status. Each component uses all 3,904 labeled sources. Values are rounded independently.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Prior added & Observed pairs & Unseen pairs & Total change\\ \midrule
+Popularity & $+0.00019$ & $-0.00478$ & $-0.00459$\\
+Local PPR & $+0.00004$ & $-0.00244$ & $-0.00240$\\
+Shuffled position & $-0.00001$ & $-0.00232$ & $-0.00232$\\
+Link position & $+0.00026$ & $\mathbf{+0.01269}$ & $+0.01296$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Unseen pairs account for \key{98.0\%} of the net position gain. This
+breakdown classifies individual links. The earlier 89.4\% result
+classifies entire sources by traffic. A busy source can also contain
+links that have never received a published count from that source.
+
+\clearpage
+\section{Where the breadth-first crawl loses score}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.98\linewidth]{decomposition.pdf}
+\caption[Decomposition of the BFS score gap]{July Count at 100,000 pages, averaged across ten starts. The full reference uses the identical source weights.}
+\label{fig:decomp}
+\end{figure}
+
+The initial shortfall is $0.70121-0.33427\approx0.36694$. Relaxing
+the destination requirement recovers 0.07359 points, about one fifth
+of the gap. The remaining \key{79.95\%} corresponds to the 0.29335 points
+lost on unreached sources. This is a share of the score gap. The
+fraction of labeled sources missed is smaller, 44.18\%.
+
+\begin{table}[H]
+\caption[Candidate coverage and ceilings under BFS]{Coverage, achievable ceiling and realized Count score on July labels. Both BFS conditions reach the same 55.82\% of weighted labeled sources.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+System & Pairs covered & Traffic covered & Ceiling & NDCG\\ \midrule
+Closed & 40.65\% & 44.34\% & 0.3939 & 0.3343\\
+Open & 53.39\% & 56.66\% & 0.4836 & 0.4079\\
+Full graph & 81.12\% & 79.89\% & 0.8466 & 0.7012\\
+\bottomrule
+\end{tabular*}
+\label{tab:eligibility}
+\end{table}
+
+The open system's \emph{actual} score exceeds the closed system's
+\emph{oracle} score by about 0.0140. Even a perfect reordering of the
+closed list cannot match Count with the wider list at this budget.
+
+\subhead{What if we also download the missing neighborhoods?}
+For reached, labeled sources only, we kept targets open and compared
+two versions of Count+PPR. Treating unseen rows as empty gave 0.7301.
+Reading all local rows gave 0.7316, a gain of 0.00151. To complete
+neighborhoods for all reached evaluation sources would require a mean
+of 27,757 extra pages, about 326 MB of wikitext per run. Both scores
+condition on successful discovery and therefore exceed some averages
+that penalize missed sources.
+
+\clearpage
+\section{One gain and one failure on real articles}
+
+Across starts, opening the list raised July NDCG for an average of
+939.7 sources per run and lowered it for 79.1. The following examples
+were selected after evaluation to illustrate both mechanisms. They
+use the same BFS run, seed 2601 at 100,000 pages, and the same topic
+area. A dash denotes no published pair count in July.
+
+\begin{table}[H]
+\caption[Two July rankings from the same crawl]{Leading candidates for the two source articles. A blank rank marked by a dash means the closed system excluded that target.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Destination & Train & July & Closed rank & Open rank\\ \midrule
+\multicolumn{5}{@{}l}{\textbf{Source A}\enspace \vi{Cá thái dương}\quad (30 of 32 targets fetched)}\\[3pt]
+\vi{Họ Cá mặt trăng} & 60 & 41 & --- & 1\\
+\vi{Bộ Cá nóc} & 13 & --- & 1 & 2\\ \midrule
+\multicolumn{5}{@{}l}{\textbf{Source B}\enspace \vi{Cá lăng chấm}\quad (11 of 13 targets fetched)}\\[3pt]
+\vi{Chi Cá lăng} & 37 & --- & --- & 1\\
+\vi{Họ Cá lăng} & 11 & 12 & 1 & 2\\
+\bottomrule
+\end{tabular*}
+\label{tab:cases}
+\end{table}
+
+\subhead{Source A. A missing target takes the top spot}
+The source in Figure~\ref{fig:fish} had only one published July
+destination. The closed system fetched 93.75\% of all its targets
+yet scored zero. The source text already contained the missing title.
+Once the index resolved it, the 60 training transitions were enough
+to move it into first place. NDCG rose from 0 to 1.
+
+\subhead{Source B. Historical popularity displaces a hit}
+The closed system put the only July destination first. Opening the list
+brought in a stronger historical competitor with 37 transitions. This
+destination had no published July count. The relevant target fell one
+place, so the score dropped from 1 to $1/\log_2(3)=0.6309$. Both
+lists retained perfect recall at ten. Rank-sensitive evaluation reveals
+a loss that recall alone misses.
+
+\finding{\textbf{Why the examples differ.} Adding a candidate can only
+maintain or increase the best score attainable with perfect information.
+A real ranking uses past counts and can move the next month's best
+destination down. The paired comparison includes both outcomes.}
+
+\clearpage
+\section{How much of Wikipedia must we fetch?}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.99\linewidth]{budget.pdf}
+\caption[Budget curves by crawl policy]{Mean July closed score relative to full-graph Count. Markers denote the seven evaluated budgets. Connecting lines provide a visual guide only.}
+\label{fig:budget}
+\end{figure}
+
+The prior-traffic policy reached 81.97\% of the reference at 50,000
+articles and \key{91.29\% at 100,000}. That checkpoint covers 7.69\%
+of the article catalog. The ratio divides 0.6401 by 0.7012. It
+describes retained ranking quality and cannot be interpreted as the
+probability of predicting the next click correctly.
+
+Among the policies without access to traffic during discovery,
+observed inlinks reached 0.3402 at 50,000 pages, slightly above BFS
+at twice that budget (0.3343). At 100,000, all three remained below
+90\% of the reference. Their first passing checkpoint was 500,000
+pages. No budget was observed between these two checkpoints.
+
+\subhead{Why do the curves converge?}
+At 500,000 pages all four methods reached 98.95\% of weighted labeled
+sources and approximately 0.6925 NDCG. Through 100,000 pages no run
+had needed a restart. At 500,000, runs had already sampled between
+18,122 and 21,607 extra starting IDs as frontiers emptied. The shared
+catalog allows all four policies to enter regions that following the
+original links alone would miss. This limits what the final checkpoint
+says about a live crawler with only a handful of initial URLs.
+
+\clearpage
+\section{Where crawl priority changes the outcome}
+
+\begin{table}[H]
+\caption[Four policies at 100,000 pages]{July results at equal page budgets. Reach is the weighted percentage of labeled sources fetched. Text is the mean uncompressed wikitext size in decimal GB.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Policy & Reach & Closed & Open & Gain & Text (GB)\\ \midrule
+Random frontier & 47.40\% & 0.2045 & 0.3356 & $+0.1311$ & 1.19\\
+Breadth-first & 55.82\% & 0.3343 & 0.4079 & $+0.0736$ & 1.35\\
+Observed inlinks & 79.03\% & 0.5171 & 0.5680 & $+0.0508$ & 1.66\\
+Prior traffic & 89.88\% & 0.6401 & 0.6419 & $+0.0018$ & 1.55\\
+\bottomrule
+\end{tabular*}
+\label{tab:policies100}
+\end{table}
+
+Opening the destination set helps the random-frontier crawler most.
+Its closed lists cover only 22.40\% of weighted July traffic. Opening
+them raises that share to 41.94\%. The traffic-informed crawler
+already covers 76.86\% before opening and 77.87\% afterwards. The
+same eligibility rule has little room to recover traffic there.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{seeds.pdf}
+\caption[Variation over starting sets]{July closed NDCG at 100,000 pages. Dots show individual starts and horizontal lines span their range. These are descriptive ranges.}
+\label{fig:seeds}
+\end{figure}
+
+BFS was especially sensitive to initial pages. Across ten runs its
+closed score spans 0.2704 to 0.3675. The observed-inlinks policy spans 0.5156 to
+0.5189. The gain from opening BFS is much more stable than its
+absolute score because the two systems share exactly the same
+visited pages in each run.
+
+The traffic-informed policy reached 89.88\% of labeled sources yet
+only 21.95\% of all sampled sources after weighting. Its strong result
+reflects concentration on pages with observable activity. It offers
+much less evidence for service on arbitrary articles.
+
+\clearpage
+\section{Do the results persist over time?}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.98\linewidth]{months.pdf}
+\caption[Five months of fixed predictions]{Monthly paired changes with pointwise 95\% intervals. Both priors are compared with Count on the full graph. BFS uses 100,000 pages.}
+\label{fig:months}
+\end{figure}
+
+\begin{table}[H]
+\caption[Monthly ranking quality]{Design-weighted NDCG@10 on that month's labeled sources. The final column is the BFS gain from opening the target list.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Month & Labeled & Count & Count+PPR & Count+Position & BFS gain\\ \midrule
+July & 3,904 & 0.7012 & 0.6988 & 0.7142 & $+0.0736$\\
+August & 3,922 & 0.7096 & 0.6999 & 0.7165 & $+0.0733$\\
+September & 3,793 & 0.7033 & 0.6985 & 0.7156 & $+0.0757$\\
+October & 3,684 & 0.7119 & 0.7091 & 0.7300 & $+0.0764$\\
+November & 3,628 & 0.6916 & 0.6918 & 0.7102 & $+0.0759$\\
+\bottomrule
+\end{tabular*}
+\label{tab:months}
+\end{table}
+
+\begingroup\tolerance=1000\spaceskip=.30em plus .31em minus .07em\relax
+August reproduced the positive BFS difference at $+0.0733$ with
+interval $[+0.0675,+0.0794]$. The local walk scored lower than Count
+in August, with a change of $-0.0097$ and interval
+$[-0.0161,-0.0036]$. The August sparse-minus-rich interaction was
+also negative at $-0.0193$ with interval $[-0.0323,-0.0070]$.
+By November both differences were close to zero.
+Link position had a positive point estimate in all five months.\par
+\endgroup
+
+The first passing budget for each policy also persisted. Prior traffic
+retained 91.29--92.65\% of each month's reference at 100,000 pages.
+This stability is relative. For example, its absolute score was lower
+in November than in October despite the higher November ratio.
+The denominator also changed.
+
+\clearpage
+\section{Following the same articles for five months}
+
+The main monthly comparison includes every source with labels that
+month. It mixes two kinds of change. A given source may become
+harder to predict, and a different set of sources may receive labels.
+To separate these effects descriptively, we re-aggregated the frozen
+scores on the \key{2,916 sources} with labels in every month.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.98\linewidth]{panel.pdf}
+\caption[Fixed and changing sets of sources]{Exploratory comparison with the original design weights. The intermittent group contains the month's labeled sources outside the common panel.}
+\label{fig:panel}
+\end{figure}
+
+The recurring sources' score fell at every step, from 0.8007 to 0.7814.
+Over the same period the aggregate score fell from 0.7012 to 0.6916
+and briefly reached 0.7119 in October. The common group's share of
+labeled design weight rose from 59.96\% in July to 66.93\% in November.
+
+\subhead{A numerical check on the mixture}
+In July, the other 988 labeled sources scored 0.5522. Weighting the
+two groups gives
+\[
+ 0.59955(0.80074)+0.40045(0.55219)\approx0.70121 .
+\]
+In November, the other 712 sources scored only 0.5097. The larger
+weight on the recurring group partly offsets the lower scores in both
+groups. Keeping the July group shares but using November scores
+would yield about 0.6726.
+
+Membership in the common group depends on future observability.
+It heavily favors active sources, including 972 of the 989 July sources
+in the busiest stratum. We use it to interpret the time series only.
+It cannot serve as a prospective selection criterion or establish that
+stale predictions caused the decline.

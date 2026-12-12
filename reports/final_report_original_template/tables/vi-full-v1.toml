@@ -1,0 +1,46 @@
+version = "vi-full-v1"
+snapshot = "2026-05-01"
+train = ["2026-03", "2026-04", "2026-05"]
+validation = "2026-06"
+primary = "2026-07"
+replication = "2026-08"
+horizons = ["2026-09", "2026-10", "2026-11"]
+
+[panels]
+degree = [5, 500]
+lower = [0, 1, 100, 1000]
+names = ["zero", "low", "medium", "high"]
+dev = [4000, 500, 500, 250]
+evaluation = [16000, 2000, 2000, 1000]
+exclude_core = true
+salt = "vi-full-v1:sources"
+
+[ranking]
+tie_seed = 2026
+cutoff = 20
+main_k = 10
+recall_at = [5, 10, 20]
+models = ["uniform", "popularity", "count", "ppr_local", "count_pop", "count_ppr", "count_position", "count_shuffled"]
+prior_mass = [1, 10, 100, 1000]
+ppr_continue = 0.5
+ppr_tolerance = 1e-10
+ppr_max_iter = 1000
+ppr_round = 10
+
+[crawl]
+policies = ["bfs", "random_frontier", "observed_inlinks", "train_popularity"]
+budgets = [1000, 5000, 10000, 25000, 50000, 100000, 500000]
+primary_budget = 100000
+primary_policy = "bfs"
+starts = 20
+seeds = [2601, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2609, 2610]
+reference = 1300130
+threshold = 0.90
+
+[inference]
+metric = "full_ndcg@10"
+weighting = "inverse_stratum_sampling"
+contrasts = ["count_ppr-count", "low_minus_rich_gain", "bfs_open-bfs_closed"]
+bootstrap_draws = 5000
+bootstrap_seed = 962026
+family_alpha = 0.05

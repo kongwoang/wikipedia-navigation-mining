@@ -1,0 +1,57 @@
+{
+  "checkpoints": 280,
+  "core_excluded": 9947,
+  "eligible": 360335,
+  "inputs": {
+    "configs/vi-full-v1.toml": "c483ea23fc6292e58de2c135c4a16eab3b49a7a1e8c65346e977af114cf3c7dd",
+    "data/processed/viwiki-100000/train_monthly.parquet": "b3c0dcd577ebac63edd616f3d9cdd1f113da5a9029972679b09cb77fed83ed1e",
+    "data/processed/viwiki-benchmark-2026/historical_cohort.csv": "4fe426622c3134e9aa0860ca9490a624d46a38c5f3a326e25892d25f5221378c",
+    "data/processed/viwiki-full-20260501/links.parquet": "fd9bb54efc560a5a8940faf5a36aa43b188969a8b79fbf38294098f2b5c6694d",
+    "data/processed/viwiki-full-20260501/pages.parquet": "05a5c6ff03c7d86e76533a356aef1b23fb8dbc5424b9ef085ddb3a7bb0ffcd28",
+    "data/processed/viwiki-full-20260501/sources.parquet": "a72bcc986a70087a318222a3c2abe2bc92ddd2579bbcfe4130dc992f7167d87d",
+    "docs/VIWIKI_FULL_PROTOCOL.md": "978c518f7c209e606a9b152cb3ab13334737310f5094c60c9accb9dd68437cec",
+    "reports/viwiki-2026/expansion/frozen/sources.json": "256c90d2e6aaee8ff1049e0c411b5366bd0ef0dbc63cb177fa081c8045f8f115",
+    "scripts/freeze_vi_full.py": "9152a1b3d4575c408b8fb8f10a7243441aa275f7c388c862665d3538bda51169",
+    "src/wikinav/evaluation.py": "6ad97e6c95d60774e2bc66bf4d87ff2aece6876dc467d5311fe61a3b5ba0cc21",
+    "src/wikinav/ranking.py": "961763066ed876164200c42c377a23cd891c7423d6fdec9ff5a6f7c38b4bcccd",
+    "src/wikinav/sparse_models.py": "f341faeee02d228440993f6da6dfd0cffdb8df1fcbf2624e98d6b349ffdbbb6d"
+  },
+  "outputs": {
+    "sources.csv": "a107cbebe15a0bc7aaa1880fd4f407f93b09cae0c7b704bf791238d21e864ddc",
+    "starts.csv": "aaf9baed719defce56c2594e8ff8d00cbfd233eb2fe5bc65722bb115100d0ded"
+  },
+  "prior_excluded": 800,
+  "scheduled_crawl_runs": 40,
+  "strata": [
+    {
+      "dev": 4000,
+      "evaluation": 16000,
+      "population": 325206,
+      "stratum": "zero"
+    },
+    {
+      "dev": 500,
+      "evaluation": 2000,
+      "population": 20860,
+      "stratum": "low"
+    },
+    {
+      "dev": 500,
+      "evaluation": 2000,
+      "population": 12004,
+      "stratum": "medium"
+    },
+    {
+      "dev": 250,
+      "evaluation": 1000,
+      "population": 2265,
+      "stratum": "high"
+    }
+  ],
+  "train_months": [
+    "2026-03",
+    "2026-04",
+    "2026-05"
+  ],
+  "version": "vi-full-v1"
+}

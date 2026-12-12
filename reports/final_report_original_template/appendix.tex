@@ -1,0 +1,103 @@
+\chapter{Implementation and Reproduction}
+\section{Tuning and computational cost}
+
+Of 5,250 development sources, 977 had June labels. For each combined
+model we chose the smallest mass within $10^{-12}$ of the highest
+design-weighted validation score. The shuffled control reused the
+position setting. No June count entered the subsequent scores.
+
+\begin{table}[H]
+\caption[Validation grid]{June NDCG@10. Six decimal places show the narrow margin between the first two PPR settings.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & $\tau=1$ & $\tau=10$ & $\tau=100$ & $\tau=1,000$\\ \midrule
+Count+Pop & 0.727315 & \key{0.727361} & 0.675288 & 0.426345\\
+Count+PPR & \key{0.729289} & 0.729282 & 0.725000 & 0.585674\\
+Count+Position & 0.745479 & \key{0.745558} & 0.719448 & 0.492944\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The graph's four tables and manifest occupy 64.34 MiB. The article
+index points into a 1.09 GiB compressed XML archive. The simulator
+uses compressed sparse row arrays (46.7 MiB) and ten catalog orders
+(49.6 MiB). An offset pair for each article identifies its contiguous
+range of target IDs, so a visit can expose a row without rescanning
+the edge table.
+
+\begin{table}[H]
+\caption[Runtime and memory]{One local run using existing tables. The simulation wall time includes preparation. Its CPU figure covers traversal loops and its memory figure is per worker.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Step & Wall (s) & CPU (s) & Peak (MiB)\\ \midrule
+Verify graph, prepare arrays and pilot & 7.01 & 11.51 & 905\\
+40 simulations, four workers & 24.46 & 52.97 & 414\\
+Validation grid & 3.67 & 3.95 & 562\\
+Prediction and crawl masks & 34.12 & 34.11 & 650\\
+Scoring and bootstrap & 24.98 & 26.15 & 775\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Prediction took about 1.62 ms per sampled source across models,
+including output preparation. All 21,000 full local solves and 26,777
+additional masked solves met the residual tolerance within 34
+iterations. We reused identical neighborhood masks. Timings exclude
+archive retrieval and network service. Process peaks cannot be summed
+to estimate concurrent machine memory.
+
+\clearpage
+\section{Reproducing and checking the study}
+
+\subhead{Inputs and protocol}
+The project stores the design in \path{configs/vi-full-v1.toml}
+and \path{docs/VIWIKI_FULL_PROTOCOL.md}. The graph construction
+guide is \path{docs/VIWIKI_FULL.md}. The run needs the May snapshot,
+the historical mapping database, the enriched training tables and
+the March--November Clickstream files. The earlier 10,000-page
+\href{https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/data-viwiki-v1.0.0}{data release}
+documents the initial collection. The full benchmark uses additional
+local data.
+
+\subhead{Execution from the project root}
+With the benchmark environment active and inputs in place, verify
+the source lists and run the tests. In a fresh study copy with unused
+output paths, run the three stages in order. The prediction step
+records SHA-256 digests before evaluation reads the future labels.
+
+{\small
+\begin{verbatim}
+export PYTHONPATH=src
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python scripts/freeze_vi_full.py verify
+python -m unittest discover -s tests -p 'test_vi*.py'
+python -m wikinav.full_crawl
+python -m wikinav.full_predict
+python -m wikinav.full_evaluate
+python scripts/verify_vi_full_results.py
+\end{verbatim}
+}
+
+\subhead{Integrity checks}
+The verifier reconstructed all 280 visit prefixes and cross-checked
+151,448 model--source--month scores and 189,310 BFS source--seed--month
+cases against a scalar implementation using the saved rankings. The
+largest absolute discrepancy was $5.56\times10^{-16}$ or less.
+This checks the scoring implementation. It cannot validate the
+unobserved behavior behind the published counts.
+
+\subhead{Reading the archived evidence}
+The project stores aggregate tables under
+\path{reports/viwiki-2026/full-v1/}. The report source includes copies,
+the five monthly score arrays and \path{diagnostics.py}. This script
+rebuilds the exploratory common-panel comparison and stratum
+contributions after checking each monthly digest. It recovers the
+original monthly estimates to within $10^{-12}$. For July,
+\path{pair_audit.py} splits the gain at each rank by the presence of
+training history. The diagnostics verify that these components sum to
+the original score for every labeled source and each of the five
+count-based rankings. The script
+\path{figures.py} draws the statistical charts. The explanatory
+diagrams are embedded directly in the \LaTeX{} source.

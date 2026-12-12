@@ -1,0 +1,5 @@
+month,policy,seed,budget,source_id,source_title,fetched_targets,total_targets,target_title,train_count,july_count,closed_rank,open_rank,closed_ndcg,open_ndcg
+2026-07,bfs,2601,100000,511340,Cá thái dương,30,32,Họ Cá mặt trăng,60,41,,1,0,1
+2026-07,bfs,2601,100000,511340,Cá thái dương,30,32,Bộ Cá nóc,13,,1,2,0,1
+2026-07,bfs,2601,100000,108663,Cá lăng chấm,11,13,Chi Cá lăng,37,,,1,1,0.6309297535714575
+2026-07,bfs,2601,100000,108663,Cá lăng chấm,11,13,Họ Cá lăng,11,12,1,2,1,0.6309297535714575
