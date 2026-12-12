@@ -1,8 +1,16 @@
 # Từ liên kết đến gợi ý bài kế tiếp
 
-[Chương 6 của báo cáo](../../final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Đối chiếu bài giảng](../../../docs/COURSE_ALIGNMENT.md) · [Thiết kế](../../../docs/VIWIKI_COURSE_V2.md) · [Bảng đầy đủ](ranking.csv) · [So sánh ghép cặp](paired.csv)
+[Chương 4–6 của báo cáo](../../final_report_original_template/Wikipedia_Navigation_Original_Template.pdf) · [Đối chiếu bài giảng](../../../docs/COURSE_ALIGNMENT.md) · [Thiết kế](../../../docs/VIWIKI_COURSE_V2.md) · [Bảng đầy đủ](ranking.csv) · [So sánh ghép cặp](paired.csv)
 
 Cùng một liên kết có thể dẫn đến bài nổi tiếng trên toàn Wikipedia, bài gần với chủ đề hiện tại hoặc bài mà nhiều người thực sự chọn. Phân tích này tách ba loại tín hiệu trên cùng 21.000 bài nguồn của nghiên cứu gốc. Giữ mọi đích có nhãn trong mẫu số, kể cả đích không xuất hiện trong tập ứng viên. Tháng 7 có 3.904 nguồn có nhãn.
+
+## Từ công thức đến kết quả
+
+Chương 4 giải thích các thuật toán bằng đồ thị giả lập gồm 8 bài và 18 liên kết. Hình 4.13 so sánh thứ hạng của cùng 5 đích. Trong môi trường thực nghiệm của dự án, chạy lệnh sau từ thư mục gốc để đối chiếu [các hàng số liệu minh họa](../../final_report_original_template/tables/example.tex) với code.
+
+    PYTHONPATH=src .venv/bin/python scripts/verify_method_example.py
+
+Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục 6.12–6.14 so sánh phương pháp trên dữ liệu thật, phân tích trường hợp thiếu lịch sử và kiểm tra độ ổn định qua các tháng. Bảng 6.11 ghi số nguồn tăng, giảm hoặc giữ nguyên NDCG@10 theo từng cặp phương pháp.
 
 ## Khi nào cấu trúc hữu ích?
 

@@ -1,170 +1,8 @@
-\chapter{Link Analysis and Rank Fusion}\label{ch:course}
-\section{How much does the query change authority?}
-
-A page with thousands of incoming links may be a poor next step
-from one particular article. We tested this distinction by taking the
-current article as the query and ranking the same direct destinations
-as in Chapter~\ref{ch:results}. This chapter extends the study after
-the original July--November results were known. All comparisons
-here are exploratory. We kept the source panels, monthly split,
-candidate sets and tie rule fixed.
-
-\subhead{Prestige across the entire edition}
-In-degree counts incoming links. PageRank also accounts for the rank
-and out-degree of each linking page. With probability 0.85 a walk
-follows a uniformly chosen link. A restart or a visit to a dangling
-page redistributes mass uniformly across articles. Each destination
-therefore has the same global score wherever it appears.
-
-\subhead{Hubs and authorities for one query}
-For adjacency matrix $A$, a good hub points to good authorities
-and a good authority receives links from good hubs. Starting with a
-uniform positive vector $a$, HITS alternates
-$h\gets Aa$ and $a\gets A^\top h$, normalizing $a$ to unit length
-after each pair of updates. We stop when the change in $a$ has
-Euclidean norm below $10^{-9}$. We round authority to nine decimal
-places before breaking ties.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[>=Stealth, font=\small,
- dot/.style={draw=ink,fill=pale,circle,minimum size=8mm,inner sep=1pt},
- link/.style={->,thick,draw=ink}]
-\draw[rounded corners=7pt,draw=sea!75,fill=lightsea!30](-.8,-1.14) rectangle (6.45,1.20);
-\node[dot] (a) at (0.1,0) {$a$};
-\node[dot,fill=ink,text=white] (u) at (2.65,0) {$u$};
-\node[dot,draw=sea,fill=lightsea] (v) at (5.50,.62) {$v$};
-\node[dot,draw=sea,fill=lightsea] (w) at (5.50,-.55) {$w$};
-\draw[link] (a) -- (u);
-\draw[link] (u) -- (v);
-\draw[link] (u) -- (w);
-\draw[link] (a) to[bend left=14] (v);
-\node[anchor=west,text width=6.6cm,align=left] at (6.8,0) {Root $W=\{u\}$\\
-Base $S=\{a,u,v,w\}$\\
-Candidates $C(u)=\{v,w\}$};
-\end{tikzpicture}
-\caption[HITS with an article query]{A worked example. Article $a$ contributes to the authority of $v$ even though $u$ has no link to $a$.}
-\end{figure}
-
-We compared HITS on the whole graph with a rooted version using
-the expansion rule from Lecture 05 \cite{course}. Starting at the
-known ID $u$ replaces the text retrieval step. The induced base
-contains $u$, its incoming neighbors and its outgoing neighbors.
-The median base had 16 pages, but the largest had 110,259.
-Even with a limit of 500 direct candidates, reverse links can make
-one query expensive.
-
 \clearpage
-\section{What do paths around an article tell us?}
-
-\subhead{A short return path}
-For a source $u$ we enumerate simple directed cycles through $u$
-of length two or three. Each cycle gives every other member $v$
-a contribution $\exp(-\ell)$, where $\ell$ is its length. We score
-only direct candidates. A link back to $u$ contributes about 0.135,
-while a triangular return path contributes about 0.050. A destination
-on a reciprocal link and three triangles therefore receives about
-0.285. This bounded version of CycleRank \cite{cyclerank} uses
-links alone. Every intermediate page on such a cycle lies in the
-same base used for rooted HITS.
-
-\subhead{Learning from synthetic paths}
-Node2vec \cite{node2vec} represents each page by a vector. After a
-step $t\to v$, the sampler chooses the next neighbor $x$ with
-probability proportional to
-\[
- w_{vx}\,\alpha(t,x),\qquad
- \alpha(t,x)=\begin{cases}
-  1/p & x=t,\\
-  1 & x\ne t\text{ and }x\to t,\\
-  1/q & \text{otherwise}.
- \end{cases}
-\]
-Our directed convention checks the link from $x$ back to $t$.
-With $p=1$ and $q=2$, an outward step receives half the weight
-of an otherwise equal return step. With three equally weighted
-choices, one of each type, their probabilities are 0.4, 0.4 and 0.2.
-The first step uses edge weights alone. The walk stops at a dangling page.
-
-We used one walk per article, up to eight vertices per walk.
-Skip-gram predicted nearby vertices within three positions using
-three negative samples, 32 dimensions and two epochs. Each run
-used a single training worker. We averaged the source--destination
-cosines across seeds 17, 29 and 43. Cosine is symmetric even though
-the observed transitions have direction.
-
-\subhead{Isolating the role of traffic}
-The static walk uses $w_{vx}=1$. The weighted walk uses
-$w_{vx}=c_{vx}+100/d^+(v)$ on the same edges, where $d^+$ is
-out-degree. The added mass keeps every observed hyperlink reachable.
-At a page with no published training counts the two transition rules
-coincide. Other pages can still change its learned representation.
-These walks generate contexts for training. The crawler in Chapter~4
-uses its queue to decide which pages become available.
-
-\clearpage
-\section{Combining evidence and measuring retrieval}
-
-\subhead{From observed counts to Markov probabilities}
-We used the June development panel to tune a first-order Markov
-model. Let $m_u$ be the sum of training counts over candidates and
-let $b_u(v)$ be incoming traffic plus one, normalized over that list.
-For $k$ candidates the score is
-\[
- M_u(v)=\frac{c_{uv}+\mu[(1-\eta)/k+\eta b_u(v)]}{m_u+\mu}.
-\]
-If the denominator vanishes we use $b_u$. We tried
-$\mu\in\{0,10,100,1000\}$ and $\eta\in\{0,0.5,1\}$.
-The 977 labeled June sources selected $\mu=10,\eta=1$.
-The denominator is constant within a query, so this yields exactly
-the Count+Pop ordering from Chapter~4.
-
-\subhead{What survives when only the order is available?}
-Let $Q$ be local PPR normalized over candidates. For a weighted
-sum $\lambda M+(1-\lambda)Q$, we varied $\lambda$ in steps of
-0.25 from zero to one. June selected $\lambda=1$, giving the
-Markov order again. We also tested the three rules below from
-Lecture 04 \cite{course}. Both input lists include all candidates,
-with ranks $r_M$ and $r_Q$ after breaking ties.
+\section{Which signals rank the next article well?}\label{sec:comparison}
 
 \begin{table}[H]
-\caption[Combining two retrieval lists]{The three fixed combinations use identical input scores. Borda rewards consensus, while the reciprocal rule gives early positions greater influence.}
-\centering\small
-\begin{tabularx}{\linewidth}{@{}l l Y@{}}
-\toprule
-Rule & Score for one candidate & Information retained\\
-\midrule
-CombSUM & $M+Q$ & Magnitudes of normalized scores\\
-Borda & $2(k+1)-r_M-r_Q$ & Sum of positional points\\
-Reciprocal & $1/r_M+1/r_Q$ & Inverse positions\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subhead{Binary relevance beside graded relevance}
-Let $D$ contain all destinations with published transitions from
-a source and $h_i$ count hits through position $i$. Precision at ten
-is $h_{10}/10$, recall is $h_{10}/|D|$ and F1 is
-$2h_{10}/(10+|D|)$. Empty slots count as misses. Average precision
-(AP) adds $h_i/i$ at each relevant rank in the full returned list
-and divides by $|D|$. For hits at 1 and 3 with a third target missing,
-AP is $(1+2/3)/3=0.556$. We average each measure across labeled
-sources with the original design weights. MAP denotes mean AP.
-A missing published transition is ambiguous, so precision measures
-agreement with observable labels.
-
-\subhead{Why rank fusion can lose information}
-Suppose Markov places $v$ first with probability 0.9 and $w$ second
-with 0.1. PPR puts $w$ first with 0.51 and $v$ second with 0.49.
-CombSUM favors $v$ by 0.78. Borda and reciprocal scoring both
-produce a tie. Equal rank differences can conceal very different
-amounts of evidence.
-
-\clearpage
-\section{Which signals rank the next article well?}
-
-\begin{table}[H]
-\caption[Retrieval and ranking on the July panel]{July 2026, with 3,904 labeled sources. All measures except MAP use a cutoff of ten. The last column is recall for destinations without a published training count from the same source, on 1,500 eligible sources.}
+\caption[Retrieval and ranking on the July panel]{Exploratory comparison on 3,904 labeled July sources. All measures except MAP use a cutoff of ten. The last column is recall for destinations without a published training count from the same source, on 1,500 eligible sources.}
 \centering\small
 \setlength{\tabcolsep}{4.4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -197,14 +35,67 @@ Count+Position & \key{.7142} & \key{.2527} & \key{.7248} & \key{.3115} & \key{.6
 \caption[Changes under matched inputs]{First method minus second. Lines show individual 95\% percentile intervals from 5,000 paired resamples within traffic strata. These exploratory intervals have no family-wise adjustment.}
 \end{figure}
 
-Rooting HITS improved 2,570 sources and hurt 139. Weighting walks
-by clicks helped 2,562 and hurt 583. Even so, weighted node2vec
-trailed Markov by 0.2774. The best result on previously unobserved
+Rooted HITS gained 0.1707 over global HITS. Weighted node2vec
+gained 0.1456 over static walks, yet trailed Markov by 0.2774. The best result on previously unobserved
 pairs came from short cycles. Recovering these pairs and ranking
 all transitions favor different signals.
 
 \clearpage
-\section{Where short cycles help and where they fail}
+\subsection{Do average differences affect most queries?}
+
+An average change can come from many small movements or a few
+large ones. To see how often scores move, we pair each July score
+with the score of a reference method on the same source. A tie
+means the absolute change in NDCG@10 is at most $10^{-12}$.
+The two underlying lists can still differ, for example when they
+reorder only destinations with no published gains.
+
+\begin{table}[H]\centering\small
+\caption[Paired gains, losses and ties in July]{First rule minus reference on 3,904 sources. Counts are unweighted. Intervals apply to the design-weighted mean difference and are individually calibrated at 95\%.}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrl@{}}
+\toprule
+First rule & Reference & Gains & Losses & Ties & Interval\\ \midrule
+PageRank & In-degree & 471 & 579 & 2,854 & $[-.0044,-.0002]$\\
+Rooted HITS & Global HITS & 2,570 & 139 & 1,195 & $[+.1624,+.1790]$\\
+Short cycles & Local PPR & 3,057 & 275 & 572 & $[+.2563,+.2788]$\\
+Weighted walks & Static walks & 2,562 & 583 & 759 & $[+.1351,+.1557]$\\
+Weighted walks & Markov & 224 & 3,050 & 630 & $[-.2913,-.2635]$\\
+\midrule
+Markov & Count & 286 & 343 & 3,275 & $[-.0097,+.0006]$\\
+CombSUM & Markov & 322 & 1,329 & 2,253 & $[-.0111,-.0068]$\\
+Borda & Markov & 111 & 3,286 & 507 & $[-.3751,-.3500]$\\
+Reciprocal & Markov & 89 & 3,267 & 548 & $[-.2017,-.1883]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Where graph scope matters}
+PageRank and in-degree tied on 73.1\% of sources. Switching from
+global to rooted HITS improved 65.8\% of sources. Both HITS methods
+use the same authority update. Their difference lies in which pages
+cast votes. The comparison isolates the effect of restricting the base
+under this particular expansion rule. It leaves open whether a smaller
+sample of parents would achieve similar gains.
+
+\subhead{What click weighting recovers}
+Weighting walks helped on 2,562 sources relative to static walks.
+Against Markov, only 224 benefited. In the weighted sampler, clicks
+affect simulated contexts alongside many other edges. A query's
+original click proportions can be lost during sampling or cosine
+scoring. The experiment measures the combined effect of these steps.
+
+\subhead{When the fusion rule matters}
+Markov and Count tied on 83.9\% of sources. Borda and reciprocal
+fusion each lost to Markov on more than 3,200 sources. These rules
+give PPR an equal positional vote even when Markov strongly favors
+one destination. The selected mixture assigned all its
+weight to Markov in June and reproduced its July score on every
+source. Here the fixed 50--50 mixture also lost to Markov, by 0.0089
+points. Its ranking is identical to CombSUM.
+
+\clearpage
+\section{Where short cycles help and where they fail}\label{sec:cyclecases}
 
 \begin{figure}[H]
 \centering
@@ -242,7 +133,7 @@ illustrate how the rules work. A policy switching between rules
 according to traffic needs evaluation on fresh data.
 
 \clearpage
-\section{Stability, cost and the crawl boundary}
+\section{Stability, cost and the crawl boundary}\label{sec:stability}
 
 \begin{table}[H]
 \caption[Additional methods over five months]{Design-weighted NDCG@10 with all direct candidates available. Node2vec uses the mean of three cosine scores before ranking.}

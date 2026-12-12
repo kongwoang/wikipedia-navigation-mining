@@ -10,6 +10,8 @@
 \usepackage{graphicx}
 \usepackage[justification=centering,font=small]{caption}
 \usepackage{float}
+\usepackage[chapter]{algorithm}
+\usepackage{algpseudocode}
 \usepackage{tikz}
 \definecolor{ink}{HTML}{184863}
 \definecolor{sea}{HTML}{147569}
@@ -56,8 +58,30 @@
 \newcommand{\finding}[1]{\par #1\par}
 \newcommand{\key}[1]{\textbf{#1}}
 
+\input{tables/example}
+\newenvironment{procedurebox}[1]{%
+  \begin{algorithm}[H]\small\caption{#1}\begin{algorithmic}[1]}{%
+  \end{algorithmic}\end{algorithm}}
+\newcommand{\toytable}[2]{%
+  \begin{table}[H]\centering\small
+  \caption{#1}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
+  \toprule
+  Rule & A & B & C & D & E & Order\\ \midrule
+  #2
+  \bottomrule
+  \end{tabular*}\end{table}}
+\tikzset{
+  page/.style={draw=ink,fill=pale,circle,minimum size=8mm,inner sep=1pt,thick},
+  rootpage/.style={page,fill=ink,text=white},
+  focuspage/.style={page,fill=lightsea,draw=sea},
+  flow/.style={->,>=Stealth,thick,ink},
+  focusflow/.style={flow,sea,very thick}
+}
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{center}
@@ -86,6 +110,7 @@
 \end{titlepage}
 
 \pagenumbering{roman}
+\hypersetup{pageanchor=true}
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
@@ -132,28 +157,27 @@ and on what the ranking system requires from each destination.
 coverage, personalized PageRank, next-article ranking.
 
 \begingroup
-\fontsize{10pt}{11.2pt}\selectfont
 \setlength{\parskip}{0pt}
-\makeatletter
-% Fit the expanded list of sections at the original contents font size.
-\patchcmd{\l@chapter}{\vskip 1.0em}{\vskip 3pt}{}{}
-\makeatother
 \tableofcontents
-\endgroup
 \clearpage
-\begingroup
 \listoffigures
 \clearpage
-\let\clearpage\relax
-\fontsize{10.5pt}{12pt}\selectfont
-\setlength{\parskip}{0pt}
+\begingroup
+\fontsize{11.5pt}{13.6pt}\selectfont
 \listoftables
+\endgroup
+\clearpage
+\let\clearpage\relax
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Algorithms}
+\listofalgorithms
 \chapter*{List of Abbreviations}
 \addcontentsline{toc}{chapter}{List of Abbreviations}
 \begin{tabular}{@{}ll@{}}
 API & Application programming interface\\
 BFS & Breadth-first search\\
 CI & Confidence interval\\
+CSR & Compressed sparse row\\
 DCG & Discounted cumulative gain\\
 HITS & Hyperlink-Induced Topic Search\\
 HTML & HyperText Markup Language\\
@@ -163,6 +187,7 @@ MRR & Mean reciprocal rank\\
 NDCG & Normalized discounted cumulative gain\\
 PPR & Personalized PageRank\\
 RQ & Research question\\
+SGNS & Skip-gram with negative sampling\\
 XML & Extensible Markup Language\\
 \end{tabular}
 \endgroup
@@ -172,6 +197,7 @@ XML & Extensible Markup Language\\
 \input{literature}
 \input{data}
 \input{methods}
+\input{experiments}
 \input{results}
 \input{course}
 \input{discussion}

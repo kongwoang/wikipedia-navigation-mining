@@ -4,7 +4,7 @@ The report combines vi-full-v1 and the exploratory IT4868E comparison. It uses t
 
 ## Compile the report
 
-Use pdfLaTeX with a full TeX Live installation, including the T5 Vietnamese fonts, newpx, extreport, TikZ and xurl. The tested distribution was TeX Live 2026. In Overleaf select main.tex and pdfLaTeX. Locally run the following command three times, allowing the cross-references and lists to settle.
+Use pdfLaTeX with a full TeX Live installation, including the T5 Vietnamese fonts, newpx, extreport, TikZ, algorithm, algpseudocode and xurl. The tested distribution was TeX Live 2026. In Overleaf select main.tex and pdfLaTeX. Locally run the following command three times, allowing the cross-references and lists to settle.
 
     pdflatex -interaction=nonstopmode -halt-on-error -jobname=Wikipedia_Navigation_Original_Template main.tex
 
@@ -17,7 +17,7 @@ Use Python 3.11 or newer with NumPy and Matplotlib. The tested versions were Num
     python diagnostics.py
     python figures.py
 
-The first command checks the SHA-256 digests for the two sample lists, six evaluation tables and five monthly score files. It also checks the monthly estimates, group contributions and the per-source decomposition for July. It writes panel.csv, contributions.csv and pair_breakdown.csv in tables. The second command regenerates twelve vector charts. The other seven diagrams are native TikZ in the chapter files. Recompile after changing the figures.
+The first command checks the SHA-256 digests for the two sample lists, six evaluation tables and five monthly score files. It also checks the monthly estimates, group contributions and the per-source decomposition for July. It writes panel.csv, contributions.csv and pair_breakdown.csv in tables. The second command regenerates twelve vector charts. The other nineteen figures are typeset in the chapter files with TikZ and LaTeX. Recompile after changing the figures.
 
 | Evidence in tables/ | Interpretation |
 |---|---|
@@ -32,7 +32,7 @@ The first command checks the SHA-256 digests for the two sample lists, six evalu
 | pair_components.csv, pair_breakdown.csv | July source-level contributions and weighted changes by training pair status |
 | contributions.csv, panel.csv | Exploratory history contributions and time-series sensitivity |
 
-The archived NPZ arrays contain article IDs and scores. There are no individual reading sessions. Statistical results use full-precision source data before rounding. Text tables in the TeX chapters are typeset explicitly. When changing the underlying experiment, refresh the corresponding text and tables too.
+The archived NPZ arrays contain article IDs and scores. There are no individual reading sessions. Statistical results use full-precision source data before rounding. Empirical tables in the TeX chapters are typeset explicitly. The worked example uses generated LaTeX rows. When changing the underlying experiment, refresh the corresponding text and tables too.
 
 ## Recompute from the full project
 
@@ -44,6 +44,16 @@ The optional extraction below runs only from the full project root, using the be
 
 The source archive contains the resulting components, so this extraction is optional when rebuilding the document.
 
-## Chapter 6
+## Worked example in Chapters 4 and 5
+
+The eight articles and future observations are synthetic. The source archive includes tables/example.tex, which supplies the adjacency matrix, PageRank trace, scores, rank map, crawl orders and retrieval measures. No study data are needed to compile these pages.
+
+For a numerical check, run the following command from the **full project root** in the study environment with the checked Gensim build described in Appendix A.3.
+
+    PYTHONPATH=src .venv/bin/python scripts/verify_method_example.py
+
+The script reruns the project functions and compares the generated rows with the bundled file. It also solves the random-walk systems directly, checks the rooted HITS vector by singular value decomposition and enumerates the short cycles independently. Use the --write flag only when intentionally updating the example. If the graph changes, review the explanatory diagrams and calculations as well.
+
+## Exploratory results in Sections 6.12–6.14
 
 The course tables live in tables/course/. The ranking table includes separate embedding seeds and identical rankings from different scoring rules. The two figures course_effects.pdf and course_history.pdf use paired.csv and ranking.csv. The case identifiers and ranks are in cases.csv. Run the commands in Appendix A.3 from a separate copy of the full project to retrain. To replay fixed predictions, see reports/viwiki-2026/course-v2/README.md in the project.

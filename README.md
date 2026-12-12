@@ -12,6 +12,8 @@ Khi người đọc đang ở một bài Wikipedia, ta nên xếp những liên 
 
 [Đối chiếu slide với code](docs/COURSE_ALIGNMENT.md) · [Thực nghiệm và cách chạy lại](reports/viwiki-2026/course-v2/README.md) · [Bảng điểm năm tháng](reports/viwiki-2026/course-v2/ranking.csv)
 
+Chương 4 (trang 12–35) dùng một đồ thị minh họa gồm tám bài để giải thích công thức, mã giả, chi phí và cách cài đặt từng thuật toán. [Script kiểm chứng](scripts/verify_method_example.py) tạo các hàng số liệu cho ví dụ. Hình 4.13 ở trang 32 tổng hợp thứ hạng của năm đích theo 15 quy tắc. Chương 5 trình bày cách chọn tham số, đánh giá và ước lượng độ bất định.
+
 Chương 6 so sánh PageRank, HITS, PPR, Node2Vec, CycleRank, Markov và các cách kết hợp thứ hạng trên cùng tập đích. Tháng 7, HITS theo bài nguồn đạt 0,2661 so với 0,0954 của HITS toàn cục. Count + vị trí dẫn đầu trên toàn mẫu với 0,7142. Trong 139 nguồn có nhãn nhưng thiếu lịch sử, CycleRank đạt 0,4221 so với 0,2775 của Count + vị trí. Phần bổ sung dùng lại những tháng đã phân tích nên có tính khám phá. Bản phát hành v1.0.0 vẫn giữ báo cáo ban đầu.
 
 ## 100.000 bài có đủ không?

@@ -1,284 +1,1177 @@
-\chapter{Methods}
-\section{From counts to a ranked list}
+\chapter{Methodology}\label{ch:methods}
+\section{Problem Formulation}\label{sec:task}
 
-For a source $u$, the candidate set $C(u)=\{v:(u,v)\in E\}$ contains
-all its direct targets. Let $c_{uv}$ be the mapped March--May count
-on a pair and $b_v=\sum_x c_{xv}$ the total arriving at $v$ from any
-source. A first-order Markov model uses the current article as its
-state. Conditional on a recorded move to a candidate and a positive
-denominator, its empirical transition probability is
-\[
- \widehat{p}(v\mid u)=\frac{c_{uv}}{\sum_{x\in C(u)} c_{ux}} .
-\]
-The denominator is constant for a given source, so sorting the counts
-gives the same ranking. With all counts zero, the probability is
-undefined. We still return a deterministic list.
-
-\subhead{Adding information when observations are scarce}
-A prior $q_u$ distributes one unit of weight over the candidates. A
-combined model ranks by $s(u,v)=c_{uv}+\tau q_u(v)$. The scalar
-$\tau$ controls how many extra counts to distribute. For example, if
-two links have 20 and 19 clicks and their prior weights are 0.2 and
-0.8, setting $\tau=1$ leaves the first ahead (20.2 versus 19.8).
-At $\tau=10$, the second leads (22 versus 27).
-
-\begin{table}[H]
-\caption[Eight scoring rules]{Scores before tie breaking. Here $r_v$ is the first-occurrence rank and each proportional prior sums to one.}
-\small
-\begin{tabularx}{\linewidth}{@{}p{3.75cm}Yp{4.65cm}@{}}
-\toprule
-Model & Score or prior & Information used\\ \midrule
-Uniform & Same score for all & Tie rule only\\
-Popularity & $b_v$ & Global traffic\\
-Local PPR & $q_u^{\mathrm{walk}}(v)$ & Links among neighbors\\
-Count & $c_{uv}$ & Local traffic\\ \midrule
-Count+Pop & $q_u(v)\propto b_v+1$ & Incoming traffic prior\\
-Count+PPR & $q_u=q_u^{\mathrm{walk}}$ & Local structure prior\\
-Count+Position & $q_u(v)\propto 1/r_v$ & Wikitext order\\
-Count+Shuffled & Permuted position weights & Within-source control\\
-\bottomrule
-\end{tabularx}
-\label{tab:models}
-\end{table}
-
-Every model orders equal scores by a common hash of seed 2026, source
-ID and target ID. This prevents the storage order of the graph from
-giving the Count baseline a hidden position signal.
-
-\clearpage
-\section{Personalized PageRank on one neighborhood}
-
-The local graph contains $u$, its direct targets, and all directed edges
-between those vertices. It has at most 501 vertices. We normalize each
-nonempty adjacency row to a uniform distribution over its outgoing
-neighbors in this graph. An empty row returns all probability to $u$.
-Writing this matrix as $P_u$ and the unit vector at the source as $e_u$,
-we solve
-\[
- p_u=\tfrac12 e_u+\tfrac12 P_u^\top p_u,
- \qquad q_u^{\mathrm{walk}}(v)=
- \frac{p_u(v)}{\sum_{x\in C(u)}p_u(x)}.
-\]
-At each step the walker restarts with probability one half. This
-emphasizes short paths from $u$. We normalize over destinations after
-the walk, since the source itself cannot be recommended.
+A reader is on article $u$. Which of its links should we show first?
+An answer requires three decisions. A crawler reveals the source,
+a candidate rule admits destinations, and a scoring function orders
+the admissible links. We can change one decision while keeping the
+other two fixed.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth,font=\small,
- vertex/.style={circle,draw=ink,thick,minimum size=9mm,fill=pale},
- edge/.style={->,thick,ink}]
-\node[vertex] (u) at (0,0) {$u$};
-\node[vertex] (a) at (3,1.1) {$A$};
-\node[vertex,draw=sea,fill=lightsea] (b) at (3,-1.1) {$B$};
-\draw[edge] (u)--(a);
-\draw[edge] (u)--(b);
-\draw[edge,sea] (a)--(b);
-\draw[edge,dashed] (b) to[bend left=35] node[below,font=\footnotesize]{empty row} (u);
-\node[align=left,text width=8.1cm,anchor=west] at (5,0) {
-$A$ receives $p_u(u)/4$ from $u$.\\[5pt]
-$B$ receives $p_u(u)/4$ directly and\\
-$p_u(A)/2$ through $A$.\\[6pt]
-\textcolor{sea}{\textbf{Target weights}\quad $q(A)=0.4,\ q(B)=0.6$}};
+\begin{tikzpicture}[font=\small,box/.style={draw=ink!55,fill=pale,rounded corners=3pt,text width=3.9cm,minimum height=1.5cm,align=center}]
+\node[box] (c) at (0,0) {\textbf{Fetch}\\Read the row of $u$};
+\node[box,draw=sea,fill=lightsea] (e) at (5.3,0) {\textbf{Admit}\\Form $C_S(u)$};
+\node[box] (r) at (10.6,0) {\textbf{Rank}\\Sort by $s(u,v)$};
+\draw[flow] (c)--(e);
+\draw[flow] (e)--(r);
+\node[text=muted,below=3mm of c] {Budget and policy};
+\node[text=muted,below=3mm of e] {Title index or page copy};
+\node[text=muted,below=3mm of r] {Links and past counts};
 \end{tikzpicture}
-\caption[A worked local random walk]{Illustrative graph. The dashed return handles a vertex with no outgoing edge. The restart common to every vertex is omitted for clarity.}
+\caption[Decisions in a navigation system]{The three decisions that produce a ranked list. Only evaluation uses the future destinations.}
+\end{figure}
+
+\subhead{A directed graph and a separate count table}
+Write $G=(V,E)$ for the May snapshot, $n=|V|$ and $m=|E|$.
+The binary matrix $A$ has $A_{uv}=1$ if $u$ links to $v$.
+Its row sum $d^+(u)$ counts choices and its column sum $d^-(v)$
+counts distinct referring pages. We remove self-links and keep the
+first occurrence of a repeated link. The direct candidate set is
+$C(u)=\{v:A_{uv}=1\}$, with size $k=d^+(u)$.
+
+Let $c_{uv}$ be the published March--May transition count after
+mapping titles. A zero means we have no published count for this
+pair. A positive count can occur outside $E$ because the graph and
+the observations have different coverage. We keep these observations
+when aggregating incoming traffic $b_v=\sum_x c_{xv}$. Local count
+models use only $m_u=\sum_{v\in C(u)}c_{uv}$.
+
+\subhead{Output and cost convention}
+For a fetched set $S$, a missed source returns an empty list. Otherwise
+$C_S(u)$ is either $C(u)$ or $C(u)\cap S$. We compute scores for the
+common full set before applying an eligibility mask. Unless stated
+otherwise, costs below exclude a shared $O(k\log k)$ final sort and
+$O(k)$ storage for a complete ordering. Keeping all ranks lets us
+filter destinations before truncating the answer.
+
+\clearpage
+\subsection{One graph for every method}\label{sec:toy}
+
+Consider eight synthetic articles in ID order $U,A,B,C,D,E,F,G$,
+numbered 0 through 7. From $U$ the system can recommend exactly
+five destinations. The example separates three kinds of evidence.
+$C$ has the largest count from $U$, $B$ has the most incoming links,
+and $E$ receives the most incoming traffic.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[rootpage] (u) at (0,0) {U};
+\foreach \v/\y/\c in {A/2.4/18,B/1.2/0,C/0/22,D/-1.2/0,E/-2.4/0}{
+  \node[focuspage] (\v) at (3.8,\y) {\v};
+  \draw[flow] (u)--node[pos=.65,fill=white,inner sep=1.6pt]{\c} (\v);
+}
+\node[anchor=west] at (5,0) {
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Page & Outgoing links (count) & $d^-$ & $b_v$\\ \midrule
+U & A(18), B(0), C(22), D(0), E(0) & 3 & 12\\
+A & U(12), B(60), F(0) & 2 & 55\\
+B & U(0), C(0) & 4 & 75\\
+C & B(0), E(0) & 2 & 22\\
+D & B(15), F(0) & 2 & 0\\
+E & None & 3 & 80\\
+F & E(80) & 2 & 0\\
+G & U(0), A(37), D(0) & 0 & 0\\
+\bottomrule
+\end{tabular}};
+\end{tikzpicture}
+\caption[Eight articles and their directed links]{The query row and all 18 directed edges. The order within each row is the first occurrence in the source. Parentheses give synthetic training counts.}
+\label{fig:toy}
+\end{figure}
+
+\subhead{Reading the same graph in two directions}
+The row of $B$ gives its outgoing neighbors $\{U,C\}$. Reading down
+the column of $B$ gives $\{U,A,C,D\}$. For a vector $z$, $(Az)_B$
+adds $z_U+z_C$, whereas $(A^\top z)_B$ adds $z_U+z_A+z_C+z_D$.
+This distinction determines the direction of propagation in PageRank
+and the two updates in HITS.
+
+For the real graph we store rows in compressed sparse row (CSR)
+format. Two consecutive offsets locate one row.
+For this graph they are $(0,5,8,10,12,14,14,15,18)$. The repeated 14
+encodes the empty row of $E$. A transpose index exposes incoming
+neighbors. Each index needs $O(n+m)$ space.
+
+\subhead{How to read the examples}
+In every score table, the order runs from best to worst. For example,
+CADEB places $C$ first and $B$ fifth. The project script
+\path{scripts/verify_method_example.py} runs the graph and ranking
+routines on these inputs and generates the table rows. The example
+illustrates computation only. Chapter~\ref{ch:results} reports the
+measurements on Vietnamese Wikipedia.
+
+\clearpage
+\subsection{From arrows to entries of the adjacency matrix}
+
+An edge and a click answer different questions. In the graph below,
+$G\to U$ exists even though its training count is zero. A
+two-headed line denotes a pair of directed edges. Crossings without
+a circle are separate links.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+ crossing/.style={preaction={draw=white,line width=4pt,-}},
+ both/.style={<->,very thick,sea}]
+\node[rootpage] (U) at (-2,2.05) {U};
+\node[page] (A) at (-2,-2.05) {A};
+\node[focuspage] (B) at (1,0) {B};
+\node[page] (C) at (2.6,2.05) {C};
+\node[page] (D) at (-1,0) {D};
+\node[page] (E) at (5.8,0) {E};
+\node[page] (F) at (2.6,-2.05) {F};
+\node[page] (G) at (-5.2,0) {G};
+\foreach \from/\dest in {G/U,G/A,G/D,U/D,U/C,D/B,D/F,A/F,F/E,C/E}
+  \draw[flow] (\from)--(\dest);
+\draw[flow] (U) to[out=21,in=97,looseness=.85] (E);
+\draw[flow,crossing] (A)--(B);
+\draw[both,crossing] (U)--(A);
+\draw[both] (U)--(B);
+\draw[both] (B)--(C);
+\end{tikzpicture}
+\caption[Directed example graph]{All eight vertices and 18 directed edges. Green edges point both ways.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\newcommand{\edgecell}{\colorbox{lightsea}{\makebox[1.2em]{\color{sea}\bfseries 1}}}
+\setlength{\tabcolsep}{6pt}\setlength{\fboxsep}{1pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}c|cccccccc@{}}
+ & U & A & B & C & D & E & F & G\\ \hline
+\toyAdjacency
+\end{tabular}
+\caption[Adjacency matrix of the running example]{Read across a row to follow links and down a column to find parents. Row $E$ and column $G$ are empty for different reasons.}
+\end{figure}
+
+\subhead{What a second multiplication counts}
+The entry $(A^2)_{UB}=\sum_x A_{Ux}A_{xB}=3$ counts paths of
+exactly two steps from $U$ to $B$. Their intermediate articles are
+$A,C,D$. The direct edge $U\to B$ contributes nothing to this
+entry. Multiplication by $A_{BU}=1$ closes each path into a
+triangle through the query. This observation underlies the bounded
+cycle computation in Section~\ref{sec:cycle}.
+
+\clearpage
+\section{Markov Chain and Behavioral Models}\label{sec:markov}
+
+A first-order Markov chain assumes that the distribution of the next
+state depends on the current article alone,
+\[
+ \Pr(X_{t+1}=v\mid X_t=u,\ldots,X_0)
+   =\Pr(X_{t+1}=v\mid X_t=u)=P_{uv}.
+\]
+Clickstream gives monthly pair counts. It cannot tell us whether the
+same reader arrived at $u$ from a particular earlier page. The model
+therefore describes one observed step among eligible links.
+
+\subhead{Why ranking by Count is a probability model}
+For $m_u>0$, maximize the conditional multinomial log likelihood
+$\sum_{v\in C(u)}c_{uv}\log P_{uv}$ subject to $\sum_v P_{uv}=1$
+and $P_{uv}\geq 0$. For each positive count the Lagrange equation is
+$c_{uv}/P_{uv}=\lambda$. Summing yields $\lambda=m_u$. Zero-count
+cells receive zero mass at the maximum. Hence
+\[
+ \widehat P_{uv}=c_{uv}/m_u,\qquad
+ \widehat P_{U,\cdot}=(0.45,0,0.55,0,0).
+\]
+Division by 40 preserves order. At $m_u=0$ there is no unique
+estimate. Count then returns the common tie order.
+
+\begin{procedurebox}{Rank a common candidate set by observed behavior}
+\Require Source $u$, ordered links $C(u)$, pair counts $c$, incoming totals $b$
+\ForAll{$v\in C(u)$}
+    \State $s_v\gets c_{uv}$ for Count, $b_v$ for Popularity, or $0$ for Uniform
+    \State $t_v\gets\mathrm{SHA256}(\mathrm{JSON}([2026,\mathrm{str}(u),\mathrm{str}(v)]))$
+\EndFor
+\State \Return candidates sorted by increasing $(-s_v,t_v,\mathrm{str}(v))$
+\end{procedurebox}
+
+\toytable{Behavioral baselines on the five links of $U$.}{\toyUniform\toyPop\toyCount}
+
+The common hash avoids rewarding early links when counts tie.
+The implementation in \path{ranking.py} uses compact UTF-8 JSON.
+Uniform is a deterministic control. Popularity ignores where a reader
+started. In \path{full_predict.py}, totals can be prepared in one pass
+over $L$ mapped training pairs using $O(L+n)$ time and $O(n)$
+space. With indexed counts, each rule scores one row in $O(k)$
+time and $O(k)$ space.
+
+\clearpage
+\subsection{Backing off when a row is sparse}
+
+Count gives $B,D,E$ the same score even though $E$ has 80 recorded
+visits from $F$. To make that evidence usable, allocate $\mu$
+additional observations according to a prior. First smooth the
+incoming counts by one so that a destination such as $D$ can receive
+positive probability. Then mix with a uniform distribution,
+\[
+ b_u^+(v)=\frac{b_v+1}{\sum_{x\in C(u)}(b_x+1)},\qquad
+ \pi_u(v)=\frac{1-\eta}{k}+\eta b_u^+(v).
+\]
+For $m_u+\mu>0$ the backoff estimate is
+\[
+ M_u(v)=\frac{c_{uv}+\mu\pi_u(v)}{m_u+\mu}.
+\]
+With positive history this is a convex combination of the empirical
+row and the prior. The prior's share $\mu/(m_u+\mu)$ shrinks as
+evidence accumulates. At $\mu=10$ it falls from $1/2$ after ten
+events to $1/101$ after a thousand.
+
+\begin{procedurebox}{Estimate one Markov row with popularity backoff}
+\Require Nonempty $C(u)$, counts $c$, totals $b$, $\mu\geq0$, $0\leq\eta\leq1$
+\State $m_u\gets\sum_{v\in C(u)} c_{uv}$,\quad $Z\gets\sum_{v\in C(u)}(b_v+1)$
+\State $b_u^+\gets(b+1)/Z$ restricted to the candidates
+\If{$m_u+\mu=0$}
+   \State \Return $b_u^+$
+\EndIf
+\State \Return $(c_{u,\cdot}+\mu((1-\eta)/k+\eta b_u^+))/(m_u+\mu)$ on $C(u)$
+\end{procedurebox}
+
+\subhead{What changes for the query article?}
+June selected $\mu=10$ and $\eta=1$. For $U$ the prior numerator
+is $(56,76,23,1,81)$ and the sum is 237. Thus $E$ receives
+$(0+10\cdot81/237)/50=0.06835$. The prior accounts for one fifth
+of the final distribution.
+
+\toytable{The smoothed row and the effect of dropping its common denominator.}{\toyMarkov\toyPlusPop}
+
+The two rows give identical orders for every query under these
+settings. We use the fallback in \path{course_predict.py} even if
+both $m_u$ and $\mu$ vanish. The two passes over candidates cost
+$O(k)$ time and $O(k)$ space including the output.
+
+\clearpage
+\section{PageRank and Personalized PageRank}\label{sec:pr}
+
+In-degree gives every referring page one vote. PageRank asks how often
+a random surfer would arrive at a page \cite{pagerank,course}. A page
+with many links divides its influence among them. The sole link from
+$F$ transfers all its following probability to $E$, whereas $U$ divides
+its share five ways.
+
+\subsection{A stationary distribution with restarts}
+Let $P_{ij}=A_{ij}/d^+(i)$ for a nonempty row and zero otherwise.
+Let $z_i$ indicate an empty row. The restart vector $r$ is nonnegative
+and sums to one. For a column vector $x$ of probability masses,
+one step with continuation probability $\alpha$ is
+\[
+ T(x)=\alpha P^\top x+
+  \underbrace{(1-\alpha+\alpha z^\top x)}_{\text{restart and dangling mass}}r .
+\]
+Each nonempty row returns its full following mass through links. A
+dangling page returns that share through $r$. Consequently
+$\mathbf{1}^\top T(x)=1$. Global PageRank sets $r=\mathbf{1}/n$
+and $\alpha=0.85$. The second term gives every vertex positive mass.
+
+\begin{procedurebox}{Power iteration for global PageRank}
+\Require Directed CSR matrix $A$ with $n$ rows
+\State $x\gets\mathbf{1}/n$, \quad $d_i\gets\sum_j A_{ij}$, \quad $\alpha\gets0.85$
+\For{$t=1,\dots,500$}
+   \State $f_i\gets x_i/\max(1,d_i)$ for all $i$
+   \State $\beta\gets(1-\alpha+\alpha\sum_{i:d_i=0}x_i)/n$
+   \State $y\gets\alpha A^\top f+\beta\mathbf{1}$
+   \If{$\|y-x\|_1<10^{-11}$}
+      \State \Return $y$
+   \EndIf
+   \State $x\gets y$
+\EndFor
+\State Report nonconvergence
+\end{procedurebox}
+
+\subhead{Why the iteration settles}
+Filling each empty row with $r^\top$ gives a stochastic matrix.
+Its transpose cannot increase an $L_1$ distance. Therefore
+$\|T(x)-T(y)\|_1\leq\alpha\|x-y\|_1$. For $\alpha<1$ the fixed
+point is unique. By summing the geometric tail, the distance from
+$x$ to this fixed point is at most $\|T(x)-x\|_1/(1-\alpha)$.
+This bound also applies to the local walk below.
+
+\clearpage
+\subsection{Why the page with fewer inlinks can win}
+
+Initially every article has mass $1/8$. Three pages point to $E$.
+At the first step their combined contribution before damping is
+$(1/5+1/2+1)/8=0.2125$. The common amount added to each page is
+$\beta=(0.15+0.85/8)/8=0.03203125$ because $E$ itself is dangling.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \v/\y/\s in {U/1.55/0.0250,C/0/0.0625,F/-1.55/0.1250}{
+ \node[page] (\v) at (0,\y) {\v};
+}
+\node[focuspage] (e) at (5,0) {E};
+\foreach \v/\s in {U/0.0250,C/0.0625,F/0.1250}
+ \draw[flow] (\v)--node[midway,fill=white,inner sep=2pt]{$\s$}(e);
+\draw[flow,dashed,sea] (e)--node[above]{redistribute} (8,0);
+\node[anchor=west,text width=5.4cm,align=left] at (8.1,0)
+ {All eight pages receive\\$0.85\,x_E/8$ each\\from the empty row,\\plus $0.15/8$ from restart.};
+\end{tikzpicture}
+\caption[Mass reaching a dangling page]{First-step link contributions to $E$ before damping. The dashed arrow accounts for its own mass in the same update.}
+\end{figure}
+
+Hence $x^{(1)}_E=0.85(0.2125)+\beta=0.21265625$.
+For $B$, the four referring pages split their mass among five, three,
+two and two links. The result is $x^{(1)}_B=0.194948$.
+Table~\ref{tab:prtrace} shows how these values stabilize.
+
+\begin{table}[H]\centering\small
+\caption[Convergence on the example graph]{Global PageRank. All eight coordinates sum to one before rounding.}
+\label{tab:prtrace}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Step & U & A & B & C & D & E & F & G\\ \midrule
+\toyTraceZero\toyTraceOne\toyTraceTwo\toyTraceFinal
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\toytable{Two global scores projected onto the links of $U$.}{\toyIn\toyPR}
+
+In \path{course_graph.py} the reverse index supplies in-degrees in
+$O(n+m)$ preparation time. Each PageRank iteration makes a sparse
+matrix--vector product. Over $T$ iterations this costs $O(T(n+m))$
+time and $O(n+m)$ storage. The full run took 92 iterations. We
+reuse the resulting scores for all sources, paying $O(k)$ to read a
+row of candidate values.
+
+\clearpage
+\subsection{Restarting at the current article}
+
+Personalized PageRank (PPR) concentrates restarts near the query
+\cite{ppr}. Our variant also changes the graph. First form the induced
+subgraph on $W_u=\{u\}\cup C(u)$. Remove edges leaving $W_u$,
+renormalize every surviving row, and send dangling mass to $u$.
+With $\alpha=1/2$ and $r=e_u$, solve $x=T(x)$. The source
+cannot recommend itself, so use the conditional probability
+\[
+ Q_u(v)=x_v/\sum_{w\in C(u)}x_w,\quad v\in C(u).
+\]
+
+\begin{procedurebox}{Compute a local PPR prior from a source row}
+\Require Source $u$ with at least one target, available outgoing rows
+\State $W\gets\{u\}\cup C(u)$,\quad $x\gets e_u$
+\State Keep only edges within $W$. Treat unavailable rows as empty.
+\State Form row probabilities $P$ and empty-row indicators $z$ on $W$
+\For{$t=0,\dots,1000$}
+   \State $y\gets (P^\top x+(1+z^\top x)e_u)/2$
+   \If{$\|y-x\|_1\leq10^{-10}$}
+      \State \Return $\mathrm{round}(x_{C(u)}/(1-x_u),10)$
+   \EndIf
+   \State $x\gets y$
+\EndFor
+\State Report nonconvergence
+\end{procedurebox}
+
+\subhead{Following two steps from $U$}
+The local graph excludes $F$ and $G$. The row of $A$ now divides
+its mass between $U$ and $B$, and the only surviving link from $D$
+goes to $B$. Starting at $U$ gives
+\[
+ x^{(1)}=(.5,.1,.1,.1,.1,.1),\qquad
+ x^{(2)}=(.60,.05,.15,.075,.05,.075).
+\]
+For example, $B$ receives
+$\tfrac12(.5/5+.1/2+.1/2+.1)=.15$ from $U,A,C,D$.
+After 23 updates $x_U=0.58651$ and $x_B=0.12512$. Removing the
+source gives $Q_U(B)=0.30260$.
+
+\toytable{Changing graph scope, continuation and restart together.}{\toyPR\toyPPR}
+
+The new winner is $B$. Three choices changed simultaneously, so
+this comparison alone cannot isolate the effect of personalization.
+
+\clearpage
+\subsection{What fetching one more page reveals}
+
+An open system knows all five titles after fetching $U$. It still
+lacks their outgoing rows. This distinction lets us vary the amount of
+structural evidence while keeping the candidates fixed.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\foreach \offset/\heading in {0/Only U fetched,7.6/U and D fetched}{
+ \begin{scope}[xshift=\offset cm]
+ \node[font=\bfseries] at (2.6,2.05) {\heading};
+ \node[rootpage] (u) at (.5,0) {U};
+ \foreach \v/\x/\y in {A/2/1.25,B/4.4/.7,C/2/-1.25,D/4.4/-.7,E/3.2/0}{
+   \node[page] (\v) at (\x,\y) {\v};
+   \draw[flow] (u)--(\v);
+ }
+ \ifdim\offset cm>0cm
+  \node[focuspage] at (D) {D};
+  \draw[focusflow] (D)--(B);
+  \node[text=sea] at (2.6,-2.1) {$Q(B)=3/11$};
+ \else
+  \node[text=muted] at (2.6,-2.1) {$Q(B)=1/5$};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption[Observing one more link row]{Both queries admit the same five destinations. In the right panel, the newly visible link $D\to B$ survives the local restriction. The link $D\to F$ leaves the neighborhood.}
 \label{fig:ppr}
 \end{figure}
 
-If the crawler has yet to fetch $A$, it may know both targets but
-miss $A\rightarrow B$. Treating the missing row as empty changes the
-weights to 0.5 and 0.5. This is the structural information that fetching
-a target can add even when the target is already eligible.
+With only $U$ fetched, all five destinations return their mass to
+$U$. Symmetry gives each a conditional share of $1/5$. After reading
+$D$, four destinations still receive only the direct amount
+$a=x_U/10$. The fifth, $B$, receives $a+x_D/2=1.5a$.
+The new normalizer is $5.5a$, so $Q(B)=3/11$ and every other share
+is $2/11$. With all local rows available, $Q(B)$ rises to 0.3026.
 
-We iterate until the $L_1$ equation residual is at most $10^{-10}$
-and require convergence within 1,000 iterations. We round target
-weights to ten decimal places to reduce numerical tie breaking.
-The model represents local connectivity. Edges leading outside this
-neighborhood play no part in the walk.
+\subhead{From local rows to a sparse solve}
+For any vertex set $W$, write $n_W=|W|$, $m_W$ for its internal
+edges and $L_W=\sum_{v\in W}d^+(v)$ for the row entries inspected
+when all rows are available. A small induced graph may still require
+reading a large number of external links. In \path{full_predict.py}
+a dictionary maps global to local IDs. Constructing the induced
+matrix takes expected $O(n_W+L_W)$ time. Then
+\path{sparse_models.py} uses $O(T(n_W+m_W))$ time and
+$O(n_W+m_W+T)$ space including its residual trace.
+
+Here $n_W\leq501$ by the panel's degree rule. In the masked
+experiment we reuse the solution for repeated availability patterns.
+The comparison measures a local prior's dependence on fetched rows.
+The main open-versus-closed comparison uses Count, whose target
+scores need no outgoing rows from those targets.
 
 \clearpage
-\section{Which pages does a crawler discover?}
+\section{HITS}\label{sec:hits}
+\subsection{Separating pages that recommend from pages they endorse}
 
-The simulator reveals an article's outgoing list only when the crawler
-fetches that article. A \emph{frontier} stores discovered IDs awaiting
-a visit. The budget counts distinct fetched articles, including initial
-pages and restarts. A shared catalog provides article IDs, names and
-redirects. Every crawler sees the same index.
+An overview article can point to many useful resources. Conversely,
+a specialist article can receive links from many such overviews.
+Hyperlink-Induced Topic Search (HITS) assigns each page two scores,
+a hub score $h$ for linking and an authority score $a$ for being linked
+\cite{hits,course}. On a chosen graph with adjacency $B$, the updates
+are
+\[
+ h^{(t+1)}=Ba^{(t)},\qquad
+ \widetilde a^{(t+1)}=B^\top h^{(t+1)},\qquad
+ a^{(t+1)}=\frac{\widetilde a^{(t+1)}}{\|\widetilde a^{(t+1)}\|_2}.
+\]
+A hub accumulates the authorities it cites. Each cited page then
+receives that hub's entire value. HITS does not divide that value
+by the number of outgoing links.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\foreach \id/\y/\h in {U/1.8/5,A/.6/3,C/-.6/2,D/-1.8/2}{
+ \node[page] (\id) at (2,\y) {\id};
+ \node[anchor=east] at (1.4,\y) {$h_{\id}=\h$};
+}
+\node[focuspage] (b) at (6.1,0) {B};
+\foreach \id in {U,A,C,D}{\draw[flow] (\id)--(b);}
+\node[anchor=west,align=left] at (7.1,0) {\textbf{First authority update}\\[5pt]
+$\widetilde a_B=5+3+2+2=12$\\[5pt]
+$\widetilde a_E=5+2+1=8$\\[5pt]
+\textcolor{muted}{Before common normalization}};
+\end{tikzpicture}
+\caption[Hub contributions to an authority]{On the eight-page graph, starting from ones makes each first hub score its out-degree. All four hubs linking to $B$ contribute.}
+\end{figure}
+
+\subhead{Why two sparse products suffice}
+Substitution gives $\widetilde a=B^\top B a$. Entry $(i,j)$ of the
+product counts pages citing both $i$ and $j$. Repeated multiplication
+amplifies the leading eigenspace. If the leading singular value is
+simple and the initial vector has a nonzero projection, the normalized
+direction approaches the leading right singular vector. Equal leading
+values can make the result depend on initialization.
+
+In ID order, starting from ones gives the first unnormalized authority
+vector $(8,8,12,7,8,8,5,0)$. The implementation starts from
+$\mathbf{1}/\sqrt{8}$. This scales every coordinate equally and leaves
+the normalized result unchanged. Applying $B$ and $B^\top$ in
+sequence avoids storing a potentially dense co-citation matrix.
+
+\clearpage
+\subsection{How the query changes the base set}
+
+In Lecture 05 the query supplies a root set that expands through
+incoming and outgoing links \cite{course}. In navigation the current
+article already supplies the root $\{u\}$. For rooted HITS we use
+$W=\{u\}\cup C(u)\cup\{x:x\to u\}$. Global HITS uses $W=V$.
+Both return authority only for $C(u)$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\draw[rounded corners=5pt,draw=sea,fill=lightsea!55](-.7,-1.35) rectangle (10.2,1.35);
+\node[focuspage] (g) at (0,0) {G};
+\node[rootpage] (u) at (2.6,0) {U};
+\draw[flow] (g)--(u);
+\node[draw=ink,rounded corners,fill=white,align=center,minimum height=1.55cm,text width=4cm] (c) at (7.35,0)
+ {$A,\ B,\ C,\ D,\ E$\\[3pt]Direct candidates};
+\draw[flow] (u)--node[above]{five links}(c);
+\node[page] (f) at (13,0) {F};
+\draw[flow,dashed] (c.east)--node[above] {$A,D$} (f);
+\node[above=2mm of g] {Parent};
+\node[above=2mm of u] {Root};
+\node[below=2mm of f] {Outside};
+\node[below,text=sea] at (4.75,-1.45) {Seven-page base for rooted HITS};
+\end{tikzpicture}
+\caption[Expanding a single HITS root]{Membership view. $G$ links to $U$ and joins the base. $F$ is two steps away and has no link to $U$. All edges inside the base enter the calculation.}
+\end{figure}
+
+\begin{procedurebox}{Compute global or rooted HITS authority}
+\Require Vertex set $W$, internal edges $B=A[W,W]$, candidate IDs $C(u)$
+\State $a\gets\mathbf{1}/\sqrt{|W|}$
+\For{$t=1,\dots,2000$}
+   \State $h\gets Ba$, \quad $y\gets B^\top h$
+   \If{$\|y\|_2=0$} \State \Return zeros on $C(u)$ \EndIf
+   \State $y\gets y/\|y\|_2$
+   \If{$\|y-a\|_2<10^{-9}$} \State \Return $\mathrm{round}(y_{C(u)},9)$ \EndIf
+   \State $a\gets y$
+\EndFor
+\State Report nonconvergence
+\end{procedurebox}
+
+Removing $F$ reduces the first hub scores of $A$ and $D$ by one
+each. The first raw authority of $B$ falls from 12 to 10. The first
+raw value of $E$ drops from 8 to 7 when its parent $F$ disappears.
+After 21 rooted iterations, $A$ and $D$ both outrank $E$.
+
+\toytable{Authority scores. Each vector is normalized on its own base.}{\toyGlobal\toyRoot}
+
+\clearpage
+\subsection{The cost of a reverse neighborhood}
+
+For a source with five outgoing links, local PPR always has six
+vertices. Rooted HITS can grow far beyond six. A page may receive
+many incoming links while offering few outgoing ones. The chosen
+base controls both the evidence available to a ranker and its cost.
+
+\begin{table}[H]\centering\small
+\caption[Which pages enter the computation?]{Graph scopes for $U$. All four systems return scores for the same five destinations.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
+\toprule
+Method & Vertices & Edges & Includes $G$ & Includes $F$\\ \midrule
+Global PageRank & 8 & 18 & Yes & Yes\\
+Local PPR & 6 & 12 & No & No\\
+Global HITS & 8 & 18 & Yes & Yes\\
+Rooted HITS & 7 & 15 & Yes & No\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{What the implementation actually scans}
+The $U$ base for rooted HITS retains 15 edges. To build it,
+\path{course_graph.py} inspects 17 row entries before rejecting the
+two edges to $F$. The other missing edge, $F\to E$, lies in a row
+that the algorithm never reads. Filtering a subgraph can therefore
+be more expensive than counting its internal links suggests.
+
+For global HITS, $T$ iterations take $O(T(n+m))$ time and
+$O(n+m)$ space. For rooted HITS, let $b=1+d^+(u)+d^-(u)$
+count ID occurrences before deduplication. Sorting and merging
+these IDs costs $O(b\log b)$. Row extraction and sparse iteration give
+\[
+ O\bigl(b\log b+L_W+T(n_W+m_W)\bigr)
+ \quad\text{time per source.}
+\]
+A shared reverse index costs $O(n+m)$ space. A reusable array of
+$n$ integers maps global IDs to local offsets. The temporary row
+copy, masked edge lists and current vectors take $O(n_W+L_W)$
+additional space. Only touched entries of the mapping need resetting.
+
+\subhead{How large are the queries on Wikipedia?}
+Across 21,000 sources the median base contained 16 pages. The
+largest contained 110,259, and the maximum iteration count was
+607. These two maxima need not come from the same source.
+The cap of 500 outgoing neighbors protects the PPR solve. It places
+no comparable upper bound on the incoming neighborhood of HITS.
+For this reason a service estimating capacity should examine large
+queries alongside the median.
+
+\clearpage
+\section{CycleRank}\label{sec:cycle}
+\subsection{Evidence from a path that returns to the source}
+
+An article can share a short, directed loop with the current page.
+CycleRank uses such returns as evidence of query-specific relevance
+\cite{cyclerank}. We restrict the search to simple cycles of two or
+three edges through $u$. Each distinct cycle $\gamma$ gives every
+other member the same credit,
+\[
+ s_{\rm cyc}(u,v)=
+ \sum_{\substack{\gamma\ni u,v\\|\gamma|\in\{2,3\}}}
+   e^{-|\gamma|},\qquad v\in C(u).
+\]
+The return link $v\to u$ makes a two-edge cycle worth $e^{-2}$
+or 0.13534. One triangle contributes $e^{-3}$ or 0.04979. A single
+return pair therefore outweighs two triangles but falls short of three.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\node[rootpage] (a) at (0,0) {U};
+\node[focuspage] (b) at (3,0) {A};
+\draw[flow] (a) to[bend left=32] (b);
+\draw[focusflow] (b) to[bend left=32] (a);
+\node[align=center] at (1.5,-2.1) {\textbf{Two edges}\\$A$ receives $e^{-2}$};
+\draw[ink!30] (5,-2.3)--(5,1.7);
+\node[rootpage] (u) at (6.5,-.4) {U};
+\node[focuspage] (d) at (9.45,1.25) {D};
+\node[focuspage] (v) at (12.4,-.4) {B};
+\draw[flow] (u)--(d);
+\draw[flow] (d)--(v);
+\draw[focusflow] (v)--(u);
+\node[align=center] at (9.45,-2.1) {\textbf{Three edges}\\$D$ and $B$ each receive $e^{-3}$};
+\end{tikzpicture}
+\caption[Two sources of cycle credit]{The final green edge returns to $U$. The score includes both intermediate vertices of a triangle when both are candidates.}
+\end{figure}
+
+\subhead{Counting the paths by hand}
+There are two reciprocal pairs, $U\to A\to U$ and $U\to B\to U$.
+The three triangles all return through $B$,
+\[
+ U\to A\to B\to U,\quad U\to C\to B\to U,\quad
+ U\to D\to B\to U.
+\]
+Thus $B$ receives $e^{-2}+3e^{-3}=0.28470$ while $A$ receives
+$e^{-2}+e^{-3}=0.18512$. Article $E$ receives no credit because
+it has no outgoing edge. It led the global PageRank ranking.
+
+\toytable{Short return paths on the same graph.}{\toyCycles}
+
+\clearpage
+\subsection{Finding every short cycle in one edge scan}
+
+Let $D=C(u)$ and $R=\{w:w\to u\}$. For any triangle
+$u\to v\to w\to u$, the first intermediate vertex belongs to $D$
+and the second belongs to $R$. Conversely, an edge $v\to w$
+with these memberships completes a triangle. The absence of
+self-links guarantees distinct vertices. Each middle edge identifies
+one rooted directed triangle, so the rule counts it exactly once.
+
+\begin{procedurebox}{Score two- and three-edge cycles through a fixed root}
+\Require Direct set $D$, parent set $R$, induced edges on $W=\{u\}\cup D\cup R$
+\State Initialize integer counts $t_x\gets 0$ for all $x\in W$
+\ForAll{internal directed edges $(v,w)$}
+    \If{$v\in D$ and $w\in R$}
+       \State $t_v\gets t_v+1$, \quad $t_w\gets t_w+1$
+    \EndIf
+\EndFor
+\ForAll{$v\in D$}
+    \State $s_v\gets e^{-2}\mathbf{1}[v\in R]+e^{-3}t_v$
+\EndFor
+\State \Return $s$ on $D$
+\end{procedurebox}
+
+\begin{table}[H]\centering\small
+\caption[Middle-edge tests on the example]{With $R=\{A,B,G\}$, the test needs only two membership checks per edge.}
+\begin{tabularx}{\linewidth}{@{}lllY@{}}
+\toprule
+Edge & Tail in $D$ & Head in $R$ & Consequence\\ \midrule
+$D\to B$ & Yes & Yes & Adds one triangle to $D$ and $B$\\
+$B\to C$ & Yes & No & $C$ has no edge to $U$\\
+$G\to A$ & No & Yes & $U$ has no edge to $G$\\
+$C\to E$ & Yes & No & $E$ ends the walk\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subhead{Cost and limits of the shortcut}
+The implementation reuses the base extracted for HITS. Boolean
+membership arrays and two indexed counts in \path{course_graph.py}
+cost $O(n_W+m_W)$ extra time and space, including the edge mask.
+A standalone implementation must also pay for base construction
+and reverse indexing. On the frozen panel the scan identified 78,846
+rooted return pairs and 785,067 rooted triangles. A cycle seen from
+two roots contributes to both queries.
+
+The shortcut relies on the length bound. A longer path can leave
+$W$ before returning. A useful one-way link also receives zero if
+it belongs to no short cycle. Section~\ref{sec:cyclecases} examines
+a success and a failure on actual Vietnamese titles.
+
+\clearpage
+\section{Node2Vec and Weighted Node2Vec}\label{sec:n2v}
+\subsection{Turning hyperlinks into training sequences}
+
+Two pages can occur in similar neighborhoods even when their direct
+traffic is sparse. Node2Vec samples paths, learns a vector for each
+page from nearby occurrences, and compares vectors at query time
+\cite{node2vec,course}. The paths are generated by a model. A
+Clickstream row contains no multi-page reading sequence.
+
+Suppose the latest step was $t\to v$. A candidate $x$ for the next
+step must satisfy $v\to x$. The implementation uses
+\[
+ \Pr(x\mid t,v)=\frac{w_{vx}\,\alpha_{p,q}(t,x)}
+ {\sum_{y\in C(v)} w_{vy}\,\alpha_{p,q}(t,y)},\qquad
+ \alpha_{p,q}(t,x)=
+ \begin{cases}
+ 1/p & x=t,\\
+ 1 & x\ne t\ \text{and}\ x\to t,\\
+ 1/q & \text{otherwise}.
+ \end{cases}
+\]
+The walk is second order because the preceding page affects the
+next draw. The directed test looks for $x\to t$. Reversing that edge
+can change the distribution. At the first step there is no predecessor,
+so the sampler uses $w$ alone.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\node[rootpage] (u) at (0,0) {U};
+\node[page] (a) at (3.5,0) {A};
+\draw[flow] (u) to[bend left=24] node[above] {last step} (a);
+\draw[focusflow] (a) to[bend left=26] node[below] {return} (u);
+\node[focuspage] (b) at (6.75,1.15) {B};
+\node[focuspage] (f) at (6.75,-1.15) {F};
+\draw[focusflow] (a)--(b);
+\draw[focusflow] (a)--(f);
+\node[anchor=west] at (7.55,1.15) {$B\to U$ exists \quad weight $1$};
+\node[anchor=west] at (7.55,0) {$U$ is previous \quad weight $1/p$};
+\node[anchor=west] at (7.55,-1.15) {$F\to U$ absent \quad weight $1/q$};
+\end{tikzpicture}
+\caption[Three possible steps after a visit to A]{The previous page is $U$. Green arrows show the next choices. The right column lists bias factors before normalization.}
+\end{figure}
+
+\subhead{The effect of the two parameters}
+With $w=1$, $p=1$ and $q=2$, the weights for $(U,B,F)$ after
+$U\to A$ are $(1,1,1/2)$. Dividing by $5/2$ gives $(.4,.4,.2)$.
+Increasing $p$ to two while holding $q$ fixed would give
+$(.25,.50,.25)$. The return becomes less likely and both alternatives
+gain probability. These effects depend on which edges exist. At
+$F$, even a strong bias cannot create an alternative to $E$.
+
+\clearpage
+\subsection{Adding click weights without removing hyperlinks}
+
+A weighted walk changes the proposal on an existing edge to
+$w_{vx}=c_{vx}+\rho/d^+(v)$, with $\rho=100$. Summing over
+outgoing links gives $m_v+\rho$. Before applying the second-order
+bias this allocates fraction $\rho/(m_v+\rho)$ to uniform exploration.
+If $m_v=0$ the static and weighted transition distributions agree for
+the same previous vertex.
+
+\begin{table}[H]\centering\small
+\caption[Reweighting transitions from A]{The same step $U\to A$ under both sampling rules. Multiply each proposal weight by the bias and divide by the sum of the products.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Next & $c_{Ax}$ & $w_{Ax}$ & Bias & Product & Static prob. & Weighted prob.\\
+\midrule
+U & 12 & 45.333 & 1 & 45.333 & .4000 & .2918\\
+B & 60 & 93.333 & 1 & 93.333 & .4000 & .6009\\
+F & 0 & 33.333 & .5 & 16.667 & .2000 & .1073\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{procedurebox}{Sample a directed Node2Vec walk, static or weighted}
+\Require Start $s$, maximum length $\ell$, proposal weights $w$, biases $p,q>0$
+\State $P\gets[s]$, \quad $M\gets\max(1,1/p,1/q)$
+\While{$|P|<\ell$ and the last page $v$ has an outgoing link}
+    \Repeat
+       \State Draw $x$ from row $v$ with probability proportional to $w_{vx}$
+       \State $a\gets1$ if $|P|=1$, otherwise $\alpha_{p,q}(P[|P|-1],x)/M$ using one-based indices
+       \State Set $r\gets 0$ on the first step, otherwise draw $r$ uniformly from $[0,1)$
+    \Until{$r<a$}
+    \State Append $x$ to $P$
+\EndWhile
+\State \Return $P$
+\end{procedurebox}
+
+\subhead{Why rejection sampling works}
+After the first step, the chance of proposing and accepting $x$ on
+one attempt is proportional to $w_{vx}\alpha_{p,q}(t,x)/M$.
+Conditioning on acceptance cancels the common bound $M$. Here
+the configured biases give acceptance of at least $1/2$, so the expected number of trials is at
+most two. The code batches active walks and skips the acceptance
+draw on the first step. Each walk stops at a dangling article.
+
+In \path{course_walks.py} static proposals index a CSR row directly.
+For weighted proposals a cumulative array stores the row ID plus
+the cumulative probability. Binary search locates the sampled edge.
+This avoids a separate distribution for every ordered pair of states.
+
+With maximum out-degree $\Delta$, at most $n(\ell-1)$ accepted
+steps and the stated biases, an upper bound on expected walk time
+is $O(n\ell(1+\Delta))$ for static proposals and
+$O(n\ell(1+\Delta+\log m))$ for weighted ones after preprocessing.
+The $\Delta$ term bounds the reverse-edge membership test.
+
+\clearpage
+\subsection{What skip-gram learns from one walk}
+
+With seed 17, the static walk beginning at $U$ is $U,B,U,B,C,E$.
+A window radius of three makes the third token adjacent in the training
+objective to all five other positions. Repeated tokens supply repeated
+examples. A singleton walk at $E$ creates no context pairs, though
+$E$ still occurs in paths from other starts.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\foreach \v/\i in {U/1,B/2,U/3,B/4,C/5,E/6}{
+ \node[page] (p\i) at (2.1*\i,0) {\v};
+ \node[text=muted] at (2.1*\i,-.8) {\i};
+}
+\node[rootpage] at (p3) {U};
+\foreach \j in {1,2,4,5,6}{
+ \draw[flow,sea] (p3.north) to[out=90,in=90,looseness=.68] (p\j.north);
+}
+\node[anchor=north] at (6.3,-1.15) {\textbf{Center at position 3}};
+\end{tikzpicture}
+\caption[Skip-gram contexts within a walk]{A context window on one sampled path. Both occurrences of $B$ contribute a positive pair with $U$. Arrows denote training pairs.}
+\end{figure}
+
+\subhead{From a prediction objective to a practical update}
+Let $z_i$ be an input vector and $o_j$ a separate output vector.
+A softmax model would assign probability proportional to
+$\exp(o_j^\top z_i)$ over the vocabulary. Its normalizer sums over
+1,300,130 articles per example. Skip-gram with negative sampling
+(SGNS) uses a binary discrimination objective \cite{sgns}.
+For a positive pair $(i,j)$ and $K$ sampled noise tokens $n_l$,
+maximize
+\[
+ J=\log\sigma(o_j^\top z_i)
+       +\sum_{l=1}^K\log\sigma(-o_{n_l}^\top z_i),\qquad
+ \sigma(a)=\frac{1}{1+e^{-a}}.
+\]
+For one term with label $y$ and dot product $a$, the derivative
+with respect to $a$ is $y-\sigma(a)$. If the $U,B$ score is zero,
+the positive example gives $+0.5$. A noise example at zero gives
+$-0.5$. With three noise samples and all four scores zero, the initial
+objective is $4\log(1/2)\approx-2.773$.
+
+A noise token is a draw used for optimization. It has no observed
+negative click label. In particular, an article can be a noise token
+in one update and occur naturally in a later window. The model learns
+which pages share sampled contexts.
+
+\clearpage
+\subsection{From learned vectors to five scores}
+
+For each seed $s$, we compare input vectors by cosine similarity.
+We use the mean of the three cosines,
+\[
+ s_{\rm emb}(u,v)=\frac{1}{3}\sum_{s\in\{17,29,43\}}
+ \frac{z_{u,s}^\top z_{v,s}}{\|z_{u,s}\|_2\|z_{v,s}\|_2}.
+\]
+This combines scalar predictions even if the learned coordinate axes
+differ across runs. Cosine is symmetric. The directed walk affects
+training, but the final pair score alone cannot encode direction.
+
+\begin{procedurebox}{Train one embedding ensemble and score the candidate pairs}
+\Require Graph $G$, choice of static or weighted proposals, query rows
+\ForAll{seeds $s\in\{17,29,43\}$}
+    \State Start one walk at every article in a seeded permutation, up to eight vertices
+    \State Build a vocabulary of all IDs and initialize 32-dimensional vectors
+    \For{two epochs over the same walks}
+        \State For each window pair within radius three, update SGNS with three negatives
+    \EndFor
+    \State Normalize input vectors and record the dot product for each requested pair
+\EndFor
+\State \Return the mean dot product per pair
+\end{procedurebox}
+
+\toytable{Cosines on eight articles. The last column ranks each row separately.}{
+\toyStaticOne\toyStaticTwo\toyStaticThree\toyStatic
+\midrule
+\toyWeightedOne\toyWeightedTwo\toyWeightedThree\toyWeighted}
+
+On the tiny static corpus, the leading page changes from $A$ to $E$
+to $D$. For $D$, $(-.2275+.1524+.2588)/3\approx.0612$.
+The small corpus illustrates seed variation. Its winning article has
+no bearing on which model performs best on Wikipedia.
+
+\subhead{Training cost}
+Let $N$ be walk tokens, $w$ the radius, $d$ the dimension, $K$ the
+negative count, $e$ the epochs and $P$ the scored pairs. Training
+and scoring per seed cost $O(eNw(K+1)d+Pd)$ time. Storage is
+$O(n+m+n\ell+nd+P)$ with a padded path matrix of length $\ell$.
+A static proposal costs $O(1)$ and a weighted one $O(\log m)$,
+plus the cost of testing the reverse edge on later steps. Each run uses one worker, a fixed window and no frequent-token subsampling.
+
+\clearpage
+\section{Hybrid Models and Rank Fusion}\label{sec:fusion}
+\subsection{Adding a prior to the observed counts}
+
+When click history is sparse, many candidates share the same count.
+A prior can separate those ties. It can also overturn evidence when
+its weight is large. The original study combines the count with a
+probability vector $\pi$ on the same destinations,
+\[
+ s_\tau(u,v)=c_{uv}+\tau\pi_u(v).
+\]
+Dividing by $m_u+\tau$ would convert the result into a probability
+without changing the order. We use incoming traffic $b_u^+$, local
+PPR $Q_u$, or first-occurrence position. For position $j=1,\ldots,k$,
+the prior is $\pi_j=(1/j)/H_k$, where $H_k=\sum_{i=1}^k1/i$.
+
+\begin{procedurebox}{Combine counts with a prior or its shuffled control}
+\Require Source $u$, ordered candidates, prior type, fixed mass $\tau$
+\State Compute $b_u^+$, $Q_u$ or $(1,1/2,\ldots,1/k)/H_k$ as requested
+\If{using the position control}
+   \State Sort target IDs by a separate seeded hash for this source
+   \State Assign the same decreasing position weights in that hash order
+\EndIf
+\State \Return $c_{uv}+\tau\pi_u(v)$ for every $v\in C(u)$
+\end{procedurebox}
+
+At $U$, $H_5=137/60$. The position weights are
+$(60,30,20,15,12)/137$. Adding ten units gives $A$ a bonus of
+$600/137=4.380$ and $C$ a bonus of $200/137=1.460$. The original
+four-click lead of $C$ shrinks to $1.080$. The order would reverse
+when $\tau>4\cdot137/40=13.7$.
+
+\toytable{Prior scores at the June settings. Only Count+PPR uses one unit of mass.}{
+\toyPlusPop\toyPlusPPR\toyPosition\toyShuffle}
+
+The shuffled control uses the same multiset and mass as position.
+In \path{full_predict.py} its hash includes a separate
+\texttt{position-control} tag. This lets us ask whether link order
+contains information beyond simply disturbing ties. Position refers
+to extracted wikitext order. It gives no screen coordinates or reader
+exposure. Combining an available prior costs $O(k)$ time and space.
+Generating the shuffled order adds $O(k\log k)$ time.
+
+\clearpage
+\subsection{What is lost when scores become ranks?}
+
+Take the normalized Markov vector $M$ and local PPR $Q$. The
+mixture $\lambda M+(1-\lambda)Q$ retains their magnitudes. At
+$\lambda=1/2$ its order equals CombSUM. To compare with methods
+using only positions, first apply the same tie rule to each complete
+input list \cite{course}.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\node at (1,1) {\textbf{Markov}};
+\node at (8,1) {\textbf{Local PPR}};
+\foreach \v/\a/\b in {A/2/5,B/4/1,C/1/2,D/5/4,E/3/3}{
+ \node[page,minimum size=6mm] (m\v) at (1,{.8-.83*\a}) {\v};
+ \node[page,minimum size=6mm] (q\v) at (8,{.8-.83*\b}) {\v};
+ \node[text=muted] at (.25,{.8-.83*\a}) {\a};
+ \node[text=muted] at (8.75,{.8-.83*\b}) {\b};
+}
+\foreach \v in {A,D,E}{\draw[ink!45,thick] (m\v)--(q\v);}
+\draw[sea,very thick] (mB)--(qB);
+\draw[ink,very thick] (mC)--(qC);
+\node[anchor=west,align=left] at (9.6,-1.6)
+ {\textcolor{ink}{\textbf{C ranks 1 and 2}}\\Borda $=12-1-2=9$\\[8pt]
+  \textcolor{sea}{\textbf{B ranks 4 and 1}}\\Borda $=12-4-1=7$};
+\end{tikzpicture}
+\caption[Two input lists for rank fusion]{Lines connect the same destination across two rankings. $C$ is near the top of both lists.}
+\end{figure}
+
+\begin{procedurebox}{Fuse two complete candidate lists}
+\Require Probability vectors $M,Q$ indexed by the same $k$ targets
+\State Sort each vector and invert its permutation to obtain ranks $r_M,r_Q$ from 1
+\ForAll{targets $v$}
+  \State $\mathrm{sum}_v\gets M_v+Q_v$
+  \State $\mathrm{borda}_v\gets2(k+1)-r_M(v)-r_Q(v)$
+  \State $\mathrm{reciprocal}_v\gets 1/r_M(v)+1/r_Q(v)$
+\EndFor
+\State \Return each score vector for the common final sort
+\end{procedurebox}
+
+\toytable{The same two lists under three fixed combination rules.}{\toySum\toyBorda\toyRecip}
+
+Markov prefers $A$ over $B$ by 0.3431. PPR favors $B$ by 0.1608.
+The larger difference survives CombSUM. Both rank rules promote
+$B$ over $A$. With orders in hand, fusion in \path{course_predict.py}
+takes $O(k)$ time and space. Constructing the two orders from scores
+costs $O(k\log k)$ time.
+
+\clearpage
+\subsection{Reading the disagreements across methods}
+
+The scores above use different units. A PageRank mass, a cosine and
+a count cannot be compared numerically. Converting every row to
+positions answers a simpler question. How far does one destination
+move when we change the evidence used to rank it?
+
+\begin{figure}[H]\centering
+\newcommand{\rankcell}[1]{%
+\ifcase#1\or\def\bg{ink}\def\fg{white}%
+\or\def\bg{sea}\def\fg{white}%
+\or\def\bg{sea!23}\def\fg{black}%
+\or\def\bg{sea!10}\def\fg{black}%
+\or\def\bg{pale}\def\fg{muted}\fi
+\colorbox{\bg}{\makebox[1.28cm]{\strut\color{\fg}\bfseries #1}}}
+\setlength{\tabcolsep}{2pt}\setlength{\fboxsep}{2pt}
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular}{@{}l@{\hskip 14pt}ccccc@{}}
+ & A & B & C & D & E\\
+\toyRanks
+\end{tabular}
+\caption[Rank changes across fifteen scoring rules]{Each column follows one candidate from $U$. A darker cell indicates an earlier position. Static and weighted means use the three Node2Vec seeds.}
+\label{fig:rankmap}
+\end{figure}
+
+\subhead{Three different reasons to move a page}
+$B$ moves from fifth under Count to first under local PPR. It has
+zero history from $U$ but receives links from three other candidates.
+$E$ falls from first under global PageRank to fifth under CycleRank.
+It attracts substantial mass yet has no return path. Finally, $A$ falls
+from second under CombSUM to fourth under Borda. The two inputs
+stay fixed. Only the transformation from scores into votes changes.
+
+All fifteen rows have the same five choices. The next section changes
+which pages are available to the system. Chapter~\ref{ch:setup}
+then introduces future labels so that we can judge the consequences
+of a change in rank.
+
+\clearpage
+\section{Crawling Algorithms}\label{sec:crawl}
+\subsection{Selecting the next article to fetch}
+
+The simulator reveals a page's outgoing row only when the crawler
+fetches it. A frontier holds discovered IDs awaiting a visit. The
+budget counts distinct fetched articles, including initial pages and
+restarts. All crawlers share a catalog of article IDs, names and
+redirects. No policy sees evaluation membership, future labels or
+full-graph in-degrees.
 
 \begin{table}[H]
-\caption[Crawl policies and information access]{Four rules for picking the next article from the frontier. Only the final rule can inspect historical traffic during discovery.}
+\caption[Crawl policies and information access]{The four frontier rules in \path{full_crawl.py}. The priority rules resolve ties by catalog order.}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.45cm}Y>{\raggedright\arraybackslash}p{4.18cm}@{}}
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}Y>{\raggedright\arraybackslash}p{4.25cm}@{}}
 \toprule
-Policy & Selection rule & Required information\\ \midrule
-Breadth-first & Oldest waiting ID & Discovery order\\[3pt]
-Random frontier & Uniform draw without revisiting fetched pages & Current frontier\\[3pt]
-Observed inlinks & Most distinct fetched articles linking to the waiting ID & Edges read so far\\[3pt]
-Prior traffic & Highest $b_v$ among waiting IDs & Global March--May incoming counts\\
+Policy & Selection rule & Implementation\\ \midrule
+Breadth-first & Oldest waiting ID & First-in, first-out queue\\[3pt]
+Random frontier & Uniform draw among waiting IDs & Array with swap removal\\[3pt]
+Observed inlinks & Most distinct fetched pages linking to the ID & Heap with increasing priorities\\[3pt]
+Prior traffic & Largest historical incoming total $b_v$ & Heap with fixed priorities\\
 \bottomrule
 \end{tabularx}
 \label{tab:policies}
 \end{table}
 
-For each seed from 2601 through 2610, we sort catalog IDs by a
-seeded SHA-256 digest and fetch the first 20. We then apply each rule
-to the same starting set. Each fetched page exposes links in order of
-first occurrence, with article ID breaking ties. We enqueue a target
-at most once and update observed inlinks as new sources arrive.
-Priority ties follow catalog order. Random draws use PCG64 with the
-run seed.
+\begin{procedurebox}{Discover articles under a fixed page budget}
+\Require Ordered catalog, number of starts $r$, policy, budget $B\geq r$
+\State $S\gets\varnothing$, frontier $F\gets\varnothing$, observed counts $a\gets0$
+\For{$i=1,\dots,B$}
+  \If{$i\leq r$}
+    \State $u\gets$ catalog entry $i$
+  \ElsIf{$F$ has a waiting page}
+    \State $u\gets$ next page selected from $F$ by the policy
+  \Else
+    \State $u\gets$ first catalog ID outside $S$ and record one restart
+  \EndIf
+  \State Remove $u$ from the waiting set if present and add it to $S$
+  \ForAll{$v$ in the newly revealed row of $u$ in first-occurrence order}
+     \If{$v\notin S$}
+        \State $a_v\gets a_v+1$ for observed inlinks
+        \State Insert $v$ if new, or refresh its priority when $a_v$ changes
+     \EndIf
+  \EndFor
+  \State Save the prefix at each requested checkpoint
+\EndFor
+\end{procedurebox}
 
-When the frontier empties, the crawler visits the next unseen catalog
-ID. This provision matters on a directed graph. We record restart
-counts to show when performance depends on catalog access.
-
-\subhead{Comparisons at equal budgets}
-We save prefixes of 1,000, 5,000, 10,000, 25,000, 50,000, 100,000 and
-500,000 pages from each traversal. Four policies and ten seeds give
-40 runs and 280 checkpoints. Each checkpoint reuses its run's earlier
-pages. The full graph is a separate reference. No policy receives the
-evaluation source list, future labels or global in-degrees.
-
-\finding{\textbf{Information available to the ranker.} After discovery,
-every policy uses the same historical pair counts to rank targets.
-Only the prior-traffic crawler can also use training counts to decide
-which article to fetch next.}
+Only the prior-traffic crawler can read $b_v$ to decide which article
+to fetch. After discovery all four policies may use the same historical
+counts for ranking. This separation lets us estimate the value of using
+traffic during discovery.
 
 \clearpage
-\section{Three ways a system can lose score}
+\subsection{A complete traversal with one restart}
 
-Denote the set of pages fetched at a checkpoint by $S$. For a reached
-source $u\in S$, the closed system admits $C(u)\cap S$. The open
-system admits all of $C(u)$ via the title index. Both return an empty
-list when $u\notin S$. We filter the complete ordering before taking
-the top 20. Filtering a truncated list could leave valid substitutes
-unseen below the cutoff.
+Use the eight-page graph, a single start $U$, catalog order
+$U,A,B,C,D,E,F,G$ and seed 2601. After reading $U$ all five
+destinations enter the frontier. BFS takes $A$ first, while the traffic
+policy takes $E$ because $b_E=80$. Its next choice is $B$ with 75.
+The observed-inlink rule initially faces a five-way tie.
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[font=\small,>=Stealth,
- cell/.style={rounded corners=3pt,fill=pale,draw=ink!40,minimum height=1.23cm,text width=3.6cm,align=center}]
-\node[cell] (d) at (0,0) {\textbf{Closed $D$}\\Both pages fetched};
-\node[cell,draw=sea,fill=lightsea] (o) at (5.5,0) {\textbf{Open $O$}\\Source fetched};
-\node[cell] (f) at (11,0) {\textbf{Full $F$}\\All sources available};
-\draw[->,ink,thick](d)--(o);
-\draw[->,ink,thick](o)--(f);
-\node[anchor=north,align=center,text=sea] at (2.75,-.94) {Change eligibility\\$O-D$};
-\node[anchor=north,align=center,text=ink] at (8.25,-.94) {Reach missing sources\\$F-O$};
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\foreach \row/\labeltext in {0/After U,1/After A,2/After B,3/After C}{
+ \node[anchor=east] at (0,-1.02*\row) {\labeltext};
+}
+\foreach \y/\x/\v in {0/0/A,0/1/B,0/2/C,0/3/D,0/4/E,1/0/B,1/1/C,1/2/D,1/3/E,1/4/F,2/0/C,2/1/D,2/2/E,2/3/F,3/0/D,3/1/E,3/2/F}{
+ \ifnum\x=0
+  \node[focuspage,minimum size=7mm] at (1.25*\x+.7,-1.02*\y) {\v};
+ \else
+  \node[page,minimum size=7mm] at (1.25*\x+.7,-1.02*\y) {\v};
+ \fi
+}
+\node[anchor=west,align=left] at (6.7,-1.46) {\textbf{BFS queue}\\[4pt]
+The head is on the left.\\
+$A$ first discovers $F$.\\
+$B$ and $C$ add no new IDs.\\
+$D$ stays ahead of $E$.};
 \end{tikzpicture}
-\caption[Separating source and target effects]{All three systems rank by Count. The same source has the same ideal ranking in all three comparisons.}
-\label{fig:mechanism}
+\caption[Breadth-first frontier after four visits]{A newly discovered page joins the back. Another link to a waiting page does not move it forward.}
 \end{figure}
 
-For each labeled source, let $F$, $O$ and $D$ denote its three ranking
-scores. Since the open list on a fetched source equals the full list,
-\[
- F-D=\underbrace{F-O}_{\text{unreached sources}}
-     +\underbrace{O-D}_{\text{target eligibility}} .
-\]
-The first term is zero for every reached source and equals $F$ for
-every missed one. The second is zero for every missed source. On a
-reached source it can be negative when a newly admitted destination
-outranks a relevant one. Averaging with common weights preserves the
-identity.
+\begin{table}[H]\centering\small
+\caption[Traversal traces on eight articles]{Fetch order from the simulator. The first four visits define one illustrative budget. All policies restart to reach $G$.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{\qquad}cccc@{}}
+\toprule
+Policy & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\ \midrule
+BFS & \toyFIFO
+Random frontier & \toyRandom
+Observed inlinks & \toyObserved
+Prior traffic & \toyTraffic
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\subhead{What is left for a better scoring rule?}
-Even after reaching the source and allowing its direct targets, Count
-may put the right article too far down the list. We calculate an
-oracle ceiling $H$ by sorting eligible destinations using future counts
-only for evaluation. Then $H-F$ measures available ranking improvement
-on the full graph. The remaining $1-H$ reflects labels the static
-candidate set cannot recover. These terms separate a limitation of
-the graph from a limitation of Count.
+After $U,A,B,C$, candidate $E$ has two observed inlinks, from
+$U$ and $C$. Candidate $D$ has only one because $G$ has yet to
+be seen. The priority queue takes $E$ next. BFS keeps $D$ ahead.
+No other page points to $G$, so reaching it requires catalog access.
+
+\subhead{What a four-page budget changes}
+At budget four BFS has fetched $\{U,A,B,C\}$. Its closed Count
+list for $U$ is CAB. The traffic policy has fetched $\{U,E,B,A\}$,
+yielding AEB. Both open systems can still return CADEB. Fetching
+the globally popular destination early can exclude the best historical
+destination from the closed answer.
 
 \clearpage
-\section{Measuring a ranked answer}
+\subsection{Resources and information boundaries}
 
-Let $y_{uv}$ be the published count for the evaluation month, with
-zero gain assigned to unobserved destinations. For a list
-$v_1,\ldots,v_k$, the discounted cumulative gain at ten is
-\[
- \mathrm{DCG}_{10}(u)=\sum_{i=1}^{\min(10,k)}
- \frac{\log_2(1+y_{uv_i})}{\log_2(i+1)},\qquad
- \mathrm{NDCG}_{10}(u)=\frac{\mathrm{DCG}_{10}(u)}
- {\mathrm{IDCG}_{10}(u)} .
-\]
-The logarithm in the numerator dampens large counts. The denominator
-inside the sum rewards early ranks. The ideal gain $\mathrm{IDCG}$
-orders \emph{all} published targets by descending count, including
-targets outside the candidate set \cite{ndcg}. If a known source points
-to an unresolved title, we retain that title in the ideal ranking.
-In July this affected 528 of 27,120 evaluation pairs and 33,215 of
-1,274,112 transitions.
+Let $B$ denote the budget and $L_B$ the number of outgoing edges
+read across the fetched rows. At most $n$ IDs can be waiting. The
+actual number of heap entries can be larger because an observed
+inlink changes a page's priority. A new entry supersedes the old
+one. Since priorities only increase, the better entry wins first.
+The simulator discards entries for already fetched pages when they
+reach the head.
 
-\subhead{A worked example}
-Suppose one destination has 12 transitions and the others have no
-published count. The ideal gain is $\log_2(13)$. At rank one the
-normalized score is 1. At rank two it is
-$\log_2(13)/[\log_2(3)\log_2(13)]\approx0.6309$. An omitted
-destination scores zero. Recomputing the ideal from the returned list
-would make the hardest omissions disappear from the comparison.
-
-\begin{table}[H]
-\caption[Complementary evaluation measures]{Additional views of what the top results recover. A relevant destination has a published evaluation count.}
-\small
-\begin{tabularx}{\linewidth}{@{}p{4.35cm}Y@{}}
+\begin{table}[H]\centering\small
+\caption[Crawl costs after catalog preparation]{Worst-case bounds for one traversal including visited flags, pending IDs and restart scans. $h=\log(2+n+L_B)$.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
-Measure & Question answered\\ \midrule
-Recall@$k$, $k=5,10,20$ & What fraction of the source's relevant destinations appear in the first $k$?\\[3pt]
-Traffic recall@10 & What fraction of the source's transition volume do the top ten recover?\\[3pt]
-MRR@10 & How early is the first hit? Its reciprocal rank is zero if no hit appears by ten.\\[3pt]
-Unseen-pair recall@10 & Among sources with a newly observed pair, what fraction of such destinations appear by ten?\\[3pt]
-Pair and traffic coverage & What share of weighted labeled pairs or transitions is eligible before ranking?\\
+Policy & Time & Extra space\\ \midrule
+Breadth-first & $O(n+L_B)$ & $O(n)$\\
+Random frontier & $O(n+L_B)$ expected & $O(n)$\\
+Observed inlinks & $O(n+(B+L_B)h)$ & $O(n+L_B)$\\
+Prior traffic & $O(n+L_B+n\log(2+n))$ & $O(n)$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The queue uses constant-time end operations. Random selection draws
+a uniform index, replaces it by the last entry and shortens the array.
+The traffic heap inserts each discovered ID at most once. Ordering
+the shared catalog by a seeded hash takes $O(n\log n)$ time per
+seed. The restart cursor advances monotonically, so all restarts
+together inspect at most $n$ entries.
+
+\subhead{Which methods could run on an incomplete crawl?}
+
+\begin{table}[H]\centering\small
+\caption[Data needed to score a reached source]{A method using precomputed global information inherits the cost of producing it.}
+\begin{tabularx}{\linewidth}{@{}p{4.45cm}Y@{}}
+\toprule
+Rule & Additional information beyond a source's ordered links\\ \midrule
+Count, Count+Position & Historical counts on the source row\\[3pt]
+Popularity, Markov & Global training totals, with source counts for Markov\\[3pt]
+Local PPR & Outgoing rows of destinations for a complete local solve\\[3pt]
+Rooted HITS, CycleRank & Incoming neighbors and internal edges in the expanded base\\[3pt]
+Global PageRank, HITS & Scores computed across the complete snapshot\\[3pt]
+Node2Vec variants & A trained vector index from graph walks, plus training counts for weighted walks\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-A labeled source with an empty answer scores zero. A source with no
-published label has no ideal ranking. It remains in sampling and reach
-counts and contributes no ranking score.
-
-\clearpage
-\section{Weighting and uncertainty}
-
-The sample deliberately allocates more slots per population member
-to busy sources. Let $N_h$ denote stratum size and $n_h$ the number
-drawn before checking for labels. Each drawn article $u$ in that
-stratum represents $w_u=N_h/n_h$ articles. With $I_u$ indicating
-a published evaluation label, the estimate for a source metric $m_u$ is
-\[
- \widehat\mu(m)=\frac{\sum_u w_u I_u m_u}{\sum_u w_u I_u}.
-\]
-A sampled zero-history article represents roughly 20.33 articles,
-compared with 2.265 in the busiest stratum. The weights correct the
-sampling design. They cannot recover the behavior of the unlabeled
-population. We also report equal weights on the labeled sample and
-weights proportional to $w_u$ times evaluation traffic.
-
-\subhead{Three paired contrasts}
-For each source let $g$ be the score of Count+PPR minus Count on
-the full graph. The first contrast is $\widehat\mu(g)$. The second
-is the difference between $\widehat\mu(g)$ below 100 training
-transitions and $\widehat\mu(g)$ at or above 100. This directly tests
-whether history modifies the gain. The third is the average of
-$\widehat\mu(O-D)$ across ten BFS runs at 100,000 pages.
-
-\subhead{How the intervals were computed}
-For each month we drew 5,000 bootstrap replicates using PCG64 with
-seed 962026. Each replicate samples $n_h$ sources with replacement
-within each stratum, including unlabeled sources. All models share
-the draw. For the crawl comparison we also sample ten runs with
-replacement and apply that same run selection across sources. We keep
-June parameters fixed. No replicate had an undefined contrast.
-
-For the three July comparisons we use Bonferroni-adjusted percentile
-intervals with tails $0.05/6$ and $1-0.05/6$. A positive claim requires
-the adjusted lower endpoint to exceed zero. Secondary results use
-pointwise 95\% intervals where reported. These intervals reflect source
-and seed variation conditional on this graph. They do not account for
-all dependence caused by shared targets or common events.
-
-\finding{\textbf{Decision rule for the budget study.} At each checkpoint
-we average closed NDCG across seeds and divide by full-graph Count.
-A policy passes at its first checkpoint at or above 90\% if it also
-passes every larger measured checkpoint.}
+We use full-graph methods to compare scoring rules at equal coverage.
+We evaluate discovery at fixed budgets separately. This prevents a
+crawler with a small budget from silently receiving a fully observed
+reverse-link graph.

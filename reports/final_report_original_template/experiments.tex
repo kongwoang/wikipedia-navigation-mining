@@ -1,0 +1,283 @@
+\addtocontents{toc}{\protect\clearpage}
+\chapter[Experimental Setup and Evaluation Metrics]{Experimental Setup and\\Evaluation Metrics}\label{ch:setup}
+\section{Which comparisons answer each question?}
+
+We evaluate the same source under competing conditions. For RQ1
+and RQ2 each condition receives every direct target from the May
+snapshot. For RQ3 we hold the crawl prefix and Count scores fixed.
+Only destination eligibility changes. This keeps a failure to reach
+the source from looking like a poor choice of scoring function.
+
+\begin{table}[H]\centering\small
+\caption[Design of the three primary comparisons]{The common outcome is July NDCG@10. Differences are paired at the source level.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.8cm}Y@{}}
+\toprule
+Question & What varies & What stays fixed\\ \midrule
+RQ1 & Count+PPR versus Count & Source, all candidates, counts and tie rule\\[4pt]
+RQ2 & RQ1 gain for $<100$ versus $\geq 100$ events & Scorers and graph, with the split defined by training traffic\\[4pt]
+RQ3 & Open versus closed lists & Same source, 100,000 BFS pages, Count and run seed\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subhead{The time boundary}
+The graph comes from 1 May 2026. We aggregate March--May counts
+and choose parameters using the 977 labeled sources among 5,250
+June development articles. The disjoint evaluation panel has 21,000
+sources and 503,674 candidate pairs. We save complete permutations
+and eligibility masks before scoring. We use July for the primary
+comparisons, August for replication and September through November
+to examine longer horizons. Neither training counts nor orders roll
+forward between months.
+
+\subhead{Two stages of evidence}
+The original design includes eight ranking rules and three primary
+contrasts. The position and shuffled controls help interpret the
+observed gaps. A subsequent course comparison adds global link
+scores, rooted HITS, bounded cycles, embeddings and fusion. We knew
+the first study's results when designing this extension. We retained
+the panels, candidate rows and tie hash, saved its orders before
+rescoring, and report its results as exploratory in
+Sections~\ref{sec:comparison}--\ref{sec:stability}.
+
+The experiment commits to a ranking for each sampled page, even
+if no label appears. We cannot use a future label to decide whether
+to crawl a page, train a vector or include a candidate.
+
+\clearpage
+\section{Choosing parameters and fixing the crawl}
+
+For each prior we maximize the design-weighted June NDCG@10.
+Local PPR has a fixed continuation probability of one half. Its
+prior mass controls the effect on Count, independently of that
+continuation probability. We choose the smallest prior mass within
+$10^{-12}$ of the best value. The shuffled control reuses the selected
+position mass. Appendix A gives the complete prior grid.
+
+\begin{table}[H]\centering\small
+\caption[Parameter choices using June labels]{The Markov grid uses all twelve combinations of mass and mixture. Fusion uses the selected Markov vector.}
+\begin{tabularx}{\linewidth}{@{}lYrr@{}}
+\toprule
+Rule & Values tried & Selected & June NDCG\\ \midrule
+Count+Pop & $\tau\in\{1,10,100,1000\}$ & 10 & .727361\\
+Count+PPR & Same masses & 1 & .729289\\
+Count+Position & Same masses & 10 & .745558\\
+Markov & $\mu\in\{0,10,100,1000\}$,\newline $\eta\in\{0,.5,1\}$ & $(10,1)$ & .727361\\
+Fusion & $\lambda\in\{0,.25,.5,.75,1\}$ & 1 & .727361\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We break Markov ties by taking the first grid entry in increasing
+mass and then mixture order. Fusion ties favor the largest Markov
+weight, with the same numerical tolerance. At $\lambda=1$, the
+mixture gives the Markov order, which already matches Count+Pop.
+The archive therefore contains 26 configurations including individual
+embedding seeds, but only 24 distinct sets of rankings. We give no
+extra weight to equivalent rules.
+
+\subhead{Matched starts and repeated budgets}
+For each seed from 2601 to 2610, we sort catalog IDs by a seeded
+SHA-256 digest and fetch the first 20 articles. Each policy receives
+the same starts for that seed. Outgoing edges enter in first-occurrence
+order with article ID breaking ties. Random draws use PCG64.
+
+We record prefixes of 1,000, 5,000, 10,000, 25,000, 50,000, 100,000
+and 500,000 pages. Four policies and ten seeds give 40 traversals
+and 280 checkpoints. Budgets from one run are nested. For each
+article we store the first checkpoint at which it appeared. Comparing
+this index with the current checkpoint reproduces the eligibility
+mask. The full graph is a separate reference.
+
+The supplementary July crawl reuses those masks for Count+Position.
+Every position remains fixed at its rank in the original source row
+even when a closed system filters out earlier links.
+
+\clearpage
+\section{Three ways a system can lose score}
+
+Denote the set of pages fetched at a checkpoint by $S$. For a reached
+source $u\in S$, the closed system admits $C(u)\cap S$. The open
+system admits all of $C(u)$ via the title index. Both return an empty
+list when $u\notin S$. We filter the complete ordering before taking
+the top 20. Filtering a truncated list could leave valid substitutes
+unseen below the cutoff.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+ cell/.style={rounded corners=3pt,fill=pale,draw=ink!40,minimum height=1.23cm,text width=3.6cm,align=center}]
+\node[cell] (d) at (0,0) {\textbf{Closed $D$}\\Both pages fetched};
+\node[cell,draw=sea,fill=lightsea] (o) at (5.5,0) {\textbf{Open $O$}\\Source fetched};
+\node[cell] (f) at (11,0) {\textbf{Full $F$}\\All sources available};
+\draw[->,ink,thick](d)--(o);
+\draw[->,ink,thick](o)--(f);
+\node[anchor=north,align=center,text=sea] at (2.75,-.94) {Change eligibility\\$O-D$};
+\node[anchor=north,align=center,text=ink] at (8.25,-.94) {Reach missing sources\\$F-O$};
+\end{tikzpicture}
+\caption[Separating source and target effects]{All three systems rank by Count. The same source has the same ideal ranking in all three comparisons.}
+\label{fig:mechanism}
+\end{figure}
+
+For each labeled source, let $F$, $O$ and $D$ denote its three ranking
+scores. Since the open list on a fetched source equals the full list,
+\[
+ F-D=\underbrace{F-O}_{\text{unreached sources}}
+     +\underbrace{O-D}_{\text{target eligibility}} .
+\]
+The first term is zero for every reached source and equals $F$ for
+every missed one. The second is zero for every missed source. On a
+reached source it can be negative when a newly admitted destination
+outranks a relevant one. Averaging with common weights preserves the
+identity.
+
+\subhead{What is left for a better scoring rule?}
+Even after reaching the source and allowing its direct targets, Count
+may put the right article too far down the list. We calculate an
+oracle ceiling $H$ by sorting eligible destinations using future counts
+only for evaluation. Then $H-F$ measures available ranking improvement
+on the full graph. The remaining $1-H$ reflects labels the static
+candidate set cannot recover. These terms separate a limitation of
+the graph from a limitation of Count.
+
+\clearpage
+\section{Measuring a ranked answer}
+
+Let $y_{uv}$ be the published count for the evaluation month, with
+zero gain assigned to unobserved destinations. For a list
+$v_1,\ldots,v_k$, the discounted cumulative gain at ten is
+\[
+ \mathrm{DCG}_{10}(u)=\sum_{i=1}^{\min(10,k)}
+ \frac{\log_2(1+y_{uv_i})}{\log_2(i+1)},\qquad
+ \mathrm{NDCG}_{10}(u)=\frac{\mathrm{DCG}_{10}(u)}
+ {\mathrm{IDCG}_{10}(u)} .
+\]
+The logarithm in the numerator dampens large counts. The denominator
+inside the sum rewards early ranks. The ideal gain $\mathrm{IDCG}$
+orders \emph{all} published targets by descending count, including
+targets outside the candidate set \cite{ndcg}. If a known source points
+to an unresolved title, we retain that title in the ideal ranking.
+In July this affected 528 of 27,120 evaluation pairs and 33,215 of
+1,274,112 transitions.
+
+\subhead{A worked example}
+Suppose one destination has 12 transitions and the others have no
+published count. The ideal gain is $\log_2(13)$. At rank one the
+normalized score is 1. At rank two it is
+$\log_2(13)/[\log_2(3)\log_2(13)]\approx0.6309$. An omitted
+destination scores zero. Recomputing the ideal from the returned list
+would make the hardest omissions disappear from the comparison.
+
+\begin{table}[H]
+\caption[Complementary evaluation measures]{Additional views of what the top results recover. A relevant destination has a published evaluation count.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Y@{}}
+\toprule
+Measure & Question answered\\ \midrule
+Recall@$k$, $k=5,10,20$ & What fraction of the source's relevant destinations appear in the first $k$?\\[3pt]
+Traffic recall@10 & What fraction of the source's transition volume do the top ten recover?\\[3pt]
+MRR@10 & How early is the first hit? Its reciprocal rank is zero if no hit appears by ten.\\[3pt]
+Unseen-pair recall@10 & Among sources with a newly observed pair, what fraction of such destinations appear by ten?\\[3pt]
+Pair and traffic coverage & What share of weighted labeled pairs or transitions is eligible before ranking?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A labeled source with an empty answer scores zero. A source with no
+published label has no ideal ranking. It remains in sampling and reach
+counts and contributes no ranking score.
+
+\clearpage
+\section{Precision, recall and an unreachable destination}
+
+Let $D_u$ be the set of all published destinations for $u$ in the
+evaluation month. Let $h_j$ be the number of hits through rank $j$.
+Binary retrieval measures give every published destination the same
+weight \cite{course}. At cutoff $K$,
+\[
+ P@K=\frac{h_K}{K},\qquad
+ R@K=\frac{h_K}{|D_u|},\qquad
+ F_1@K=\frac{2h_K}{K+|D_u|}.
+\]
+Empty slots count as misses. We compute $F_1$ per source before
+averaging. Average precision uses the complete candidate ranking,
+\[
+ \mathrm{AP}(u)=\frac{1}{|D_u|}
+ \sum_{j=1}^{|C(u)|}\mathbf{1}[v_j\in D_u]\frac{h_j}{j}.
+\]
+MAP is its design-weighted mean. Public count suppression means
+precision describes agreement with published transitions.
+
+\subhead{A held-out month for the eight-page example}
+Give $U$ synthetic future counts of 30 for $B$, 12 for $C$ and 10
+for $F$. The graph has no link $U\to F$. Use $K=3$ here to expose
+the effect of order within a short list. The study uses $K=10$.
+The ideal order is $B,C,F$, giving
+\[
+ \mathrm{IDCG}_3=\log_2(31)+\frac{\log_2(13)}{\log_2(3)}
+                  +\frac{\log_2(11)}{2}=9.0186.
+\]
+CombSUM ranks $C,A,B$ first. Two hits give precision, recall and
+$F_1$ of $2/3$. It recovers $42/52$ of traffic and earns
+$(\log_2(13)+\log_2(31)/2)/9.0186=0.6850$ NDCG. Its AP is
+$(1+2/3)/3=0.5556$.
+
+\begin{table}[H]\centering\small
+\caption[A worked retrieval comparison]{Cutoff three for recall, traffic recall, reciprocal rank and NDCG. AP uses all five candidates.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Rule & Order & Recall & Traffic & RR & NDCG & AP\\ \midrule
+\toyRawEval\toyMixEval\toyWalkEval
+\bottomrule
+\end{tabular*}
+\end{table}
+
+All three lists hit a relevant page first. Only PPR puts the more
+frequent destination first. Even its best feasible ordering reaches
+just 0.8082 NDCG because the ideal includes $F$. Count still earns
+credit in AP for $B$ at rank five, outside the illustrative cutoff.
+
+\clearpage
+\section{Weighting and uncertainty}
+
+The sample deliberately allocates more slots per population member
+to busy sources. Let $N_h$ denote stratum size and $n_h$ the number
+drawn before checking for labels. Each drawn article $u$ in that
+stratum represents $w_u=N_h/n_h$ articles. With $I_u$ indicating
+a published evaluation label, the estimate for a source metric $m_u$ is
+\[
+ \widehat\mu(m)=\frac{\sum_u w_u I_u m_u}{\sum_u w_u I_u}.
+\]
+A sampled zero-history article represents roughly 20.33 articles,
+compared with 2.265 in the busiest stratum. The weights correct the
+sampling design. They cannot recover the behavior of the unlabeled
+population. We also report equal weights on the labeled sample and
+weights proportional to $w_u$ times evaluation traffic.
+
+\subhead{Three paired contrasts}
+For each source let $g$ be the score of Count+PPR minus Count on
+the full graph. The first contrast is $\widehat\mu(g)$. The second
+is the difference between $\widehat\mu(g)$ below 100 training
+transitions and $\widehat\mu(g)$ at or above 100. This directly tests
+whether history modifies the gain. The third is the average of
+$\widehat\mu(O-D)$ across ten BFS runs at 100,000 pages.
+
+\subhead{How the intervals were computed}
+For each month we drew 5,000 bootstrap replicates using PCG64 with
+seed 962026. Each replicate samples $n_h$ sources with replacement
+within each stratum, including unlabeled sources. All models share
+the draw. For the crawl comparison we also sample ten runs with
+replacement and apply that same run selection across sources. We keep
+June parameters fixed. No replicate had an undefined contrast.
+
+For the three July comparisons we use Bonferroni-adjusted percentile
+intervals with tails $0.05/6$ and $1-0.05/6$. A positive claim requires
+the adjusted lower endpoint to exceed zero. The supplementary comparisons use
+pointwise 95\% intervals from paired source resamples. These intervals reflect source
+and seed variation conditional on this graph. They do not account for
+all dependence caused by shared targets or common events.
+
+\finding{\textbf{Decision rule for the budget study.} At each checkpoint
+we average closed NDCG across seeds and divide by full-graph Count.
+A policy passes at its first checkpoint at or above 90\% if it also
+passes every larger measured checkpoint.}

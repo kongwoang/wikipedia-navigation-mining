@@ -128,14 +128,15 @@ configurations yielded 24 distinct orderings across the complete panel.
 \subhead{Execution}
 Use a clean copy of the course branch with the v1 replay bundle
 extracted. Run the following commands after activating the study
-environment. The first command installs the project's checked
-Gensim build. The walk step uses two independent workers.
+environment. The example check runs on eight synthetic articles after
+installing the checked Gensim build. The walk step uses two workers.
 
 {\small
 \begin{verbatim}
 export PYTHONPATH=src
 export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python scripts/install_gensim_fix.py
+python scripts/verify_method_example.py
 python -m wikinav.course_graph
 python -m wikinav.course_walks --workers 2
 python -m wikinav.course_predict prepare

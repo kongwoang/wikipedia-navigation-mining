@@ -10,7 +10,7 @@
 | [Kết quả](viwiki-2026/full-v1/RESULTS.md) | Bảng điểm, đường cong ngân sách, phân tích cơ chế và giới hạn |
 | [Tái lập](../docs/REPRODUCE_V1.md) | Kiểm tra bản phát hành, chấm lại dự đoán và chạy lại mô phỏng |
 
-[Chương 6 và thực nghiệm IT4868E](viwiki-2026/course-v2/README.md) · [Đối chiếu bài giảng](../docs/COURSE_ALIGNMENT.md)
+[Phương pháp, đánh giá và thực nghiệm IT4868E](viwiki-2026/course-v2/README.md) · [Đối chiếu bài giảng](../docs/COURSE_ALIGNMENT.md)
 
 ## Các giai đoạn trước
 
