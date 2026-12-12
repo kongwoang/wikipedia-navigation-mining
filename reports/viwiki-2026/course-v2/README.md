@@ -10,7 +10,7 @@ Chương 4 giải thích các thuật toán bằng đồ thị giả lập gồm
 
     PYTHONPATH=src .venv/bin/python scripts/verify_method_example.py
 
-Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục 6.12–6.14 so sánh phương pháp trên dữ liệu thật, phân tích trường hợp thiếu lịch sử và kiểm tra độ ổn định qua các tháng. Bảng 6.11 ghi số nguồn tăng, giảm hoặc giữ nguyên NDCG@10 theo từng cặp phương pháp.
+Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục 6.12–6.14 so sánh phương pháp trên dữ liệu thật, phân tích trường hợp thiếu lịch sử và kiểm tra độ ổn định qua các tháng. Bảng 6.13 ghi số nguồn tăng, giảm hoặc giữ nguyên NDCG@10 theo từng cặp phương pháp.
 
 ## Khi nào cấu trúc hữu ích?
 
@@ -29,7 +29,7 @@ Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục
 
 **Tập cơ sở của HITS quan trọng.** Tính authority quanh bài nguồn nâng NDCG@10 thêm 0,1707 so với dùng một điểm cố định trên toàn đồ thị. Khoảng bootstrap 95% riêng cho chênh lệch là 0,1624 đến 0,1790. Tập cơ sở trung vị chỉ có 16 bài, lớn nhất lên tới 110.259 bài vì phải tra các liên kết vào.
 
-**Trọng số cạnh thay đổi kết luận về Node2Vec.** Trung bình cosine ba seed trước khi xếp hạng, phiên bản dùng lưu lượng tăng 0,1456 điểm, khoảng 95% từ 0,1351 đến 0,1557. Phần tăng này sử dụng thêm dữ liệu hành vi. Cả hai phiên bản đều dùng một đường đi ngắn trên mỗi bài và hai epoch. Chưa khảo sát đầy đủ độ nhạy với ngân sách huấn luyện.
+**Trọng số cạnh thay đổi kết luận về Node2Vec.** Trung bình cosine ba seed trước khi xếp hạng, phiên bản dùng lưu lượng tăng 0,1456 điểm, khoảng 95% từ 0,1351 đến 0,1557. Phần tăng này sử dụng thêm dữ liệu hành vi. Cả hai phiên bản đều dùng một đường đi ngắn trên mỗi bài và hai epoch. Mục 6.17 tăng số epoch lên bốn với cùng đường đi và đối chiếu tích vô hướng giữa vector đầu vào và đầu ra. [Kết quả](../../final_report_original_template/tables/followup/embeddings.csv) còn phụ thuộc vào ngân sách huấn luyện.
 
 **Một phương pháp có thể mạnh ở nhóm hẹp.** Trong 139/16.000 nguồn thiếu lịch sử nhưng có nhãn tháng 7, CycleRank đạt 0,4221 so với 0,2775 của Count + vị trí. Trong tầng 1–99 lượt, thứ tự đảo lại với 0,4082 và 0,6960. Hai [ví dụ chọn sau khi chấm](cases.csv) cho thấy liên kết quay lại giúp đích Cynoglossus đứng đầu, nhưng đích Ngôn ngữ học xã hội không thuộc chu trình ngắn nào nên rơi xuống hạng 13. Cần dữ liệu mới để kiểm định một chính sách đổi mô hình theo lịch sử.
 
@@ -38,6 +38,8 @@ Chương 5 phân biệt ba kiểm định chính với so sánh bổ sung. Mục
 **Ngân sách.** [Bảng tháng 7](budget.csv) kiểm tra lại 280 mốc với Count và Count + vị trí. Tại BFS 100.000 bài, mở đích tăng lần lượt 0,0736 và 0,0731 điểm. Các mô hình cần đồ thị đầy đủ được chấm riêng vì việc dùng trước các hàng liên kết chưa tải sẽ làm sai so sánh.
 
 Các tháng đã được xem ở nghiên cứu gốc. Những kết quả này mang tính khám phá, các khoảng bootstrap chưa hiệu chỉnh nhiều phép thử. [Chi phí](cost.json) · [Dấu dự đoán](seal.json) · [Đánh giá](evaluation.json) · [Kiểm tra độc lập](verification.json)
+
+Mục 6.15–6.17 mở rộng so sánh với kỳ vọng hoán vị đều, đảo PageRank, dùng chu trình để phân xử khi Count bằng nhau và kiểm tra Node2Vec. [Các bảng bổ sung](../../final_report_original_template/tables/followup/) được lưu riêng để bảo toàn các dự đoán và bảng điểm cũ. Xem thêm [cách chạy phần bổ sung](../../final_report_original_template/BUILD.md#follow-up-analysis).
 
 ## Chạy lại
 

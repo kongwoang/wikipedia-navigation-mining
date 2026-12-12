@@ -15,6 +15,97 @@ def save(name, rows):
         writer.writerows(rows)
 
 
+def check_followup(rank):
+    """Reaggregate the expanded sweeps, then cross-check the overlapping study tables."""
+    from collections import defaultdict
+
+    def read(name):
+        with (T / (name + ".csv")).open() as f:
+            return list(csv.DictReader(f))
+
+    def close(x, y):
+        assert abs(float(x) - float(y)) < 1e-12, (x, y)
+
+    def key(r):
+        return r["month"], r["policy"], int(r["budget"])
+
+    runs = defaultdict(list)
+    for r in read("followup/budget_runs"):
+        runs[key(r)].append(r)
+    means = {key(r): r for r in read("followup/budget_means")}
+    assert len(means) == len(runs) == 5 * 5 * 24
+    for k, r in means.items():
+        sample = runs[k]
+        assert len(sample) == 10 and {int(x["seed"]) for x in sample} == set(range(2601, 2611))
+        for col in ("open", "closed", "relative", "open_relative", "labeled", "reach"):
+            close(r[col], sum(float(x[col]) for x in sample) / 10)
+        ref = float(rank[k[0], "all", "count"]["ndcg"])
+        close(float(r["open"]) / ref, r["open_relative"])
+        close(float(r["closed"]) / ref, r["relative"])
+        close(r["seed_min"], min(float(x["relative"]) for x in sample))
+        close(r["seed_max"], max(float(x["relative"]) for x in sample))
+        if k[1] == "direct_out":
+            assert all(x["restarts"] == "" for x in sample)
+        else:
+            rs = [int(x["restarts"]) for x in sample]
+            assert (min(rs), max(rs)) == (int(r["restart_min"]), int(r["restart_max"]))
+            assert (max(rs) == 0) if k[2] <= 450000 else (min(rs) > 0)
+    for r in read("curves"):
+        close(means[key(r)][r["mode"]], r["ndcg"])
+    for policy, closed, opened in [
+        ("train_popularity", 75000, 75000), ("observed_inlinks", 175000, 150000),
+        ("bfs", 275000, 250000), ("random_frontier", 375000, 350000),
+        ("direct_out", None, 42238),
+    ]:
+        for col, expected in (("relative", closed), ("open_relative", opened)):
+            series = sorted((b, float(r[col])) for (m, p, b), r in means.items()
+                            if m == "2026-07" and p == policy)
+            first = next((b for i, (b, _) in enumerate(series)
+                          if min(v for _, v in series[i:]) >= .9), None)
+            assert first == expected, (policy, col, first)
+    scores = {(r["month"], r["rule"]): float(r["ndcg"]) for r in read("followup/rankings")}
+    course = {(r["month"], r["model"]): r["ndcg"] for r in read("course/ranking")
+              if r["scope"] == "all"}
+    for k in scores.keys() & course.keys():
+        close(scores[k], course[k])
+    for r in read("followup/random_comparison"):
+        close(r["delta"], scores["2026-07", r["rule"]] - scores["2026-07", r["reference"]])
+    grid = {r["rule"]: float(r["ndcg"]) for r in read("followup/june")}
+    assert max((x for x in grid if x.startswith("mix_")), key=grid.get) == "mix_0.75"
+    for r in read("validation"):
+        if r["model"] == "count_ppr" and r["tau"] in {"1", "10"}:
+            close(grid["ppr" + r["tau"]], r["ndcg10"])
+    embeddings = read("followup/embeddings")
+    assert len(embeddings) == 96
+    for r in embeddings:
+        if r["epochs"] == "2" and r["score"] == "cosine":
+            model = "n2v_" + r["kind"] + ("" if r["seed"] == "mean" else "_" + r["seed"])
+            close(course[r["month"], model], r["ndcg"])
+    hashes = {(r["kind"], r["seed"], r["epochs"]): r["walk_sha256"]
+              for r in read("followup/embedding_runs")}
+    for seed in ("17", "29", "43"):
+        assert hashes["static", seed, "2"] != hashes["weighted", seed, "2"] == hashes["weighted", seed, "4"]
+    topics = read("followup/topics")
+    assert [sum(int(t[k]) for t in topics) for k in ("graph", "panel", "observed")] == [1300130, 21000, 3904]
+    for col in ("count", "count_position", "ppr_local"):
+        close(sum(float(t["weighted_share"]) * float(t[col]) for t in topics),
+              rank["2026-07", "all", col]["ndcg"])
+    spelling = read("followup/spelling")
+    assert sum(int(r["unmatched"]) for r in spelling) == 94098
+    for r in spelling:
+        assert sum(int(r[c]) for c in ("source_only", "target_only", "both")) == int(r["unmatched"])
+    for r in read("followup/sql_ceiling"):
+        baseline = rank[r["month"], "all", "count"]
+        close(r["count"], baseline["ndcg"])
+        close(r["static"], baseline["ceiling"])
+        assert float(r["coverage"]) >= float(baseline["pair_coverage"])
+        assert max(float(r["expanded"]), float(r["static"])) <= float(r["union"]) <= 1
+    for r in read("followup/sql_links") + read("followup/revisions"):
+        assert 0 <= int(r["found"]) <= int(r["pairs"])
+        assert 0 <= int(r["recovered"]) <= int(r["mass"])
+    print("Checked 6,000 budget runs, original checkpoints, ranking and extraction summaries.")
+
+
 def main():
     record = json.loads((T / "evaluation.json").read_text())
     for key, digest in record["tables"].items():
@@ -86,6 +177,7 @@ def main():
         splits.append(dict(model=model, known=a, new=b, known_delta=a-base_old,
                            new_delta=b-base_new, total_delta=(a-base_old)+(b-base_new)))
     save("pair_breakdown", splits)
+    check_followup(rank)
 
 
 if __name__ == "__main__":

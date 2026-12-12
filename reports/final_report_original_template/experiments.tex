@@ -5,15 +5,16 @@
 We evaluate the same source under competing conditions. For RQ1
 and RQ2 each condition receives every direct target from the May
 snapshot. For RQ3 we hold the crawl prefix and Count scores fixed.
-Only destination eligibility changes. This keeps a failure to reach
-the source from looking like a poor choice of scoring function.
+Only destination eligibility changes. At the June setting, RQ1 and
+RQ2 change the order within count ties alone. The audit checks all
+503,674 positions against the original count sequence.
 
 \begin{table}[H]\centering\small
 \caption[Design of the three primary comparisons]{The common outcome is July NDCG@10. Differences are paired at the source level.}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.8cm}Y@{}}
 \toprule
 Question & What varies & What stays fixed\\ \midrule
-RQ1 & Count+PPR versus Count & Source, all candidates, counts and tie rule\\[4pt]
+RQ1 & PPR versus hash within count ties & Source, all candidates and order between distinct counts\\[4pt]
 RQ2 & RQ1 gain for $<100$ versus $\geq 100$ events & Scorers and graph, with the split defined by training traffic\\[4pt]
 RQ3 & Open versus closed lists & Same source, 100,000 BFS pages, Count and run seed\\
 \bottomrule
@@ -40,9 +41,8 @@ the panels, candidate rows and tie hash, saved its orders before
 rescoring, and report its results as exploratory in
 Sections~\ref{sec:comparison}--\ref{sec:stability}.
 
-The experiment commits to a ranking for each sampled page, even
-if no label appears. We cannot use a future label to decide whether
-to crawl a page, train a vector or include a candidate.
+The later budget, catalog, ranking and SQL checks reuse months we
+had already inspected. Their estimates are descriptive.
 
 \clearpage
 \section{Choosing parameters and fixing the crawl}
@@ -51,14 +51,16 @@ For each prior we maximize the design-weighted June NDCG@10.
 Local PPR has a fixed continuation probability of one half. Its
 prior mass controls the effect on Count, independently of that
 continuation probability. We choose the smallest prior mass within
-$10^{-12}$ of the best value. The shuffled control reuses the selected
-position mass. Appendix A gives the complete prior grid.
+$10^{-12}$ of the best value. The original grid omitted zero.
+We now compute Count separately on the same June sources. This
+reference was outside the original selection procedure.
 
 \begin{table}[H]\centering\small
 \caption[Parameter choices using June labels]{The Markov grid uses all twelve combinations of mass and mixture. Fusion uses the selected Markov vector.}
 \begin{tabularx}{\linewidth}{@{}lYrr@{}}
 \toprule
 Rule & Values tried & Selected & June NDCG\\ \midrule
+Count (reference) & No prior & 0 & .726069\\
 Count+Pop & $\tau\in\{1,10,100,1000\}$ & 10 & .727361\\
 Count+PPR & Same masses & 1 & .729289\\
 Count+Position & Same masses & 10 & .745558\\
@@ -68,13 +70,16 @@ Fusion & $\lambda\in\{0,.25,.5,.75,1\}$ & 1 & .727361\\
 \end{tabularx}
 \end{table}
 
+The June gain for PPR was 0.003220 over Count. Masses 1 and 10
+differed by only 0.00000652. The grid supports little precision about
+the optimal mass. Shuffled position reuses the position setting.
+
 We break Markov ties by taking the first grid entry in increasing
 mass and then mixture order. Fusion ties favor the largest Markov
 weight, with the same numerical tolerance. At $\lambda=1$, the
 mixture gives the Markov order, which already matches Count+Pop.
-The archive therefore contains 26 configurations including individual
-embedding seeds, but only 24 distinct sets of rankings. We give no
-extra weight to equivalent rules.
+The original study and its first extension therefore have 26 recorded
+configurations and 24 distinct sets of rankings.
 
 \subhead{Matched starts and repeated budgets}
 For each seed from 2601 to 2610, we sort catalog IDs by a seeded
@@ -125,11 +130,15 @@ scores. Since the open list on a fetched source equals the full list,
  F-D=\underbrace{F-O}_{\text{unreached sources}}
      +\underbrace{O-D}_{\text{target eligibility}} .
 \]
+This is an accounting identity under the zero-score convention.
 The first term is zero for every reached source and equals $F$ for
 every missed one. The second is zero for every missed source. On a
 reached source it can be negative when a newly admitted destination
 outranks a relevant one. Averaging with common weights preserves the
-identity.
+identity. Let $R$ be weighted reach among labeled sources. When
+some sources are missed, the mean first term equals
+$(1-R)$ times the weighted mean full score on those missed sources.
+Reach alone cannot determine how much ranking quality is lost.
 
 \subhead{What is left for a better scoring rule?}
 Even after reaching the source and allowing its direct targets, Count
@@ -209,15 +218,14 @@ MAP is its design-weighted mean. Public count suppression means
 precision describes agreement with published transitions.
 
 \subhead{A held-out month for the eight-page example}
-Give $U$ synthetic future counts of 30 for $B$, 12 for $C$ and 10
-for $F$. The graph has no link $U\to F$. Use $K=3$ here to expose
+Suppose page 0 sends 30 visits to page 2, 12 to page 3 and 10 to page 6. The graph has no link $0\to 6$. Use $K=3$ here to expose
 the effect of order within a short list. The study uses $K=10$.
-The ideal order is $B,C,F$, giving
+The ideal order is $2,3,6$, giving
 \[
  \mathrm{IDCG}_3=\log_2(31)+\frac{\log_2(13)}{\log_2(3)}
                   +\frac{\log_2(11)}{2}=9.0186.
 \]
-CombSUM ranks $C,A,B$ first. Two hits give precision, recall and
+CombSUM ranks $3,1,2$ first. Two hits give precision, recall and
 $F_1$ of $2/3$. It recovers $42/52$ of traffic and earns
 $(\log_2(13)+\log_2(31)/2)/9.0186=0.6850$ NDCG. Its AP is
 $(1+2/3)/3=0.5556$.
@@ -234,8 +242,8 @@ Rule & Order & Recall & Traffic & RR & NDCG & AP\\ \midrule
 
 All three lists hit a relevant page first. Only PPR puts the more
 frequent destination first. Even its best feasible ordering reaches
-just 0.8082 NDCG because the ideal includes $F$. Count still earns
-credit in AP for $B$ at rank five, outside the illustrative cutoff.
+just 0.8082 NDCG because the ideal includes page 6. Count still earns
+credit in AP for $2$ at rank five, outside the illustrative cutoff.
 
 \clearpage
 \section{Weighting and uncertainty}
@@ -281,3 +289,33 @@ all dependence caused by shared targets or common events.
 we average closed NDCG across seeds and divide by full-graph Count.
 A policy passes at its first checkpoint at or above 90\% if it also
 passes every larger measured checkpoint.}
+
+\clearpage
+\section{Parameters and scope of the additional checks}
+
+\begin{table}[H]\centering\small
+\caption[Fixed and selected settings]{Parameters used on Wikipedia. The final three rows belong to the follow-up analysis.}
+\begin{tabularx}{\linewidth}{@{}p{3.85cm}Y@{}}
+\toprule
+Component & Setting and selection rule\\ \midrule
+Candidate lists & Degree 5--500, hash seed 2026, all destinations retained for AP. Top 20 for the original cutoff metrics.\\[3pt]
+Global PageRank & Continuation .85, uniform restart, $L_1$ change below $10^{-11}$, at most 500 updates.\\[3pt]
+Local PPR & Continuation .5, source restart, residual at most $10^{-10}$, at most 1,000 updates, ten decimal places.\\[3pt]
+HITS & Global or one-hop expanded base. $L_2$ change below $10^{-9}$, at most 2,000 updates, nine decimal places.\\[3pt]
+CycleRank & Simple directed cycles of length two and three, credit $\exp(-\ell)$ per member.\\[3pt]
+Node2Vec & $p=1$, $q=2$, one walk of at most eight vertices per article, unit weights or $c+100/d^+$.\\[3pt]
+Skip-gram & 32 dimensions, radius three, three negatives, two epochs, one worker, seeds 17, 29, 43. Average cosines.\\[3pt]
+Fusion & June Markov mass 10 and popularity fraction 1. Markov share 1 in the selected mixture. Fixed CombSUM, Borda and reciprocal controls.\\ \midrule
+Budget extension & Add 42,238 and 75,000, then every 25,000 from 125,000 to 475,000. Reuse the original ten catalog permutations.\\[3pt]
+Tied counts & Ascending or descending PageRank, position, cycles, or a June-selected mixture. Hash resolves any remaining tie.\\[3pt]
+Training sensitivity & Compare input--output dot products with input cosines. Repeat weighted training for four epochs on identical walks.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first extension stores each embedding seed as well as the two
+ensembles. The follow-up keeps the original design weights and
+scores August--November for the new cycle combinations and embedding
+checks. July suggested these experiments. All five months were
+already known, so even withholding July from the new comparison
+does not create an independent test.

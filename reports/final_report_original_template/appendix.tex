@@ -12,6 +12,7 @@ position setting. No June count entered the subsequent scores.
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
 Model & $\tau=1$ & $\tau=10$ & $\tau=100$ & $\tau=1,000$\\ \midrule
+Count ($\tau=0$) & \multicolumn{4}{c}{0.726069 (retrospective reference)}\\
 Count+Pop & 0.727315 & \key{0.727361} & 0.675288 & 0.426345\\
 Count+PPR & \key{0.729289} & 0.729282 & 0.725000 & 0.585674\\
 Count+Position & 0.745479 & \key{0.745558} & 0.719448 & 0.492944\\
@@ -59,7 +60,8 @@ the historical mapping database, the enriched training tables and
 the March--November Clickstream files. The earlier 10,000-page
 \href{https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/data-viwiki-v1.0.0}{data release}
 documents the initial collection. The \href{https://github.com/kongwoang/wikipedia-navigation-mining/releases/tag/v1.0.0}{v1.0.0 replay bundle}
-supplies the processed graph and the frozen rankings.
+supplies the processed graph and the frozen rankings. The project
+repository and direct asset link appear in Section~\ref{sec:replay}.
 
 \subhead{Execution from the project root}
 With the benchmark environment active and inputs in place, verify
@@ -151,3 +153,48 @@ The archived tables are in \path{tables/course/} in the report
 source. Timing and floating-point results can vary by platform.
 The project also supplies the sealed orderings for replay without
 training embeddings.
+
+\clearpage
+\section{Team responsibilities and access}\label{sec:replay}
+
+\begin{table}[H]\small
+\caption[Team work allocation]{Planned division of work and defense preparation. Each member owns a deliverable and reviews one other part. Shares describe the agreed workload.}
+\begin{tabularx}{\linewidth}{@{}p{4.0cm}rYY@{}}
+\toprule
+Member & Share & Primary responsibility & Cross-check\\ \midrule
+Pham Cong Hoang \newline\textbf{Team leader} & 25\% & Coordinate the study, define contrasts and integrate the report. & Verify crawl comparisons and the score decomposition.\\[6pt]
+Nguyen Hoang Quan & 25\% & Build the graph, resolve titles and audit coverage and sampling. & Check the time split, weights and intervals.\\[6pt]
+Doan Hai Dang & 25\% & Implement link analysis, embeddings and hybrid rankers. & Check parser outputs and missing edges.\\[6pt]
+Nguyen Ba Dat & 25\% & Compare crawl policies, reproduce scores and prepare figures. & Check the worked example and ranking tables.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subhead{Code and data access}
+\noindent\url{https://github.com/kongwoang/wikipedia-navigation-mining}
+
+The project copy for this report is on branch \path{study/it4868e-v2}.
+The original v1.0.0 release supplies the base replay data. Use the
+current study scripts for the extensions.
+
+\noindent\url{https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/vi-full-v1-replay.tar.gz}
+
+\subhead{Reproducing the follow-up}
+With the environment and saved orders from the previous sections,
+run the following commands from the project root. Review results go
+to \path{reports/final_report_original_template/tables/followup/}.
+The last three commands require additional inputs. The first reads
+the original May multistream XML. The second uses the corresponding
+\path{pagelinks} and \path{linktarget} SQL dumps in \path{.cache/revision/}.
+The final command retrieves dated HTML and caches it by revision ID.
+
+{\small
+\begin{verbatim}
+python scripts/review_budgets.py
+python scripts/review_rankings.py
+python scripts/review_embeddings.py
+python scripts/review_vietnamese.py
+python scripts/review_edges.py
+python scripts/review_edges.py --html
+\end{verbatim}
+}

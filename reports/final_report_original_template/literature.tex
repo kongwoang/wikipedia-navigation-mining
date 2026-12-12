@@ -5,10 +5,10 @@ A reading session records a sequence, whereas Wikimedia Clickstream
 aggregates requests by referring page, destination and month
 \cite{clickstream}. This difference determines which questions the
 data can answer. Suppose two readers follow the paths
-$A\!\rightarrow\!B\!\rightarrow\!C$ and $D\!\rightarrow\!B\!\rightarrow\!E$.
+$0\!\rightarrow\!1\!\rightarrow\!2$ and $3\!\rightarrow\!1\!\rightarrow\!4$.
 Swapping the final pages leaves every observed pair count unchanged.
-A model can learn the distribution of published destinations after $B$.
-The table alone cannot establish whether arriving from $A$ changes
+A model can learn the distribution of published destinations after $1$.
+The table alone cannot establish whether arriving from $0$ changes
 the reader's choice.
 
 Singer et al.\ compared Markov models of different orders and found
@@ -147,14 +147,14 @@ can persist in new models \cite{meehan}. We include an incoming-traffic
 prior as a competing explanation and report a direct comparison.
 
 \subhead{Time changes the target}
-Cui and Yan study temporal generalization in link prediction on a
-dynamic Wikipedia graph \cite{tgat}. Predicting whether an edge will
-occur among sampled pairs differs from ordering the complete outgoing
-list of one article. We borrow the temporal question and hold rankings
-fixed while the month of observation advances. Later, we separate
-changes on recurring sources from changes in which sources appear.
+Temporal leakage can make a ranking look artificially strong
+\cite{leakage}. Holding every prediction fixed as the month advances
+addresses a different concern. A drop can arise from changing tastes
+on recurring articles, or from a different set of sources attracting
+published traffic. We separate these effects by also measuring the
+same sources across all five months.
 
-\finding{\textbf{Scope of the survey.} The project review selected 26
+\finding{\textbf{Scope of the survey.} This chapter reviews 25
 works on navigation, graph models, crawl order and sparse evaluation.
 We compare their data, assumptions and tasks. Results from games,
 session logs and aggregate monthly counts have different denominators,

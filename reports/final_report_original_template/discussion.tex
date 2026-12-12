@@ -31,9 +31,9 @@ edition-wide statistics at discovery time.
 \subhead{If all direct candidates are already known}
 Global popularity helped decide where to crawl, yet Popularity alone
 scored only 0.2074 within articles. Count captures which destinations
-are popular from a specific source. First occurrence is inexpensive
-to record during parsing and warrants an independent test on a later
-snapshot, especially for sparse sources.
+are popular from a specific source. For count ties, short cycles and first occurrence
+are promising on the full graph. Computing cycles requires link rows
+beyond the source.
 
 \finding{\textbf{Recommendation under the measured conditions.}
 Preserve outgoing titles and order when fetching each page. Measure
@@ -59,33 +59,30 @@ while shared targets, events and editorial changes remain possible.
 The recorded freeze documents the order of this evaluation and
 provides no independent preregistration.
 
-The same May index resolves earlier and later titles. Edits and
-redirect changes can separate a published transition from its
-historical edge. The next extraction study should inspect unmatched
-pairs against dated HTML revisions and classify missing templates,
-title changes and genuinely new links separately.
+The same May index resolves earlier and later titles. Database links
+recovered many absent pairs, but edits, redirects and template changes
+still separate this inventory from a reader's actual choices.
 
 \subhead{What remains unknown about budget and model choice?}
-A page count omits network delay, page size, cache hits and the cost
-of acquiring the resolver. A finer budget grid between 100,000 and
-500,000 with a separate limit on restarts would narrow the uncertainty
-for policies that lack historical traffic. The local PPR results apply
-to short walks, a specific neighborhood and a small validation grid.
-Other walk lengths, layouts or text representations require new tests.
+A page count omits network delay, cache hits, bytes transferred and the
+cost of the title index. The 24 checkpoints bracket the crossing only
+for our seeds and our definition of a page. All crawl thresholds use
+the static graph. Adding SQL links to a frontier would change the
+visit order and requires a fresh simulation.
 
 \section{Conclusion}
-For the July benchmark, moving beyond a closed crawl recovered
-0.0736 NDCG points at a fixed BFS budget. Yet four fifths of the gap
-to full Count came from missed sources. When the crawler could
-consult training traffic, 100,000 articles sufficed to retain more than
-90\% of the full score in each evaluated month. With link information
-alone the first successful measured checkpoint was 500,000.
+At 100,000 BFS visits, admitting unfetched targets recovered 0.0736
+July NDCG points. The remaining four fifths of the gap to full Count
+came from missed sources under zero scoring. On the finer grid, the
+first sustained 90\% closed checkpoints were 75,000 articles with
+traffic and 175,000 with observed inlinks. Direct selection already
+retained 96.68\% at 42,238 articles when a resolved title sufficed.
 
-On the full graph, short cycles ranked previously unobserved
-destinations particularly well. Their advantage over link position
-among sources without published history suggests a test for a fresh
-source panel. The overall ranking still favored Count+Position.
+Local PPR only broke ties. Its July gain was inconclusive and August
+showed a loss of 0.0097, with a sparse-minus-rich interaction of
+$-0.0193$. Both August intervals excluded zero without adjustment.
+Cycles with position improved tie breaking in exploratory comparisons.
 
-The study gives a conditional answer to the budget question. What
-a navigation system must download depends on how it finds source
-articles and what it can infer from a link before visiting its target.
+A larger candidate set improved average Count but hurt it on sources
+with no history. A follow-up should test how to rank these extra links
+on new articles and measure the cost of obtaining them.

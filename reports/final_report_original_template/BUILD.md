@@ -17,7 +17,7 @@ Use Python 3.11 or newer with NumPy and Matplotlib. The tested versions were Num
     python diagnostics.py
     python figures.py
 
-The first command checks the SHA-256 digests for the two sample lists, six evaluation tables and five monthly score files. It also checks the monthly estimates, group contributions and the per-source decomposition for July. It writes panel.csv, contributions.csv and pair_breakdown.csv in tables. The second command regenerates twelve vector charts. The other nineteen figures are typeset in the chapter files with TikZ and LaTeX. Recompile after changing the figures.
+The first command checks the SHA-256 digests for the two sample lists, six evaluation tables and five monthly score files. It also checks the monthly estimates, group contributions and the per-source decomposition for July. It writes panel.csv, contributions.csv and pair_breakdown.csv in tables. The second command regenerates fourteen vector charts. The other nineteen figures are typeset in the chapter files with TikZ and LaTeX. Recompile after changing the figures.
 
 | Evidence in tables/ | Interpretation |
 |---|---|
@@ -36,7 +36,7 @@ The archived NPZ arrays contain article IDs and scores. There are no individual 
 
 ## Recompute from the full project
 
-The source ZIP reproduces the report and its statistical figures. To replay both studies, use the project code and the processed v1.0.0 replay bundle. The raw XML is needed only to extract the graph again. See Appendix A and docs/VIWIKI_FULL_PROTOCOL.md in the project. The local benchmark output paths are deliberately kept separate from this report.
+The source ZIP reproduces the report and its statistical figures. To replay both studies, use the project code and the processed v1.0.0 replay bundle. The raw XML is needed for graph extraction and the optional topic-marker analysis. See Appendix A and docs/VIWIKI_FULL_PROTOCOL.md in the project. The local benchmark output paths are deliberately kept separate from this report.
 
 The optional extraction below runs only from the full project root, using the benchmark environment and frozen predictions. It checks the prediction digest and recreates tables/pair_components.csv from July relevance and ranks. Then rerun diagnostics.py in the report directory.
 
@@ -57,3 +57,30 @@ The script reruns the project functions and compares the generated rows with the
 ## Exploratory results in Sections 6.12–6.14
 
 The course tables live in tables/course/. The ranking table includes separate embedding seeds and identical rankings from different scoring rules. The two figures course_effects.pdf and course_history.pdf use paired.csv and ranking.csv. The case identifiers and ranks are in cases.csv. Run the commands in Appendix A.3 from a separate copy of the full project to retrain. To replay fixed predictions, see reports/viwiki-2026/course-v2/README.md in the project.
+
+## Follow-up analysis
+
+Sections 3.4.1, 3.5.1, 6.8, 6.15–6.18 and Appendix A.4 describe exploratory work after the five monthly outcomes were known. The tables in tables/followup/ are separate from the frozen v1 and course evidence. Running diagnostics.py in the extracted ZIP checks the 6,000 run rows against their means, the overlap with the original budget curves, the July crossing rule, the June grid, the seed-level cosine estimates, the topic partitions and coverage bounds. It needs no network.
+
+To regenerate those tables, work from a fresh copy of the project, using the environment and [v1 data bundle](https://github.com/kongwoang/wikipedia-navigation-mining/releases/download/v1.0.0/vi-full-v1-replay.tar.gz) described in docs/REPRODUCE_V1.md. Keep the course source and reports/viwiki-2026/course-v2/orders.npz from the study branch. Run these commands from the project root with the environment active. The embedding check requires the checked Gensim build and launches three independent single-worker jobs at once.
+
+    export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+    python scripts/verify_release.py --data
+    python scripts/review_budgets.py
+    python scripts/review_rankings.py
+    python scripts/review_embeddings.py
+
+Three additional checks use data outside the replay archive. The first command needs the [May multistream XML](https://dumps.wikimedia.org/viwiki/20260501/) in data/raw/viwiki-benchmark-2026/ as listed in docs/evidence/acquisition-viwiki-2026.json. For the second, place [pagelinks](https://dumps.wikimedia.org/viwiki/20260501/viwiki-20260501-pagelinks.sql.gz) and [linktarget](https://dumps.wikimedia.org/viwiki/20260501/viwiki-20260501-linktarget.sql.gz) in .cache/revision/ using the original filenames. The script checks the dump SHA-1 digests and parses the compressed rows without a database import. The last command loads ten cached revision pages or requests their HTML from Vietnamese Wikipedia. A later rendering may differ. Compare response digests before interpreting differences.
+
+    python scripts/review_vietnamese.py
+    python scripts/review_edges.py
+    python scripts/review_edges.py --html
+
+| Files in tables/followup/ | Content |
+|---|---|
+| clickstream.json | Nine exact release URLs and compressed file sizes and SHA-256 values from the acquisition manifest |
+| budget_runs.csv, budget_means.csv | Individual seed outcomes and means for five methods over 24 budgets and five months. Direct selection has no restart field value. |
+| june.csv, rankings.csv, random_comparison.csv | Development grid, monthly score comparisons and paired July intervals. The analytic random expectation has no sampled ranking for recall. |
+| embeddings.csv, embedding_runs.csv | Scores by seed and ensemble, walk digests and replay discrepancies. Only two-epoch cosine rankings have a frozen reference. |
+| spelling.csv, topics.csv | Unresolved training mass by endpoint and the first matching template family in each source |
+| sql_links.csv, sql_ceiling.csv, revisions.csv | Missing mapped pairs, expanded Count scores and oracle bounds, revision-specific anchor checks |

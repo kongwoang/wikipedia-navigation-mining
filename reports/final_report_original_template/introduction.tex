@@ -14,13 +14,10 @@ remaining pages accounted for a small fraction of its links. Yet one
 of them, \vi{Họ Cá mặt trăng}, was the only destination with a
 published transition count from this source in July.
 
-This example exposes a choice in the design of a navigation system.
-A crawler can extract the title of a destination from the source page.
-With a title index, it can resolve the destination to an article ID and
-look up its historical traffic. A system that requires the destination's
-own text or links must obtain additional data. Treating both systems
-as if they required the same crawl can hide a substantial loss in
-predictive coverage.
+A \emph{closed} system admits only fetched destinations. An
+\emph{open} system admits every direct title it can resolve through
+a shared index. Both need the source itself. The choice depends on
+whether the service needs a copy of the target page.
 
 \begin{figure}[H]
 \centering
@@ -28,8 +25,8 @@ predictive coverage.
  box/.style={rounded corners=3pt,draw=ink!45,fill=pale,minimum height=1.05cm,text width=3.2cm,align=center},
  note/.style={font=\footnotesize,text=muted,align=center}]
 \node[box] (s) at (0,0) {Fetched source\\\vi{Cá thái dương}};
-\node[box] (d) at (5,0.95) {30 fetched\\destinations};
-\node[box,fill=lightsea,draw=sea] (x) at (5,-.95) {2 unfetched\\destinations};
+\node[box] (d) at (5,0.95) {30 fetched\\Closed and open};
+\node[box,fill=lightsea,draw=sea] (x) at (5,-.95) {2 unfetched\\Open only};
 \draw[->,ink,thick] (s.east) -- (d.west);
 \draw[->,sea,thick] (s.east) -- (x.west);
 \node[note,anchor=west,text width=4.9cm] (a) at (7.5,.95) {No published July transitions\\from this source};
@@ -41,62 +38,63 @@ predictive coverage.
 \label{fig:fish}
 \end{figure}
 
-We study the following task. Given the current article, return a ranked
-list of direct destinations that agrees with the next month's published
-transition counts. Each source supplies one query. A query can fail
-because the crawler never reaches that source, because a relevant
-destination is excluded, or because the scoring rule ranks it too low.
+\begin{table}[H]\small
+\caption[Terms used throughout the report]{Each query starts at a source article. The output is a list of destinations.}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Term & Meaning in this study\\ \midrule
+Candidate & A distinct direct link resolved to another article ID.\\
+Label & A published transition count in the month being evaluated.\\
+Count & The March--May transition total for a source and destination.\\
+Reach & The share of source articles fetched within the budget.\\
+NDCG@10 & A score rewarding relevant links early in the top ten, divided by the ideal score over all published destinations.\\
+Retention & The score as a fraction of Count on the complete graph.\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-For the example in Figure~\ref{fig:fish}, no change in the ordering of
-the 30 fetched pages can retrieve the July destination. On other pages
-an additional candidate can push a relevant one down the list.
-Chapter~\ref{ch:results} examines both outcomes.
+No ordering of the 30 downloaded destinations in
+Figure~\ref{fig:fish} could recover the July target. On other pages,
+admitting a new link can push a relevant one down the list.
 
 \clearpage
 \section{Research questions and contributions}
 
-A prediction system can spend resources on fetching articles, resolving
-more outgoing links, or computing richer scores. We designed three
-paired comparisons to distinguish their effects.
+A service that keeps a local copy of every result pays for both
+ends of a link. We faced this restriction when constructing the
+internal graphs on 9,947 and 100,000 articles. A title-only service
+can relax it. To estimate the value of that choice, we separate
+fetching, admitting and ranking.
 
-\subhead{RQ1. What do links add to historical counts?}
-For each source, we keep every resolvable direct destination eligible.
-We compare a ranking by local counts with one that gives extra weight
-to destinations reached through links among those neighbors. A gain
-would support using the additional structure for ordering candidates.
+\subhead{RQ1. Can local link structure break count ties better?}
+The original contrast compares Count with Count plus a local
+Personalized PageRank (PPR) prior. June selected one unit of
+prior mass. Every candidate receives strictly between zero and one
+unit, so no two unequal integer counts can switch places. The test
+therefore asks whether PPR orders ties better than a fixed hash.
+Other ways of using links can change the answer.
 
-\subhead{RQ2. Does the answer depend on how much history is available?}
-We compare the change in ranking quality between sources with fewer
-than 100 published training transitions and those with at least 100.
-We also report the subgroup with no published history. An absent count
-can result from limited public observations, so this group can include
-articles that people have read for years.
+\subhead{RQ2. Does the effect change with source history?}
+We compare the same gain below 100 published training transitions
+and at or above 100. The first group includes established articles
+with no published history. The absence of a public count tells us
+neither the age of a page nor how many people read it.
 
-\subhead{RQ3. What is the value of admitting an unfetched destination?}
-We give two systems the same 100,000 pages from a breadth-first crawl.
-Both use the same recorded counts and the same tie rule. One requires
-a fetched destination. The other admits any direct link that a shared
-index can resolve. The comparison measures how much the eligibility
-rule costs at a fixed budget.
+\subhead{RQ3. How large is the gain from admitting unfetched targets?}
+We measure open minus closed NDCG after 100,000 breadth-first
+visits. We hold the start set, fetched sources, historical scores and
+tie rule fixed. Eligible coverage can only increase. A ranking metric
+can fall if the newly admitted pages displace better answers.
 
-\subhead{Contributions}
-We built a historical link graph with revision-level provenance and
-checked it against a smaller corpus. We then implemented a simulator
-that records what four crawlers could discover at seven budgets. Finally,
-we evaluated eight ranking methods on a separate source panel and
-decomposed the gap to full coverage into source and destination losses.
+\subhead{Why compare additional algorithms?}
+The primary tests leave one question open. If several links have the
+same count, what distinguishes a useful next step? We compare
+global prestige, query-specific authority, short return paths, learned
+contexts and position on identical candidate sets. These comparisons
+were designed after the original results were known. They explain
+which signals warrant further testing.
 
-Section~\ref{sec:comparison} asks a supplementary question. With the
-candidate set fixed, how do global prestige, query-specific authority,
-short cycles and learned representations compare with click history?
-We added this comparison after the three primary tests.
-
-The first two comparisons give every method the same targets. The
-third fixes the score of every target and changes who can enter the
-list. We expected positive differences on all three comparisons and
-set their directions before evaluating the new source panel.
-
-\finding{\textbf{Scope of the budget question.} We report the first
-measured budget that sustains 90\% of the full-graph Count score.
-This is a comparison across seven discrete checkpoints. It does not
-identify an exact minimum or a universal fraction of Wikipedia.}
+\finding{\textbf{Scope of the budget claim.} We report the first
+measured budget that sustains 90\% of full-graph Count at all larger
+checkpoints. We distinguish the seven original checkpoints from a
+later, finer sweep. Neither grid identifies an exact minimum.}

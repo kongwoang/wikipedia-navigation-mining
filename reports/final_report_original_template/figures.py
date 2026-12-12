@@ -46,27 +46,66 @@ def degree():
 
 
 def budget():
-    fig,a=plt.subplots(figsize=(6.65,3.48))
+    fig,a=plt.subplots(figsize=(6.65,2.75))
     a.set_xscale('log')
-    a.axhline(.9,ls='--',color=SLATE,lw=1)
+    a.axhline(.9,ls=':',color=SLATE,lw=1)
     a.text(1020,.925,'90% of full-graph Count',color=SLATE,fontsize=8.5)
     series=[('train_popularity','Prior traffic',TEAL,'o'),('observed_inlinks','Observed inlinks',BLUE,'D'),
             ('bfs','Breadth-first',GOLD,'s'),('random_frontier','Random frontier',RED,'^')]
     for k,label,col,m in series:
-        rows=data('curves',policy=k,month='2026-07',mode='closed')
+        rows=data('followup/budget_means',policy=k,month='2026-07')
         x=[int(r['budget']) for r in rows]
         y=[float(r['relative']) for r in rows]
-        a.plot(x,y,marker=m,label=label,color=col,ms=5,lw=1.7)
-        a.annotate(f'{y[-2]:.1%}',(x[-2],y[-2]),xytext=(5,-11),textcoords='offset points',
-                   fontsize=8,weight='bold',color=col,bbox=dict(facecolor='white',edgecolor='none',pad=.65))
-    a.set_xticks(x,['1k','5k','10k','25k','50k','100k','500k'])
+        i=x.index(100000)
+        a.plot(x[:i+1],y[:i+1],marker=m,label=label,color=col,ms=4,lw=1.6)
+        a.plot(x[i:],y[i:],marker=m,color=col,ms=2.7,ls='--',lw=1.15)
+    a.scatter(x[-1],y[-1],s=65,edgecolor=INK,facecolor='white',lw=1.6,zorder=6)
+    a.annotate('500k',xy=(x[-1],y[-1]-.05),xytext=(490000,.57),ha='center',fontsize=8,
+               arrowprops=dict(arrowstyle='->',color=SLATE,lw=.9))
+    a.set_xticks([1000,5000,10000,25000,50000,100000,200000,500000],
+                 ['1k','5k','10k','25k','50k','100k','200k','500k'])
     a.xaxis.set_minor_locator(NullLocator())
-    a.set(ylim=(-.02,1.04),xlim=(800,620000),xlabel='Distinct articles fetched (log scale)')
+    a.set(ylim=(-.02,1.06),xlim=(850,610000),xlabel='Distinct articles fetched (log scale)')
     a.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
     a.grid(axis='y')
     a.legend(ncol=2,frameon=False,loc='upper left',bbox_to_anchor=(0,.88),fontsize=8,handlelength=1.5,columnspacing=1)
     a.set_title('Closed NDCG@10 as a share of the full-graph reference',loc='left',pad=8)
     save(fig,'budget')
+
+    fig,axes=plt.subplots(1,2,figsize=(6.6,2.05),sharey=True)
+    for a,mode,title in zip(axes,('relative','open_relative'),('Closed lists','Open lists')):
+        a.axhline(.9,ls=':',color=SLATE,lw=1)
+        for key,label,col,marker in [('direct_out','Direct selection',TEAL,'o'),
+                                     ('train_popularity','Traffic frontier',GOLD,'s')]:
+            rows=data('followup/budget_means',month='2026-07',policy=key)
+            early=[r for r in rows if 25000<=int(r['budget'])<=100000]
+            a.plot([int(r['budget'])/1000 for r in early],[float(r[mode]) for r in early],
+                   color=col,label=label,marker=marker,ms=4,lw=1.8)
+        a.set(xticks=[25,50,75,100],ylim=(.43,1.02),xlabel='Pages fetched (thousands)')
+        a.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
+        a.set_title(title,loc='left',pad=6)
+        a.grid(axis='y')
+    axes[1].legend(frameon=False,loc='lower right',fontsize=8)
+    save(fig,'catalog')
+
+
+def sql_comparison():
+    rows=data("followup/sql_ceiling")
+    fig,axes=plt.subplots(1,2,figsize=(6.6,2.05))
+    for ax,scope,expanded,title in zip(axes,("all","zero"),("expanded","cold"),
+                                      ("All labeled sources","No training history")):
+        base={r['month']:float(r['ndcg']) for r in data('ranking',model='count',scope=scope)}
+        y=[float(r[expanded])-base[r['month']] for r in rows]
+        bars=ax.bar(range(5),y,width=.68,color=TEAL if scope=="all" else RED)
+        ax.set_xticks(range(5),['Jul','Aug','Sep','Oct','Nov'])
+        ax.set(ylim=(-.125,.125),yticks=[-.1,0,.1],yticklabels=['−.10','0','+.10'])
+        ax.grid(axis='y')
+        ax.axhline(0,color=SLATE,lw=.9)
+        ax.bar_label(bars,labels=[f'{v:+.3f}' for v in y],fontsize=7.7,padding=2,
+                     bbox=dict(facecolor='white',edgecolor='none',pad=.12))
+        ax.set_title(title,loc='left',pad=6)
+    fig.subplots_adjust(wspace=.28)
+    save(fig,'sql_comparison')
 
 
 def contrast():
@@ -274,5 +313,5 @@ def course():
 
 
 if __name__=='__main__':
-    for draw in (degree, boundary, contrast, history, decomposition, budget, seeds, months, panel, gaps, course):
+    for draw in (degree, boundary, contrast, history, decomposition, budget, sql_comparison, seeds, months, panel, gaps, course):
         draw()

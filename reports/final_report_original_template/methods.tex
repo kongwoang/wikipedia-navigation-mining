@@ -1,4 +1,13 @@
 \chapter{Methodology}\label{ch:methods}
+\expandafter\def\csname vertexU\endcsname{0}
+\expandafter\def\csname vertexA\endcsname{1}
+\expandafter\def\csname vertexB\endcsname{2}
+\expandafter\def\csname vertexC\endcsname{3}
+\expandafter\def\csname vertexD\endcsname{4}
+\expandafter\def\csname vertexE\endcsname{5}
+\expandafter\def\csname vertexF\endcsname{6}
+\expandafter\def\csname vertexG\endcsname{7}
+\newcommand{\vid}[1]{\csname vertex#1\endcsname}
 \section{Problem Formulation}\label{sec:task}
 
 A reader is on article $u$. Which of its links should we show first?
@@ -48,18 +57,17 @@ filter destinations before truncating the answer.
 \clearpage
 \subsection{One graph for every method}\label{sec:toy}
 
-Consider eight synthetic articles in ID order $U,A,B,C,D,E,F,G$,
-numbered 0 through 7. From $U$ the system can recommend exactly
+Consider eight synthetic articles with IDs 0 through 7. From page 0 the system can recommend exactly
 five destinations. The example separates three kinds of evidence.
-$C$ has the largest count from $U$, $B$ has the most incoming links,
-and $E$ receives the most incoming traffic.
+From page 0, page 3 has the largest count. Page 2 has the most
+incoming links and page 5 receives the most incoming traffic.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\small]
-\node[rootpage] (u) at (0,0) {U};
+\node[rootpage] (u) at (0,0) {0};
 \foreach \v/\y/\c in {A/2.4/18,B/1.2/0,C/0/22,D/-1.2/0,E/-2.4/0}{
-  \node[focuspage] (\v) at (3.8,\y) {\v};
+  \node[focuspage] (\v) at (3.8,\y) {\vid{\v}};
   \draw[flow] (u)--node[pos=.65,fill=white,inner sep=1.6pt]{\c} (\v);
 }
 \node[anchor=west] at (5,0) {
@@ -67,14 +75,14 @@ and $E$ receives the most incoming traffic.
 \begin{tabular}{@{}llrr@{}}
 \toprule
 Page & Outgoing links (count) & $d^-$ & $b_v$\\ \midrule
-U & A(18), B(0), C(22), D(0), E(0) & 3 & 12\\
-A & U(12), B(60), F(0) & 2 & 55\\
-B & U(0), C(0) & 4 & 75\\
-C & B(0), E(0) & 2 & 22\\
-D & B(15), F(0) & 2 & 0\\
-E & None & 3 & 80\\
-F & E(80) & 2 & 0\\
-G & U(0), A(37), D(0) & 0 & 0\\
+0 & 1(18), 2(0), 3(22), 4(0), 5(0) & 3 & 12\\
+1 & 0(12), 2(60), 6(0) & 2 & 55\\
+2 & 0(0), 3(0) & 4 & 75\\
+3 & 2(0), 5(0) & 2 & 22\\
+4 & 2(15), 6(0) & 2 & 0\\
+5 & None & 3 & 80\\
+6 & 5(80) & 2 & 0\\
+7 & 0(0), 1(37), 4(0) & 0 & 0\\
 \bottomrule
 \end{tabular}};
 \end{tikzpicture}
@@ -83,21 +91,21 @@ G & U(0), A(37), D(0) & 0 & 0\\
 \end{figure}
 
 \subhead{Reading the same graph in two directions}
-The row of $B$ gives its outgoing neighbors $\{U,C\}$. Reading down
-the column of $B$ gives $\{U,A,C,D\}$. For a vector $z$, $(Az)_B$
-adds $z_U+z_C$, whereas $(A^\top z)_B$ adds $z_U+z_A+z_C+z_D$.
+The row of page 2 gives its outgoing neighbors $\{0,3\}$. Reading down
+column 2 gives $\{0,1,3,4\}$. For a vector $z$, $(Az)_2$
+adds $z_0+z_3$, whereas $(A^\top z)_2$ adds $z_0+z_1+z_3+z_4$.
 This distinction determines the direction of propagation in PageRank
 and the two updates in HITS.
 
 For the real graph we store rows in compressed sparse row (CSR)
 format. Two consecutive offsets locate one row.
 For this graph they are $(0,5,8,10,12,14,14,15,18)$. The repeated 14
-encodes the empty row of $E$. A transpose index exposes incoming
+encodes the empty row of $5$. A transpose index exposes incoming
 neighbors. Each index needs $O(n+m)$ space.
 
 \subhead{How to read the examples}
 In every score table, the order runs from best to worst. For example,
-CADEB places $C$ first and $B$ fifth. The project script
+$3,1,4,5,2$ places $3$ first and $2$ fifth. The project script
 \path{scripts/verify_method_example.py} runs the graph and ranking
 routines on these inputs and generates the table rows. The example
 illustrates computation only. Chapter~\ref{ch:results} reports the
@@ -107,7 +115,7 @@ measurements on Vietnamese Wikipedia.
 \subsection{From arrows to entries of the adjacency matrix}
 
 An edge and a click answer different questions. In the graph below,
-$G\to U$ exists even though its training count is zero. A
+$7\to 0$ exists even though its training count is zero. A
 two-headed line denotes a pair of directed edges. Crossings without
 a circle are separate links.
 
@@ -115,14 +123,14 @@ a circle are separate links.
 \begin{tikzpicture}[font=\small,>=Stealth,
  crossing/.style={preaction={draw=white,line width=4pt,-}},
  both/.style={<->,very thick,sea}]
-\node[rootpage] (U) at (-2,2.05) {U};
-\node[page] (A) at (-2,-2.05) {A};
-\node[focuspage] (B) at (1,0) {B};
-\node[page] (C) at (2.6,2.05) {C};
-\node[page] (D) at (-1,0) {D};
-\node[page] (E) at (5.8,0) {E};
-\node[page] (F) at (2.6,-2.05) {F};
-\node[page] (G) at (-5.2,0) {G};
+\node[rootpage] (U) at (-2,2.05) {0};
+\node[page] (A) at (-2,-2.05) {1};
+\node[focuspage] (B) at (1,0) {2};
+\node[page] (C) at (2.6,2.05) {3};
+\node[page] (D) at (-1,0) {4};
+\node[page] (E) at (5.8,0) {5};
+\node[page] (F) at (2.6,-2.05) {6};
+\node[page] (G) at (-5.2,0) {7};
 \foreach \from/\dest in {G/U,G/A,G/D,U/D,U/C,D/B,D/F,A/F,F/E,C/E}
   \draw[flow] (\from)--(\dest);
 \draw[flow] (U) to[out=21,in=97,looseness=.85] (E);
@@ -139,17 +147,17 @@ a circle are separate links.
 \setlength{\tabcolsep}{6pt}\setlength{\fboxsep}{1pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}c|cccccccc@{}}
- & U & A & B & C & D & E & F & G\\ \hline
+ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\ \hline
 \toyAdjacency
 \end{tabular}
-\caption[Adjacency matrix of the running example]{Read across a row to follow links and down a column to find parents. Row $E$ and column $G$ are empty for different reasons.}
+\caption[Adjacency matrix of the running example]{Read across a row to follow links and down a column to find parents. Row $5$ and column $7$ are empty for different reasons.}
 \end{figure}
 
 \subhead{What a second multiplication counts}
-The entry $(A^2)_{UB}=\sum_x A_{Ux}A_{xB}=3$ counts paths of
-exactly two steps from $U$ to $B$. Their intermediate articles are
-$A,C,D$. The direct edge $U\to B$ contributes nothing to this
-entry. Multiplication by $A_{BU}=1$ closes each path into a
+The entry $(A^2)_{02}=\sum_x A_{0x}A_{x2}=3$ counts paths of
+exactly two steps from $0$ to $2$. Their intermediate articles are
+$1,3,4$. The direct edge $0\to 2$ contributes nothing to this
+entry. Multiplication by $A_{20}=1$ closes each path into a
 triangle through the query. This observation underlies the bounded
 cycle computation in Section~\ref{sec:cycle}.
 
@@ -174,7 +182,7 @@ $c_{uv}/P_{uv}=\lambda$. Summing yields $\lambda=m_u$. Zero-count
 cells receive zero mass at the maximum. Hence
 \[
  \widehat P_{uv}=c_{uv}/m_u,\qquad
- \widehat P_{U,\cdot}=(0.45,0,0.55,0,0).
+ \widehat P_{0,\cdot}=(0.45,0,0.55,0,0).
 \]
 Division by 40 preserves order. At $m_u=0$ there is no unique
 estimate. Count then returns the common tie order.
@@ -188,7 +196,7 @@ estimate. Count then returns the common tie order.
 \State \Return candidates sorted by increasing $(-s_v,t_v,\mathrm{str}(v))$
 \end{procedurebox}
 
-\toytable{Behavioral baselines on the five links of $U$.}{\toyUniform\toyPop\toyCount}
+\toytable{Behavioral baselines on the five links of $0$.}{\toyUniform\toyPop\toyCount}
 
 The common hash avoids rewarding early links when counts tie.
 The implementation in \path{ranking.py} uses compact UTF-8 JSON.
@@ -201,10 +209,10 @@ time and $O(k)$ space.
 \clearpage
 \subsection{Backing off when a row is sparse}
 
-Count gives $B,D,E$ the same score even though $E$ has 80 recorded
-visits from $F$. To make that evidence usable, allocate $\mu$
+Count gives $2,4,5$ the same score even though $5$ has 80 recorded
+visits from $6$. To make that evidence usable, allocate $\mu$
 additional observations according to a prior. First smooth the
-incoming counts by one so that a destination such as $D$ can receive
+incoming counts by one so that a destination such as $4$ can receive
 positive probability. Then mix with a uniform distribution,
 \[
  b_u^+(v)=\frac{b_v+1}{\sum_{x\in C(u)}(b_x+1)},\qquad
@@ -230,8 +238,8 @@ events to $1/101$ after a thousand.
 \end{procedurebox}
 
 \subhead{What changes for the query article?}
-June selected $\mu=10$ and $\eta=1$. For $U$ the prior numerator
-is $(56,76,23,1,81)$ and the sum is 237. Thus $E$ receives
+June selected $\mu=10$ and $\eta=1$. For page 0 the prior numerator
+is $(56,76,23,1,81)$ and the sum is 237. Thus $5$ receives
 $(0+10\cdot81/237)/50=0.06835$. The prior accounts for one fifth
 of the final distribution.
 
@@ -248,7 +256,7 @@ $O(k)$ time and $O(k)$ space including the output.
 In-degree gives every referring page one vote. PageRank asks how often
 a random surfer would arrive at a page \cite{pagerank,course}. A page
 with many links divides its influence among them. The sole link from
-$F$ transfers all its following probability to $E$, whereas $U$ divides
+Page 6 transfers all its following probability to $5$, whereas page 0 divides
 its share five ways.
 
 \subsection{A stationary distribution with restarts}
@@ -272,7 +280,7 @@ and $\alpha=0.85$. The second term gives every vertex positive mass.
    \State $f_i\gets x_i/\max(1,d_i)$ for all $i$
    \State $\beta\gets(1-\alpha+\alpha\sum_{i:d_i=0}x_i)/n$
    \State $y\gets\alpha A^\top f+\beta\mathbf{1}$
-   \If{$\|y-x\|_1<10^{-11}$}
+   \If{$\|y-x\|_1<10^{-11}$\enspace}
       \State \Return $y$
    \EndIf
    \State $x\gets y$
@@ -280,41 +288,37 @@ and $\alpha=0.85$. The second term gives every vertex positive mass.
 \State Report nonconvergence
 \end{procedurebox}
 
-\subhead{Why the iteration settles}
-Filling each empty row with $r^\top$ gives a stochastic matrix.
-Its transpose cannot increase an $L_1$ distance. Therefore
-$\|T(x)-T(y)\|_1\leq\alpha\|x-y\|_1$. For $\alpha<1$ the fixed
-point is unique. By summing the geometric tail, the distance from
-$x$ to this fixed point is at most $\|T(x)-x\|_1/(1-\alpha)$.
-This bound also applies to the local walk below.
+The restart probability keeps the walk well defined even when it
+enters a disconnected component. Appendix~\ref{app:cost} gives
+the convergence bound and resource costs.
 
 \clearpage
 \subsection{Why the page with fewer inlinks can win}
 
-Initially every article has mass $1/8$. Three pages point to $E$.
+Initially every article has mass $1/8$. Three pages point to $5$.
 At the first step their combined contribution before damping is
 $(1/5+1/2+1)/8=0.2125$. The common amount added to each page is
-$\beta=(0.15+0.85/8)/8=0.03203125$ because $E$ itself is dangling.
+$\beta=(0.15+0.85/8)/8=0.03203125$ because $5$ itself is dangling.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\small]
 \foreach \v/\y/\s in {U/1.55/0.0250,C/0/0.0625,F/-1.55/0.1250}{
- \node[page] (\v) at (0,\y) {\v};
+ \node[page] (\v) at (0,\y) {\vid{\v}};
 }
-\node[focuspage] (e) at (5,0) {E};
+\node[focuspage] (e) at (5,0) {5};
 \foreach \v/\s in {U/0.0250,C/0.0625,F/0.1250}
  \draw[flow] (\v)--node[midway,fill=white,inner sep=2pt]{$\s$}(e);
 \draw[flow,dashed,sea] (e)--node[above]{redistribute} (8,0);
 \node[anchor=west,text width=5.4cm,align=left] at (8.1,0)
- {All eight pages receive\\$0.85\,x_E/8$ each\\from the empty row,\\plus $0.15/8$ from restart.};
+ {All eight pages receive\\$0.85\,x_5/8$ each\\from the empty row,\\plus $0.15/8$ from restart.};
 \end{tikzpicture}
-\caption[Mass reaching a dangling page]{First-step link contributions to $E$ before damping. The dashed arrow accounts for its own mass in the same update.}
+\caption[Mass reaching a dangling page]{First-step link contributions to $5$ before damping. The dashed arrow accounts for its own mass in the same update.}
 \end{figure}
 
-Hence $x^{(1)}_E=0.85(0.2125)+\beta=0.21265625$.
-For $B$, the four referring pages split their mass among five, three,
-two and two links. The result is $x^{(1)}_B=0.194948$.
+Hence $x^{(1)}_5=0.85(0.2125)+\beta=0.21265625$.
+For $2$, the four referring pages split their mass among five, three,
+two and two links. The result is $x^{(1)}_2=0.194948$.
 Table~\ref{tab:prtrace} shows how these values stabilize.
 
 \begin{table}[H]\centering\small
@@ -322,20 +326,13 @@ Table~\ref{tab:prtrace} shows how these values stabilize.
 \label{tab:prtrace}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
-Step & U & A & B & C & D & E & F & G\\ \midrule
+Step & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\ \midrule
 \toyTraceZero\toyTraceOne\toyTraceTwo\toyTraceFinal
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\toytable{Two global scores projected onto the links of $U$.}{\toyIn\toyPR}
-
-In \path{course_graph.py} the reverse index supplies in-degrees in
-$O(n+m)$ preparation time. Each PageRank iteration makes a sparse
-matrix--vector product. Over $T$ iterations this costs $O(T(n+m))$
-time and $O(n+m)$ storage. The full run took 92 iterations. We
-reuse the resulting scores for all sources, paying $O(k)$ to read a
-row of candidate values.
+\toytable{Two global scores projected onto the links of $0$.}{\toyIn\toyPR}
 
 \clearpage
 \subsection{Restarting at the current article}
@@ -357,7 +354,7 @@ cannot recommend itself, so use the conditional probability
 \State Form row probabilities $P$ and empty-row indicators $z$ on $W$
 \For{$t=0,\dots,1000$}
    \State $y\gets (P^\top x+(1+z^\top x)e_u)/2$
-   \If{$\|y-x\|_1\leq10^{-10}$}
+   \If{$\|y-x\|_1\leq10^{-10}$\enspace}
       \State \Return $\mathrm{round}(x_{C(u)}/(1-x_u),10)$
    \EndIf
    \State $x\gets y$
@@ -365,72 +362,65 @@ cannot recommend itself, so use the conditional probability
 \State Report nonconvergence
 \end{procedurebox}
 
-\subhead{Following two steps from $U$}
-The local graph excludes $F$ and $G$. The row of $A$ now divides
-its mass between $U$ and $B$, and the only surviving link from $D$
-goes to $B$. Starting at $U$ gives
+\subhead{Following two steps from $0$}
+The local graph excludes pages 6 and 7. The row of $1$ now divides
+its mass between $0$ and $2$, and the only surviving link from $4$
+goes to $2$. Starting at $0$ gives
 \[
  x^{(1)}=(.5,.1,.1,.1,.1,.1),\qquad
  x^{(2)}=(.60,.05,.15,.075,.05,.075).
 \]
-For example, $B$ receives
-$\tfrac12(.5/5+.1/2+.1/2+.1)=.15$ from $U,A,C,D$.
-After 23 updates $x_U=0.58651$ and $x_B=0.12512$. Removing the
-source gives $Q_U(B)=0.30260$.
+For example, $2$ receives
+$\tfrac12(.5/5+.1/2+.1/2+.1)=.15$ from $0,1,3,4$.
+After 23 updates $x_0=0.58651$ and $x_2=0.12512$. Removing the
+source gives $Q_0(2)=0.30260$.
 
 \toytable{Changing graph scope, continuation and restart together.}{\toyPR\toyPPR}
 
-The new winner is $B$. Three choices changed simultaneously, so
+Page 2 now leads. Three choices changed simultaneously, so
 this comparison alone cannot isolate the effect of personalization.
 
 \clearpage
 \subsection{What fetching one more page reveals}
 
-An open system knows all five titles after fetching $U$. It still
+An open system knows all five titles after fetching $0$. It still
 lacks their outgoing rows. This distinction lets us vary the amount of
 structural evidence while keeping the candidates fixed.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\foreach \offset/\heading in {0/Only U fetched,7.6/U and D fetched}{
+\foreach \offset/\heading in {0/Only 0 fetched,7.6/0 and 4 fetched}{
  \begin{scope}[xshift=\offset cm]
  \node[font=\bfseries] at (2.6,2.05) {\heading};
- \node[rootpage] (u) at (.5,0) {U};
+ \node[rootpage] (u) at (.5,0) {0};
  \foreach \v/\x/\y in {A/2/1.25,B/4.4/.7,C/2/-1.25,D/4.4/-.7,E/3.2/0}{
-   \node[page] (\v) at (\x,\y) {\v};
+   \node[page] (\v) at (\x,\y) {\vid{\v}};
    \draw[flow] (u)--(\v);
  }
  \ifdim\offset cm>0cm
-  \node[focuspage] at (D) {D};
+  \node[focuspage] at (D) {4};
   \draw[focusflow] (D)--(B);
-  \node[text=sea] at (2.6,-2.1) {$Q(B)=3/11$};
+  \node[text=sea] at (2.6,-2.1) {$Q(2)=3/11$};
  \else
-  \node[text=muted] at (2.6,-2.1) {$Q(B)=1/5$};
+  \node[text=muted] at (2.6,-2.1) {$Q(2)=1/5$};
  \fi
  \end{scope}
 }
 \end{tikzpicture}
-\caption[Observing one more link row]{Both queries admit the same five destinations. In the right panel, the newly visible link $D\to B$ survives the local restriction. The link $D\to F$ leaves the neighborhood.}
+\caption[Observing one more link row]{Both queries admit the same five destinations. In the right panel, the newly visible link $4\to 2$ survives the local restriction. The link $4\to 6$ leaves the neighborhood.}
 \label{fig:ppr}
 \end{figure}
 
-With only $U$ fetched, all five destinations return their mass to
-$U$. Symmetry gives each a conditional share of $1/5$. After reading
-$D$, four destinations still receive only the direct amount
-$a=x_U/10$. The fifth, $B$, receives $a+x_D/2=1.5a$.
-The new normalizer is $5.5a$, so $Q(B)=3/11$ and every other share
-is $2/11$. With all local rows available, $Q(B)$ rises to 0.3026.
+With only $0$ fetched, all five destinations return their mass to
+$0$. Symmetry gives each a conditional share of $1/5$. After reading
+$4$, four destinations still receive only the direct amount
+$a=x_0/10$. The fifth, $2$, receives $a+x_4/2=1.5a$.
+The new normalizer is $5.5a$, so $Q(2)=3/11$ and every other share
+is $2/11$. With all local rows available, $Q(2)$ rises to 0.3026.
 
-\subhead{From local rows to a sparse solve}
-For any vertex set $W$, write $n_W=|W|$, $m_W$ for its internal
-edges and $L_W=\sum_{v\in W}d^+(v)$ for the row entries inspected
-when all rows are available. A small induced graph may still require
-reading a large number of external links. In \path{full_predict.py}
-a dictionary maps global to local IDs. Constructing the induced
-matrix takes expected $O(n_W+L_W)$ time. Then
-\path{sparse_models.py} uses $O(T(n_W+m_W))$ time and
-$O(n_W+m_W+T)$ space including its residual trace.
-
+\subhead{What has to be fetched?}
+A complete local solve needs only the outgoing rows of the source
+and its direct neighbors. Let $n_W$ be their total number.
 Here $n_W\leq501$ by the panel's degree rule. In the masked
 experiment we reuse the solution for repeated availability patterns.
 The comparison measures a local prior's dependence on fetched rows.
@@ -445,11 +435,11 @@ An overview article can point to many useful resources. Conversely,
 a specialist article can receive links from many such overviews.
 Hyperlink-Induced Topic Search (HITS) assigns each page two scores,
 a hub score $h$ for linking and an authority score $a$ for being linked
-\cite{hits,course}. On a chosen graph with adjacency $B$, the updates
+\cite{hits,course}. On a chosen graph with adjacency $A_W$, the updates
 are
 \[
- h^{(t+1)}=Ba^{(t)},\qquad
- \widetilde a^{(t+1)}=B^\top h^{(t+1)},\qquad
+ h^{(t+1)}=A_W a^{(t)},\qquad
+ \widetilde a^{(t+1)}=A_W^\top h^{(t+1)},\qquad
  a^{(t+1)}=\frac{\widetilde a^{(t+1)}}{\|\widetilde a^{(t+1)}\|_2}.
 \]
 A hub accumulates the authorities it cites. Each cited page then
@@ -459,21 +449,21 @@ by the number of outgoing links.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
 \foreach \id/\y/\h in {U/1.8/5,A/.6/3,C/-.6/2,D/-1.8/2}{
- \node[page] (\id) at (2,\y) {\id};
- \node[anchor=east] at (1.4,\y) {$h_{\id}=\h$};
+ \node[page] (\id) at (2,\y) {\vid{\id}};
+ \node[anchor=east] at (1.4,\y) {$h_{\vid{\id}}=\h$};
 }
-\node[focuspage] (b) at (6.1,0) {B};
+\node[focuspage] (b) at (6.1,0) {2};
 \foreach \id in {U,A,C,D}{\draw[flow] (\id)--(b);}
 \node[anchor=west,align=left] at (7.1,0) {\textbf{First authority update}\\[5pt]
-$\widetilde a_B=5+3+2+2=12$\\[5pt]
-$\widetilde a_E=5+2+1=8$\\[5pt]
+$\widetilde a_2=5+3+2+2=12$\\[5pt]
+$\widetilde a_5=5+2+1=8$\\[5pt]
 \textcolor{muted}{Before common normalization}};
 \end{tikzpicture}
-\caption[Hub contributions to an authority]{On the eight-page graph, starting from ones makes each first hub score its out-degree. All four hubs linking to $B$ contribute.}
+\caption[Hub contributions to an authority]{On the eight-page graph, starting from ones makes each first hub score its out-degree. All four hubs linking to $2$ contribute.}
 \end{figure}
 
 \subhead{Why two sparse products suffice}
-Substitution gives $\widetilde a=B^\top B a$. Entry $(i,j)$ of the
+Substitution gives $\widetilde a=A_W^\top A_W a$. Entry $(i,j)$ of the
 product counts pages citing both $i$ and $j$. Repeated multiplication
 amplifies the leading eigenspace. If the leading singular value is
 simple and the initial vector has a nonzero projection, the normalized
@@ -483,7 +473,7 @@ values can make the result depend on initialization.
 In ID order, starting from ones gives the first unnormalized authority
 vector $(8,8,12,7,8,8,5,0)$. The implementation starts from
 $\mathbf{1}/\sqrt{8}$. This scales every coordinate equally and leaves
-the normalized result unchanged. Applying $B$ and $B^\top$ in
+the normalized result unchanged. Applying $A_W$ and $A_W^\top$ in
 sequence avoids storing a potentially dense co-citation matrix.
 
 \clearpage
@@ -498,92 +488,43 @@ Both return authority only for $C(u)$.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
 \draw[rounded corners=5pt,draw=sea,fill=lightsea!55](-.7,-1.35) rectangle (10.2,1.35);
-\node[focuspage] (g) at (0,0) {G};
-\node[rootpage] (u) at (2.6,0) {U};
+\node[focuspage] (g) at (0,0) {7};
+\node[rootpage] (u) at (2.6,0) {0};
 \draw[flow] (g)--(u);
 \node[draw=ink,rounded corners,fill=white,align=center,minimum height=1.55cm,text width=4cm] (c) at (7.35,0)
- {$A,\ B,\ C,\ D,\ E$\\[3pt]Direct candidates};
+ {$1,\ 2,\ 3,\ 4,\ 5$\\[3pt]Direct candidates};
 \draw[flow] (u)--node[above]{five links}(c);
-\node[page] (f) at (13,0) {F};
-\draw[flow,dashed] (c.east)--node[above] {$A,D$} (f);
+\node[page] (f) at (13,0) {6};
+\draw[flow,dashed] (c.east)--node[above] {$1,4$} (f);
 \node[above=2mm of g] {Parent};
 \node[above=2mm of u] {Root};
 \node[below=2mm of f] {Outside};
 \node[below,text=sea] at (4.75,-1.45) {Seven-page base for rooted HITS};
 \end{tikzpicture}
-\caption[Expanding a single HITS root]{Membership view. $G$ links to $U$ and joins the base. $F$ is two steps away and has no link to $U$. All edges inside the base enter the calculation.}
+\caption[Expanding a single HITS root]{Page 7 links to page 0 and joins the base. Page 6 is two steps away and has no link to $0$. All edges inside the base enter the calculation.}
 \end{figure}
 
 \begin{procedurebox}{Compute global or rooted HITS authority}
-\Require Vertex set $W$, internal edges $B=A[W,W]$, candidate IDs $C(u)$
+\Require Vertex set $W$, internal edges $A_W=A[W,W]$, candidate IDs $C(u)$
 \State $a\gets\mathbf{1}/\sqrt{|W|}$
 \For{$t=1,\dots,2000$}
-   \State $h\gets Ba$, \quad $y\gets B^\top h$
+   \State $h\gets A_W a$, \quad $y\gets A_W^\top h$
    \If{$\|y\|_2=0$} \State \Return zeros on $C(u)$ \EndIf
    \State $y\gets y/\|y\|_2$
-   \If{$\|y-a\|_2<10^{-9}$} \State \Return $\mathrm{round}(y_{C(u)},9)$ \EndIf
+   \If{$\|y-a\|_2<10^{-9}$\enspace} \State \Return $\mathrm{round}(y_{C(u)},9)$ \EndIf
    \State $a\gets y$
 \EndFor
 \State Report nonconvergence
 \end{procedurebox}
 
-Removing $F$ reduces the first hub scores of $A$ and $D$ by one
-each. The first raw authority of $B$ falls from 12 to 10. The first
-raw value of $E$ drops from 8 to 7 when its parent $F$ disappears.
-After 21 rooted iterations, $A$ and $D$ both outrank $E$.
+Removing page 6 reduces the first hub scores of $1$ and $4$ by one
+each. The first raw authority of $2$ falls from 12 to 10. The first
+raw value of $5$ drops from 8 to 7 when its parent $6$ disappears.
+After 21 rooted iterations, $1$ and $4$ both outrank $5$.
 
 \toytable{Authority scores. Each vector is normalized on its own base.}{\toyGlobal\toyRoot}
 
 \clearpage
-\subsection{The cost of a reverse neighborhood}
-
-For a source with five outgoing links, local PPR always has six
-vertices. Rooted HITS can grow far beyond six. A page may receive
-many incoming links while offering few outgoing ones. The chosen
-base controls both the evidence available to a ranker and its cost.
-
-\begin{table}[H]\centering\small
-\caption[Which pages enter the computation?]{Graph scopes for $U$. All four systems return scores for the same five destinations.}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
-\toprule
-Method & Vertices & Edges & Includes $G$ & Includes $F$\\ \midrule
-Global PageRank & 8 & 18 & Yes & Yes\\
-Local PPR & 6 & 12 & No & No\\
-Global HITS & 8 & 18 & Yes & Yes\\
-Rooted HITS & 7 & 15 & Yes & No\\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-\subhead{What the implementation actually scans}
-The $U$ base for rooted HITS retains 15 edges. To build it,
-\path{course_graph.py} inspects 17 row entries before rejecting the
-two edges to $F$. The other missing edge, $F\to E$, lies in a row
-that the algorithm never reads. Filtering a subgraph can therefore
-be more expensive than counting its internal links suggests.
-
-For global HITS, $T$ iterations take $O(T(n+m))$ time and
-$O(n+m)$ space. For rooted HITS, let $b=1+d^+(u)+d^-(u)$
-count ID occurrences before deduplication. Sorting and merging
-these IDs costs $O(b\log b)$. Row extraction and sparse iteration give
-\[
- O\bigl(b\log b+L_W+T(n_W+m_W)\bigr)
- \quad\text{time per source.}
-\]
-A shared reverse index costs $O(n+m)$ space. A reusable array of
-$n$ integers maps global IDs to local offsets. The temporary row
-copy, masked edge lists and current vectors take $O(n_W+L_W)$
-additional space. Only touched entries of the mapping need resetting.
-
-\subhead{How large are the queries on Wikipedia?}
-Across 21,000 sources the median base contained 16 pages. The
-largest contained 110,259, and the maximum iteration count was
-607. These two maxima need not come from the same source.
-The cap of 500 outgoing neighbors protects the PPR solve. It places
-no comparable upper bound on the incoming neighborhood of HITS.
-For this reason a service estimating capacity should examine large
-queries alongside the median.
-
 \clearpage
 \section{CycleRank}\label{sec:cycle}
 \subsection{Evidence from a path that returns to the source}
@@ -604,32 +545,32 @@ return pair therefore outweighs two triangles but falls short of three.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\node[rootpage] (a) at (0,0) {U};
-\node[focuspage] (b) at (3,0) {A};
+\node[rootpage] (a) at (0,0) {0};
+\node[focuspage] (b) at (3,0) {1};
 \draw[flow] (a) to[bend left=32] (b);
 \draw[focusflow] (b) to[bend left=32] (a);
-\node[align=center] at (1.5,-2.1) {\textbf{Two edges}\\$A$ receives $e^{-2}$};
+\node[align=center] at (1.5,-2.1) {\textbf{Two edges}\\$1$ receives $e^{-2}$};
 \draw[ink!30] (5,-2.3)--(5,1.7);
-\node[rootpage] (u) at (6.5,-.4) {U};
-\node[focuspage] (d) at (9.45,1.25) {D};
-\node[focuspage] (v) at (12.4,-.4) {B};
+\node[rootpage] (u) at (6.5,-.4) {0};
+\node[focuspage] (d) at (9.45,1.25) {4};
+\node[focuspage] (v) at (12.4,-.4) {2};
 \draw[flow] (u)--(d);
 \draw[flow] (d)--(v);
 \draw[focusflow] (v)--(u);
-\node[align=center] at (9.45,-2.1) {\textbf{Three edges}\\$D$ and $B$ each receive $e^{-3}$};
+\node[align=center] at (9.45,-2.1) {\textbf{Three edges}\\$4$ and $2$ each receive $e^{-3}$};
 \end{tikzpicture}
-\caption[Two sources of cycle credit]{The final green edge returns to $U$. The score includes both intermediate vertices of a triangle when both are candidates.}
+\caption[Two sources of cycle credit]{The final green edge returns to $0$. The score includes both intermediate vertices of a triangle when both are candidates.}
 \end{figure}
 
 \subhead{Counting the paths by hand}
-There are two reciprocal pairs, $U\to A\to U$ and $U\to B\to U$.
-The three triangles all return through $B$,
+There are two reciprocal pairs, $0\to 1\to 0$ and $0\to 2\to 0$.
+The three triangles all return through $2$,
 \[
- U\to A\to B\to U,\quad U\to C\to B\to U,\quad
- U\to D\to B\to U.
+ 0\to 1\to 2\to 0,\quad 0\to 3\to 2\to 0,\quad
+ 0\to 4\to 2\to 0.
 \]
-Thus $B$ receives $e^{-2}+3e^{-3}=0.28470$ while $A$ receives
-$e^{-2}+e^{-3}=0.18512$. Article $E$ receives no credit because
+Thus page 2 receives $e^{-2}+3e^{-3}=0.28470$ while $1$ receives
+$e^{-2}+e^{-3}=0.18512$. Article $5$ receives no credit because
 it has no outgoing edge. It led the global PageRank ranking.
 
 \toytable{Short return paths on the same graph.}{\toyCycles}
@@ -659,20 +600,20 @@ one rooted directed triangle, so the rule counts it exactly once.
 \end{procedurebox}
 
 \begin{table}[H]\centering\small
-\caption[Middle-edge tests on the example]{With $R=\{A,B,G\}$, the test needs only two membership checks per edge.}
+\caption[Middle-edge tests on the example]{With $R=\{1,2,7\}$, the test needs only two membership checks per edge.}
 \begin{tabularx}{\linewidth}{@{}lllY@{}}
 \toprule
 Edge & Tail in $D$ & Head in $R$ & Consequence\\ \midrule
-$D\to B$ & Yes & Yes & Adds one triangle to $D$ and $B$\\
-$B\to C$ & Yes & No & $C$ has no edge to $U$\\
-$G\to A$ & No & Yes & $U$ has no edge to $G$\\
-$C\to E$ & Yes & No & $E$ ends the walk\\
+$4\to 2$ & Yes & Yes & Adds one triangle to $4$ and $2$\\
+$2\to 3$ & Yes & No & $3$ has no edge to $0$\\
+$7\to 1$ & No & Yes & $0$ has no edge to $7$\\
+$3\to 5$ & Yes & No & $5$ ends the walk\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subhead{Cost and limits of the shortcut}
-The implementation reuses the base extracted for HITS. Boolean
+The implementation reuses the base extracted for HITS. With $n_W$ vertices and $m_W$ internal edges, Boolean
 membership arrays and two indexed counts in \path{course_graph.py}
 cost $O(n_W+m_W)$ extra time and space, including the edge mask.
 A standalone implementation must also pay for base construction
@@ -714,28 +655,28 @@ so the sampler uses $w$ alone.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\node[rootpage] (u) at (0,0) {U};
-\node[page] (a) at (3.5,0) {A};
+\node[rootpage] (u) at (0,0) {0};
+\node[page] (a) at (3.5,0) {1};
 \draw[flow] (u) to[bend left=24] node[above] {last step} (a);
 \draw[focusflow] (a) to[bend left=26] node[below] {return} (u);
-\node[focuspage] (b) at (6.75,1.15) {B};
-\node[focuspage] (f) at (6.75,-1.15) {F};
+\node[focuspage] (b) at (6.75,1.15) {2};
+\node[focuspage] (f) at (6.75,-1.15) {6};
 \draw[focusflow] (a)--(b);
 \draw[focusflow] (a)--(f);
-\node[anchor=west] at (7.55,1.15) {$B\to U$ exists \quad weight $1$};
-\node[anchor=west] at (7.55,0) {$U$ is previous \quad weight $1/p$};
-\node[anchor=west] at (7.55,-1.15) {$F\to U$ absent \quad weight $1/q$};
+\node[anchor=west] at (7.55,1.15) {$2\to 0$ exists \quad weight $1$};
+\node[anchor=west] at (7.55,0) {$0$ is previous \quad weight $1/p$};
+\node[anchor=west] at (7.55,-1.15) {$6\to 0$ absent \quad weight $1/q$};
 \end{tikzpicture}
-\caption[Three possible steps after a visit to A]{The previous page is $U$. Green arrows show the next choices. The right column lists bias factors before normalization.}
+\caption[Three possible steps after a visit to 1]{The previous page is $0$. Green arrows show the next choices. The right column lists bias factors before normalization.}
 \end{figure}
 
 \subhead{The effect of the two parameters}
-With $w=1$, $p=1$ and $q=2$, the weights for $(U,B,F)$ after
-$U\to A$ are $(1,1,1/2)$. Dividing by $5/2$ gives $(.4,.4,.2)$.
+With $w=1$, $p=1$ and $q=2$, the weights for $(0,2,6)$ after
+$0\to 1$ are $(1,1,1/2)$. Dividing by $5/2$ gives $(.4,.4,.2)$.
 Increasing $p$ to two while holding $q$ fixed would give
 $(.25,.50,.25)$. The return becomes less likely and both alternatives
 gain probability. These effects depend on which edges exist. At
-$F$, even a strong bias cannot create an alternative to $E$.
+$6$, even a strong bias cannot create an alternative to $5$.
 
 \clearpage
 \subsection{Adding click weights without removing hyperlinks}
@@ -748,14 +689,14 @@ If $m_v=0$ the static and weighted transition distributions agree for
 the same previous vertex.
 
 \begin{table}[H]\centering\small
-\caption[Reweighting transitions from A]{The same step $U\to A$ under both sampling rules. Multiply each proposal weight by the bias and divide by the sum of the products.}
+\caption[Reweighting transitions from 1]{The same step $0\to 1$ under both sampling rules. Multiply each proposal weight by the bias and divide by the sum of the products.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Next & $c_{Ax}$ & $w_{Ax}$ & Bias & Product & Static prob. & Weighted prob.\\
+Next & $c_{1x}$ & $w_{1x}$ & Bias & Product & Static prob. & Weighted prob.\\
 \midrule
-U & 12 & 45.333 & 1 & 45.333 & .4000 & .2918\\
-B & 60 & 93.333 & 1 & 93.333 & .4000 & .6009\\
-F & 0 & 33.333 & .5 & 16.667 & .2000 & .1073\\
+0 & 12 & 45.333 & 1 & 45.333 & .4000 & .2918\\
+2 & 60 & 93.333 & 1 & 93.333 & .4000 & .6009\\
+6 & 0 & 33.333 & .5 & 16.667 & .2000 & .1073\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -774,47 +715,35 @@ F & 0 & 33.333 & .5 & 16.667 & .2000 & .1073\\
 \State \Return $P$
 \end{procedurebox}
 
-\subhead{Why rejection sampling works}
-After the first step, the chance of proposing and accepting $x$ on
-one attempt is proportional to $w_{vx}\alpha_{p,q}(t,x)/M$.
-Conditioning on acceptance cancels the common bound $M$. Here
-the configured biases give acceptance of at least $1/2$, so the expected number of trials is at
-most two. The code batches active walks and skips the acceptance
-draw on the first step. Each walk stops at a dangling article.
-
-In \path{course_walks.py} static proposals index a CSR row directly.
-For weighted proposals a cumulative array stores the row ID plus
-the cumulative probability. Binary search locates the sampled edge.
-This avoids a separate distribution for every ordered pair of states.
-
-With maximum out-degree $\Delta$, at most $n(\ell-1)$ accepted
-steps and the stated biases, an upper bound on expected walk time
-is $O(n\ell(1+\Delta))$ for static proposals and
-$O(n\ell(1+\Delta+\log m))$ for weighted ones after preprocessing.
-The $\Delta$ term bounds the reverse-edge membership test.
+\subhead{What happens at a dead end?}
+An accepted move to page 5 ends the walk because its row is empty.
+That differs from PageRank, which recycles mass at an empty row.
+Each article starts one path. The sampler runs all active paths in
+batches and uses the first proposal without a rejection test.
+Appendix~\ref{app:cost} derives the acceptance rule and sampling cost.
 
 \clearpage
 \subsection{What skip-gram learns from one walk}
 
-With seed 17, the static walk beginning at $U$ is $U,B,U,B,C,E$.
+With seed 17, the static walk beginning at $0$ is $0,2,0,2,3,5$.
 A window radius of three makes the third token adjacent in the training
 objective to all five other positions. Repeated tokens supply repeated
-examples. A singleton walk at $E$ creates no context pairs, though
-$E$ still occurs in paths from other starts.
+examples. A singleton walk at $5$ creates no context pairs, though
+$5$ still occurs in paths from other starts.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
 \foreach \v/\i in {U/1,B/2,U/3,B/4,C/5,E/6}{
- \node[page] (p\i) at (2.1*\i,0) {\v};
+ \node[page] (p\i) at (2.1*\i,0) {\vid{\v}};
  \node[text=muted] at (2.1*\i,-.8) {\i};
 }
-\node[rootpage] at (p3) {U};
+\node[rootpage] at (p3) {0};
 \foreach \j in {1,2,4,5,6}{
  \draw[flow,sea] (p3.north) to[out=90,in=90,looseness=.68] (p\j.north);
 }
 \node[anchor=north] at (6.3,-1.15) {\textbf{Center at position 3}};
 \end{tikzpicture}
-\caption[Skip-gram contexts within a walk]{A context window on one sampled path. Both occurrences of $B$ contribute a positive pair with $U$. Arrows denote training pairs.}
+\caption[Skip-gram contexts within a walk]{A context window on one sampled path. Both occurrences of $2$ contribute a positive pair with $0$. Arrows denote training pairs.}
 \end{figure}
 
 \subhead{From a prediction objective to a practical update}
@@ -831,7 +760,7 @@ maximize
  \sigma(a)=\frac{1}{1+e^{-a}}.
 \]
 For one term with label $y$ and dot product $a$, the derivative
-with respect to $a$ is $y-\sigma(a)$. If the $U,B$ score is zero,
+with respect to $a$ is $y-\sigma(a)$. If the $0,2$ score is zero,
 the positive example gives $+0.5$. A noise example at zero gives
 $-0.5$. With three noise samples and all four scores zero, the initial
 objective is $4\log(1/2)\approx-2.773$.
@@ -872,18 +801,10 @@ training, but the final pair score alone cannot encode direction.
 \midrule
 \toyWeightedOne\toyWeightedTwo\toyWeightedThree\toyWeighted}
 
-On the tiny static corpus, the leading page changes from $A$ to $E$
-to $D$. For $D$, $(-.2275+.1524+.2588)/3\approx.0612$.
-The small corpus illustrates seed variation. Its winning article has
-no bearing on which model performs best on Wikipedia.
-
-\subhead{Training cost}
-Let $N$ be walk tokens, $w$ the radius, $d$ the dimension, $K$ the
-negative count, $e$ the epochs and $P$ the scored pairs. Training
-and scoring per seed cost $O(eNw(K+1)d+Pd)$ time. Storage is
-$O(n+m+n\ell+nd+P)$ with a padded path matrix of length $\ell$.
-A static proposal costs $O(1)$ and a weighted one $O(\log m)$,
-plus the cost of testing the reverse edge on later steps. Each run uses one worker, a fixed window and no frequent-token subsampling.
+Seed 43 gives identical scores because both samplers produced the
+same eight paths. We compared the token sequences before training.
+Seeds 17 and 29 produced different corpora. On Wikipedia all three
+pairs of walk matrices differ (Section~\ref{sec:directed}).
 
 \clearpage
 \section{Hybrid Models and Rank Fusion}\label{sec:fusion}
@@ -899,11 +820,11 @@ probability vector $\pi$ on the same destinations,
 Dividing by $m_u+\tau$ would convert the result into a probability
 without changing the order. We use incoming traffic $b_u^+$, local
 PPR $Q_u$, or first-occurrence position. For position $j=1,\ldots,k$,
-the prior is $\pi_j=(1/j)/H_k$, where $H_k=\sum_{i=1}^k1/i$.
+the prior is $\pi_j=(1/j)/Z_k$, where $Z_k=\sum_{i=1}^k1/i$.
 
 \begin{procedurebox}{Combine counts with a prior or its shuffled control}
 \Require Source $u$, ordered candidates, prior type, fixed mass $\tau$
-\State Compute $b_u^+$, $Q_u$ or $(1,1/2,\ldots,1/k)/H_k$ as requested
+\State Compute $b_u^+$, $Q_u$ or $(1,1/2,\ldots,1/k)/Z_k$ as requested
 \If{using the position control}
    \State Sort target IDs by a separate seeded hash for this source
    \State Assign the same decreasing position weights in that hash order
@@ -911,10 +832,10 @@ the prior is $\pi_j=(1/j)/H_k$, where $H_k=\sum_{i=1}^k1/i$.
 \State \Return $c_{uv}+\tau\pi_u(v)$ for every $v\in C(u)$
 \end{procedurebox}
 
-At $U$, $H_5=137/60$. The position weights are
-$(60,30,20,15,12)/137$. Adding ten units gives $A$ a bonus of
-$600/137=4.380$ and $C$ a bonus of $200/137=1.460$. The original
-four-click lead of $C$ shrinks to $1.080$. The order would reverse
+At $0$, $Z_5=137/60$. The position weights are
+$(60,30,20,15,12)/137$. Adding ten units gives $1$ a bonus of
+$600/137=4.380$ and $3$ a bonus of $200/137=1.460$. The original
+four-click lead of $3$ shrinks to $1.080$. The order would reverse
 when $\tau>4\cdot137/40=13.7$.
 
 \toytable{Prior scores at the June settings. Only Count+PPR uses one unit of mass.}{
@@ -942,8 +863,8 @@ input list \cite{course}.
 \node at (1,1) {\textbf{Markov}};
 \node at (8,1) {\textbf{Local PPR}};
 \foreach \v/\a/\b in {A/2/5,B/4/1,C/1/2,D/5/4,E/3/3}{
- \node[page,minimum size=6mm] (m\v) at (1,{.8-.83*\a}) {\v};
- \node[page,minimum size=6mm] (q\v) at (8,{.8-.83*\b}) {\v};
+ \node[page,minimum size=6mm] (m\v) at (1,{.8-.83*\a}) {\vid{\v}};
+ \node[page,minimum size=6mm] (q\v) at (8,{.8-.83*\b}) {\vid{\v}};
  \node[text=muted] at (.25,{.8-.83*\a}) {\a};
  \node[text=muted] at (8.75,{.8-.83*\b}) {\b};
 }
@@ -951,10 +872,10 @@ input list \cite{course}.
 \draw[sea,very thick] (mB)--(qB);
 \draw[ink,very thick] (mC)--(qC);
 \node[anchor=west,align=left] at (9.6,-1.6)
- {\textcolor{ink}{\textbf{C ranks 1 and 2}}\\Borda $=12-1-2=9$\\[8pt]
-  \textcolor{sea}{\textbf{B ranks 4 and 1}}\\Borda $=12-4-1=7$};
+ {\textcolor{ink}{\textbf{3 ranks 1 and 2}}\\Borda $=12-1-2=9$\\[8pt]
+  \textcolor{sea}{\textbf{2 ranks 4 and 1}}\\Borda $=12-4-1=7$};
 \end{tikzpicture}
-\caption[Two input lists for rank fusion]{Lines connect the same destination across two rankings. $C$ is near the top of both lists.}
+\caption[Two input lists for rank fusion]{Lines connect the same destination across two rankings. $3$ is near the top of both lists.}
 \end{figure}
 
 \begin{procedurebox}{Fuse two complete candidate lists}
@@ -970,9 +891,9 @@ input list \cite{course}.
 
 \toytable{The same two lists under three fixed combination rules.}{\toySum\toyBorda\toyRecip}
 
-Markov prefers $A$ over $B$ by 0.3431. PPR favors $B$ by 0.1608.
+Markov prefers $1$ over $2$ by 0.3431. PPR favors $2$ by 0.1608.
 The larger difference survives CombSUM. Both rank rules promote
-$B$ over $A$. With orders in hand, fusion in \path{course_predict.py}
+$2$ over $1$. With orders in hand, fusion in \path{course_predict.py}
 takes $O(k)$ time and space. Constructing the two orders from scores
 costs $O(k\log k)$ time.
 
@@ -995,18 +916,18 @@ move when we change the evidence used to rank it?
 \setlength{\tabcolsep}{2pt}\setlength{\fboxsep}{2pt}
 \renewcommand{\arraystretch}{1.38}
 \begin{tabular}{@{}l@{\hskip 14pt}ccccc@{}}
- & A & B & C & D & E\\
+ & 1 & 2 & 3 & 4 & 5\\
 \toyRanks
 \end{tabular}
-\caption[Rank changes across fifteen scoring rules]{Each column follows one candidate from $U$. A darker cell indicates an earlier position. Static and weighted means use the three Node2Vec seeds.}
+\caption[Rank changes across fifteen scoring rules]{Each column follows one candidate from $0$. A darker cell indicates an earlier position. Static and weighted means use the three Node2Vec seeds.}
 \label{fig:rankmap}
 \end{figure}
 
 \subhead{Three different reasons to move a page}
-$B$ moves from fifth under Count to first under local PPR. It has
-zero history from $U$ but receives links from three other candidates.
-$E$ falls from first under global PageRank to fifth under CycleRank.
-It attracts substantial mass yet has no return path. Finally, $A$ falls
+Page 2 moves from fifth under Count to first under local PPR. It has
+zero history from $0$ but receives links from three other candidates.
+Page 5 falls from first under global PageRank to fifth under CycleRank.
+It attracts substantial mass yet has no return path. Finally, page 1 falls
 from second under CombSUM to fourth under Borda. The two inputs
 stay fixed. Only the transformation from scores into votes changes.
 
@@ -1071,35 +992,35 @@ traffic during discovery.
 \clearpage
 \subsection{A complete traversal with one restart}
 
-Use the eight-page graph, a single start $U$, catalog order
-$U,A,B,C,D,E,F,G$ and seed 2601. After reading $U$ all five
-destinations enter the frontier. BFS takes $A$ first, while the traffic
-policy takes $E$ because $b_E=80$. Its next choice is $B$ with 75.
+Use the eight-page graph, a single start $0$, catalog order
+$0,1,2,3,4,5,6,7$ and seed 2601. After reading $0$ all five
+destinations enter the frontier. BFS takes $1$ first, while the traffic
+policy takes $5$ because $b_5=80$. Its next choice is $2$ with 75.
 The observed-inlink rule initially faces a five-way tie.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[font=\small]
-\foreach \row/\labeltext in {0/After U,1/After A,2/After B,3/After C}{
+\foreach \row/\labeltext in {0/After 0,1/After 1,2/After 2,3/After 3}{
  \node[anchor=east] at (0,-1.02*\row) {\labeltext};
 }
 \foreach \y/\x/\v in {0/0/A,0/1/B,0/2/C,0/3/D,0/4/E,1/0/B,1/1/C,1/2/D,1/3/E,1/4/F,2/0/C,2/1/D,2/2/E,2/3/F,3/0/D,3/1/E,3/2/F}{
  \ifnum\x=0
-  \node[focuspage,minimum size=7mm] at (1.25*\x+.7,-1.02*\y) {\v};
+  \node[focuspage,minimum size=7mm] at (1.25*\x+.7,-1.02*\y) {\vid{\v}};
  \else
-  \node[page,minimum size=7mm] at (1.25*\x+.7,-1.02*\y) {\v};
+  \node[page,minimum size=7mm] at (1.25*\x+.7,-1.02*\y) {\vid{\v}};
  \fi
 }
 \node[anchor=west,align=left] at (6.7,-1.46) {\textbf{BFS queue}\\[4pt]
 The head is on the left.\\
-$A$ first discovers $F$.\\
-$B$ and $C$ add no new IDs.\\
-$D$ stays ahead of $E$.};
+$1$ first discovers $6$.\\
+$2$ and $3$ add no new IDs.\\
+$4$ stays ahead of $5$.};
 \end{tikzpicture}
 \caption[Breadth-first frontier after four visits]{A newly discovered page joins the back. Another link to a waiting page does not move it forward.}
 \end{figure}
 
 \begin{table}[H]\centering\small
-\caption[Traversal traces on eight articles]{Fetch order from the simulator. The first four visits define one illustrative budget. All policies restart to reach $G$.}
+\caption[Traversal traces on eight articles]{Fetch order from the simulator. The first four visits define one illustrative budget. All policies restart to reach $7$.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{\qquad}cccc@{}}
 \toprule
 Policy & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\ \midrule
@@ -1111,50 +1032,20 @@ Prior traffic & \toyTraffic
 \end{tabular*}
 \end{table}
 
-After $U,A,B,C$, candidate $E$ has two observed inlinks, from
-$U$ and $C$. Candidate $D$ has only one because $G$ has yet to
-be seen. The priority queue takes $E$ next. BFS keeps $D$ ahead.
-No other page points to $G$, so reaching it requires catalog access.
+After $0,1,2,3$, candidate $5$ has two observed inlinks, from
+$0$ and $3$. Candidate $4$ has only one because $7$ has yet to
+be seen. The priority queue takes $5$ next. BFS keeps $4$ ahead.
+No other page points to $7$, so reaching it requires catalog access.
 
 \subhead{What a four-page budget changes}
-At budget four BFS has fetched $\{U,A,B,C\}$. Its closed Count
-list for $U$ is CAB. The traffic policy has fetched $\{U,E,B,A\}$,
-yielding AEB. Both open systems can still return CADEB. Fetching
+At budget four BFS has fetched $\{0,1,2,3\}$. Its closed Count
+list for $0$ is $3,1,2$. The traffic policy has fetched $\{0,5,2,1\}$,
+yielding $1,5,2$. Both open systems can still return $3,1,4,5,2$. Fetching
 the globally popular destination early can exclude the best historical
 destination from the closed answer.
 
 \clearpage
-\subsection{Resources and information boundaries}
-
-Let $B$ denote the budget and $L_B$ the number of outgoing edges
-read across the fetched rows. At most $n$ IDs can be waiting. The
-actual number of heap entries can be larger because an observed
-inlink changes a page's priority. A new entry supersedes the old
-one. Since priorities only increase, the better entry wins first.
-The simulator discards entries for already fetched pages when they
-reach the head.
-
-\begin{table}[H]\centering\small
-\caption[Crawl costs after catalog preparation]{Worst-case bounds for one traversal including visited flags, pending IDs and restart scans. $h=\log(2+n+L_B)$.}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
-\toprule
-Policy & Time & Extra space\\ \midrule
-Breadth-first & $O(n+L_B)$ & $O(n)$\\
-Random frontier & $O(n+L_B)$ expected & $O(n)$\\
-Observed inlinks & $O(n+(B+L_B)h)$ & $O(n+L_B)$\\
-Prior traffic & $O(n+L_B+n\log(2+n))$ & $O(n)$\\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-The queue uses constant-time end operations. Random selection draws
-a uniform index, replaces it by the last entry and shortens the array.
-The traffic heap inserts each discovered ID at most once. Ordering
-the shared catalog by a seeded hash takes $O(n\log n)$ time per
-seed. The restart cursor advances monotonically, so all restarts
-together inspect at most $n$ entries.
-
-\subhead{Which methods could run on an incomplete crawl?}
+\subsection{Which methods could run on an incomplete crawl?}
 
 \begin{table}[H]\centering\small
 \caption[Data needed to score a reached source]{A method using precomputed global information inherits the cost of producing it.}
@@ -1175,3 +1066,24 @@ We use full-graph methods to compare scoring rules at equal coverage.
 We evaluate discovery at fixed budgets separately. This prevents a
 crawler with a small budget from silently receiving a fully observed
 reverse-link graph.
+
+\subhead{A direct catalog baseline}
+When past counts cover the whole edition, we can bypass the
+frontier. For every catalog ID $u$ compute the outgoing total
+$a_u=\sum_v c_{uv}$ over all mapped training pairs, including those
+outside the extracted link graph. Sort by decreasing $a_u$ and take
+the first $B$ IDs. The seeded catalog order breaks ties and fills all
+remaining places after the 42,238 positive totals. Every chosen ID
+counts as one fetch. This rule has no mandatory starts or restarts.
+
+The frontier policy with traffic instead prioritizes \emph{incoming}
+counts $b_v$ among discovered links. Direct selection changes both
+the search space and the direction of traffic. It tests the value of
+a practical alternative when a catalog is available. The comparison
+cannot isolate either design choice on its own.
+
+We add the catalog baseline after the original outcomes were known.
+We keep the same candidates, Count scores, source weights and
+definition of open and closed answers. Section~\ref{sec:catalog}
+reports both modes so that knowing which sources matter can be
+distinguished from fetching their destinations.

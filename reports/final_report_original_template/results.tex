@@ -13,7 +13,7 @@ of a fixed candidate set was weaker.
 \label{fig:primary}
 \end{figure}
 
-\subhead{RQ1. Does local connectivity improve the ranking?}
+\subhead{RQ1. Does PPR improve the order of tied links?}
 Full-graph Count scored 0.7012 and Count+PPR scored 0.6988.
 The estimated change was $-0.0024$, with an adjusted interval of
 $[-0.0093,+0.0042]$. A small benefit remains compatible with these
@@ -26,15 +26,14 @@ For sources below 100 training transitions, the score changed from
 $-0.0049$ with interval $[-0.0193,+0.0088]$. There is no clear
 advantage in the sparse group.
 
-\subhead{RQ3. What does the destination rule cost?}
+\subhead{RQ3. How much does an open list recover?}
 At 100,000 BFS pages, changing from closed to open increased the
 mean from 0.3343 to 0.4079. The difference of \key{+0.0736} has an
 adjusted interval of $[+0.0665,+0.0810]$. Every one of the ten starts
 showed a positive mean change, ranging from 0.0688 to 0.0781.
 
-\finding{Only RQ3 met the prespecified criterion for a positive effect.
-The remaining analyses explain where the changes occurred and what
-information each system required.}
+\finding{The gain amounts to about one fifth of the gap to full Count.
+The other four fifths require reaching additional sources.}
 
 \clearpage
 \section{Ranking the same destinations}
@@ -113,7 +112,7 @@ $\geq 1,000$ & 989 & 8.65\% & 0.8712 & 0.8710 & 0.8713\\
 \end{figure}
 
 June validation selected $\tau=1$ for the local walk. At this scale
-the prior mainly orders tied counts. In the July sample, adding PPR
+the prior only orders tied counts. In the July sample, adding PPR
 improved the score on 259 sources and reduced it on 323. The other
 3,322 scores were unchanged to $10^{-12}$. A change in the ranking
 below ten, or among destinations with no published July traffic, can
@@ -253,7 +252,9 @@ The initial shortfall is $0.70121-0.33427\approx0.36694$. Relaxing
 the destination requirement recovers 0.07359 points, about one fifth
 of the gap. The remaining \key{79.95\%} corresponds to the 0.29335 points
 lost on unreached sources. This is a share of the score gap. The
-fraction of labeled sources missed is smaller, 44.18\%.
+weighted fraction of labeled sources missed is 44.18\%. Their mean
+full score across missed source--run pairs is $0.29335/0.4418\approx
+0.664$. Multiplying these two quantities recovers $F-O$ by definition.
 
 \begin{table}[H]
 \caption[Candidate coverage and ceilings under BFS]{Coverage, achievable ceiling and realized Count score on July labels. Both BFS conditions reach the same 55.82\% of weighted labeled sources.}
@@ -289,19 +290,19 @@ Across starts, opening the list raised July NDCG for an average of
 939.7 sources per run and lowered it for 79.1. The following examples
 were selected after evaluation to illustrate both mechanisms. They
 use the same BFS run, seed 2601 at 100,000 pages, and the same topic
-area. A dash denotes no published pair count in July.
+area. An unpublished July observation has no recorded count.
 
 \begin{table}[H]
-\caption[Two July rankings from the same crawl]{Leading candidates for the two source articles. A blank rank marked by a dash means the closed system excluded that target.}
+\caption[Two July rankings from the same crawl]{Leading candidates for the two source articles. Excluded means the destination was outside the fetched set.}
 \centering\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
 Destination & Train & July & Closed rank & Open rank\\ \midrule
 \multicolumn{5}{@{}l}{\textbf{Source A}\enspace \vi{Cá thái dương}\quad (30 of 32 targets fetched)}\\[3pt]
-\vi{Họ Cá mặt trăng} & 60 & 41 & --- & 1\\
-\vi{Bộ Cá nóc} & 13 & --- & 1 & 2\\ \midrule
+\vi{Họ Cá mặt trăng} & 60 & 41 & Excluded & 1\\
+\vi{Bộ Cá nóc} & 13 & Unpublished & 1 & 2\\ \midrule
 \multicolumn{5}{@{}l}{\textbf{Source B}\enspace \vi{Cá lăng chấm}\quad (11 of 13 targets fetched)}\\[3pt]
-\vi{Chi Cá lăng} & 37 & --- & --- & 1\\
+\vi{Chi Cá lăng} & 37 & Unpublished & Excluded & 1\\
 \vi{Họ Cá lăng} & 11 & 12 & 1 & 2\\
 \bottomrule
 \end{tabular*}
@@ -334,30 +335,79 @@ destination down. The paired comparison includes both outcomes.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=.99\linewidth]{budget.pdf}
-\caption[Budget curves by crawl policy]{Mean July closed score relative to full-graph Count. Markers denote the seven evaluated budgets. Connecting lines provide a visual guide only.}
+\caption[Budget curves by crawl policy]{July retention with closed lists. Dashed lines connect measurements beyond 100,000. The ring marks four nearly coincident endpoints after catalog restarts.}
 \label{fig:budget}
 \end{figure}
 
-The prior-traffic policy reached 81.97\% of the reference at 50,000
-articles and \key{91.29\% at 100,000}. That checkpoint covers 7.69\%
-of the article catalog. The ratio divides 0.6401 by 0.7012. It
-describes retained ranking quality and cannot be interpreted as the
-probability of predicting the next click correctly.
+On the original seven budgets, prior traffic first passed 90\% at
+100,000 pages. There it retained $0.6401/0.7012=91.29\%$ of Count.
+The next observation was at 500,000. To narrow this gap, we replayed
+the same 40 orders at 24 budgets. The old masks agreed at all 280
+checkpoints and every original monthly mean agreed within $10^{-12}$.
 
-Among the policies without access to traffic during discovery,
-observed inlinks reached 0.3402 at 50,000 pages, slightly above BFS
-at twice that budget (0.3343). At 100,000, all three remained below
-90\% of the reference. Their first passing checkpoint was 500,000
-pages. No budget was observed between these two checkpoints.
+\begin{table}[H]\centering\small
+\caption[First sustained 90 percent checkpoints]{Exploratory July grid. The middle two columns give the first passing mean and the lowest individual run at that closed budget. Open uses the same 90\% rule.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Frontier rule & Closed pages & Mean & Lowest run & Open pages\\ \midrule
+Prior traffic & 75,000 & 90.15\% & 89.88\% & 75,000\\
+Observed inlinks & 175,000 & 90.40\% & 89.97\% & 150,000\\
+Breadth-first & 275,000 & 92.94\% & 89.43\% & 250,000\\
+Random frontier & 375,000 & 90.83\% & 89.71\% & 350,000\\
+\bottomrule
+\end{tabular*}
+\label{tab:refined}
+\end{table}
 
-\subhead{Why do the curves converge?}
-At 500,000 pages all four methods reached 98.95\% of weighted labeled
-sources and approximately 0.6925 NDCG. Through 100,000 pages no run
-had needed a restart. At 500,000, runs had already sampled between
-18,122 and 21,607 extra starting IDs as frontiers emptied. The shared
-catalog allows all four policies to enter regions that following the
-original links alone would miss. This limits what the final checkpoint
-says about a live crawler with only a handful of initial URLs.
+Every crossing preceded the first restart. No frontier emptied
+through 450,000 pages. At 475,000, runs had used 1,478--3,132 extra
+starts. At 500,000 (38.46\% of all articles), they had used
+18,122--21,607. All four policies then reached about 98.95\% of
+weighted labeled sources. Their convergence depends on catalog
+access. Even before restarts, a passing mean can hide individual
+runs below the target.
+
+\clearpage
+\subsection{What if we fetch the busiest sources directly?}\label{sec:catalog}
+
+A crawler with a catalog and complete traffic history can bypass link
+discovery. We sort all article IDs by total outgoing March--May
+counts, including mapped pairs absent from the graph. We take the
+first $B$ IDs, breaking ties in the same ten seeded catalog orders.
+After 42,238 positive sources, this simply fills unused slots from the
+zero-history group. The frontier policy instead prioritizes incoming
+traffic among discovered pages. This comparison changes both the
+accessible IDs and the direction of the signal.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.99\linewidth]{catalog.pdf}
+\caption[Direct selection and traffic-guided discovery]{July share of full Count. Both policies receive the same page budget. The dotted line marks 90\%. The second marker is at 42,238 pages.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption[Direct selection by outgoing traffic]{Direct selection only. Reach covers all weighted evaluation sources or the labeled subset. The last two columns give score retention.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Pages & All reached & Labeled reached & Closed & Open\\ \midrule
+42,238 & 9.75\% & 89.09\% & 81.14\% & 96.68\%\\
+50,000 & 10.29\% & 89.16\% & 81.24\% & 96.70\%\\
+100,000 & 13.84\% & 89.57\% & 81.96\% & 96.82\%\\
+500,000 & 42.66\% & 92.97\% & 88.12\% & 97.86\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 100,000 pages, the two policies reach almost the same share of
+labeled sources. Direct selection scores higher with open lists
+(0.6789 versus 0.6419) but lower with closed lists (0.5747 versus
+0.6401). A popular source need not be a popular destination. Fetching
+only sources with history already retains 96.68\% when titles suffice,
+while many of their targets still lack local copies.
+
+This advantage depends on which sources receive labels. Sources
+without history account for just 10.91\% of July's weighted labeled
+estimate. A service for arbitrary articles would leave most of its
+potential queries unserved under either traffic rule.
 
 \clearpage
 \section{Where crawl priority changes the outcome}
@@ -428,7 +478,7 @@ November & 3,628 & 0.6916 & 0.6918 & 0.7102 & $+0.0759$\\
 \end{table}
 
 \begingroup\tolerance=1000\spaceskip=.30em plus .31em minus .07em\relax
-August reproduced the positive BFS difference at $+0.0733$ with
+All August intervals are pointwise 95\%, without adjustment. BFS gained $+0.0733$ with
 interval $[+0.0675,+0.0794]$. The local walk scored lower than Count
 in August, with a change of $-0.0097$ and interval
 $[-0.0161,-0.0036]$. The August sparse-minus-rich interaction was
@@ -437,7 +487,9 @@ By November both differences were close to zero.
 Link position had a positive point estimate in all five months.\par
 \endgroup
 
-The first passing budget for each policy also persisted. Prior traffic
+On the finer grid the closed thresholds in Table~\ref{tab:refined}
+persisted through November except for BFS, which passed at 250,000
+in November. On the original grid, prior traffic
 retained 91.29--92.65\% of each month's reference at 100,000 pages.
 This stability is relative. For example, its absolute score was lower
 in November than in October despite the higher November ratio.

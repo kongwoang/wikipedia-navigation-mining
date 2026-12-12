@@ -68,7 +68,7 @@
   \setlength{\tabcolsep}{3pt}
   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
   \toprule
-  Rule & A & B & C & D & E & Order\\ \midrule
+  Rule & 1 & 2 & 3 & 4 & 5 & Order\\ \midrule
   #2
   \bottomrule
   \end{tabular*}\end{table}}
@@ -114,44 +114,34 @@
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-A crawler can read a link before it downloads the page at the other end.
-For a system that ranks the next article a reader might visit, how much
-does that distinction matter? We separate three decisions on Vietnamese
-Wikipedia by varying which articles to fetch, which links to admit,
-and how to rank the destinations.
+How many Vietnamese Wikipedia articles must a crawler fetch to
+suggest where readers go next? A source reveals its outgoing titles
+before their destinations are downloaded. We separate the benefits
+of reaching a source, admitting its links and ranking them.
 
-We reconstructed a directed graph of 1,300,130 articles and 9,632,559
-links from the 1 May 2026 snapshot. We used March--May Wikimedia
-Clickstream counts for training and June for validation. We then held
-predictions fixed from July through November. Of 21,000 evaluation
-sources sampled by traffic stratum, 3,904 had published July transitions.
-Our primary measure was normalized discounted cumulative gain at ten
-(NDCG@10), weighted for the sampling design. A labeled source that
-the crawler missed received zero.
+We reconstructed a May 2026 graph of 1.3 million articles. We used
+March--May click counts for training, June for validation and fixed
+predictions from July through November. We scored sources with
+published transitions, assigning zero to missed sources and correcting
+for stratified sampling.
 
-At a budget of 100,000 pages, breadth-first search scored 0.3343 when
-destinations had to be fetched. Admitting every direct destination
-resolvable through a shared title and redirect index raised the score
-to 0.4079. The paired gain was 0.0736 (Bonferroni-adjusted 98.33\%
-interval 0.0665 to 0.0810). Unfetched sources accounted for about
-80\% of the initial gap to the full-graph score of 0.7012. Adding local
-Personalized PageRank to historical counts gave a change of $-0.0024$
-on the full candidate sets (adjusted interval $-0.0093$ to $0.0042$).
-In a secondary analysis, weighting links by their order of appearance
-raised the score from 0.7012 to 0.7142. Pairs without published
-training counts accounted for 98\% of this gain.
+At 100,000 breadth-first visits, admitting resolved links to unfetched
+destinations raised July NDCG@10 by 0.0736. Missed sources accounted
+for most of the original gap to full-graph Count. Using historical
+incoming traffic to guide discovery retained 91.29\% of that score
+while reaching only 21.95\% of the weighted source population.
 
-An exploratory comparison on the same panel found that expanding
-HITS around the source raised July NDCG from 0.0954 to 0.2661.
-Short cycles were especially useful on the 139 labeled sources
-without published training traffic.
+Local Personalized PageRank broke ties in historical counts. It showed
+no clear July benefit and reduced August scores, especially on sparse
+sources. The August intervals are unadjusted.
 
-A crawler prioritizing destinations by
-historical incoming traffic reached 91.29\% of the full-graph Count score
-at 100,000 pages. The three policies without traffic information during discovery first
-crossed 90\% at the next measured budget, 500,000 pages. The appropriate
-budget therefore depends on the information available to the crawler
-and on what the ranking system requires from each destination.
+In an exploratory sweep requiring local copies of destinations, the
+first sustained 90\% checkpoints were 75,000 articles with traffic
+and 175,000 using observed inlinks. When titles sufficed, directly
+fetching the 42,238 sources with prior traffic already exceeded that
+threshold. A broader link index improved Count overall but hurt
+sources without published history. The budget depends on both the
+intended audience and the information required about each destination.
 
 \noindent\textbf{Keywords.} Web crawling, Wikipedia, clickstream, candidate
 coverage, personalized PageRank, next-article ranking.
@@ -163,7 +153,9 @@ coverage, personalized PageRank, next-article ranking.
 \listoffigures
 \clearpage
 \begingroup
-\fontsize{11.5pt}{13.6pt}\selectfont
+\fontsize{10.4pt}{11.1pt}\selectfont
+\let\tablelistspace\addvspace
+\renewcommand{\addvspace}[1]{\tablelistspace{4pt}}
 \listoftables
 \endgroup
 \clearpage
@@ -203,5 +195,6 @@ XML & Extensible Markup Language\\
 \input{discussion}
 \appendix
 \input{appendix}
+\input{costs}
 \input{references}
 \end{document}

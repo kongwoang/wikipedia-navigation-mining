@@ -179,3 +179,194 @@ We held the original position weights fixed when filtering targets
 and repeated the calculation at all 280 checkpoints for July.
 Rooted HITS and short cycles require additional link rows. Their
 full-graph scores cannot be assigned to a limited crawl for free.
+
+\clearpage
+\section{When high prestige performs below chance}\label{sec:prestige}
+
+Uniform in Table~\ref{tab:ranking} uses a single hash order. To
+remove the luck of that draw, consider a uniform permutation of the
+$k$ candidates at source $u$. Every slot has expected gain equal to
+the mean of their July gains $g_{uv}=\log_2(1+y_{uv})$. By linearity,
+\[
+ \mathbb E[\mathrm{NDCG@10}_u]=
+ \frac{\sum_{v\in C(u)}g_{uv}}{k\,\mathrm{IDCG@10}_u}
+ \sum_{i=1}^{\min(k,10)}\frac{1}{\log_2(i+1)} .
+\]
+The denominator still includes all published destinations. The
+weighted expectation is \key{0.2027} in July. Uniform realized 0.2073.
+
+\begin{table}[H]\centering\small
+\caption[Prestige versus a random permutation]{Exploratory July contrasts. The first five rows use the exact random expectation. The last two break Count ties and compare with Count (0.7012). Intervals are pointwise 95\% from 5,000 paired stratified resamples.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Rule & NDCG & Difference & Interval\\ \midrule
+In-degree & .0911 & $-.1115$ & $[-.1166,-.1064]$\\
+PageRank & .0889 & $-.1138$ & $[-.1187,-.1091]$\\
+Global HITS & .0954 & $-.1073$ & $[-.1127,-.1018]$\\
+Local PPR & .1763 & $-.0263$ & $[-.0329,-.0196]$\\
+Lowest PageRank first & .3610 & $+.1584$ & $[+.1491,+.1677]$\\ \midrule
+Count, high PageRank first & .6845 & $-.0167$ & $[-.0219,-.0117]$\\
+Count, low PageRank first & .7248 & $+.0235$ & $[+.0169,+.0304]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Why can a positive correlation mislead?}
+Across articles, PageRank and incoming traffic are positively
+correlated. Within the links on a given page, a broad reference
+article may attract many links and few transitions from that source.
+For instance, \vi{Thực vật có hoa} receives 265,430 links and only
+164 published incoming transitions in training. This is a possible
+mechanism. The data cannot tell whether readers saw each link.
+
+All three global rules and local PPR fell below the random expectation
+in each month. Reversing PageRank helped even within count ties.
+This is a result about ordering existing links. It says little about
+which pages to fetch, where popularity can still improve source reach.
+We chose the reversal after inspecting July, so a new panel is needed
+to assess its value prospectively.
+
+\clearpage
+\section{Using short cycles to break count ties}\label{sec:blend}
+
+Two July observations suggest combining the signals. Unseen pairs
+provided 98\% of the position gain. Short cycles recovered 44.52\%
+of these pairs at ten, compared with 32.89\% for Count+Position.
+Can we preserve the advantage of repeated traffic while using cycles
+to fill the remaining slots?
+
+For each source divide cycle credit by its sum across candidates to
+obtain $q_v$, setting all values to zero when no cycle exists. Let
+$r_v$ be the normalized reciprocal first position. Sort first by
+decreasing count, then by decreasing
+\[
+ b_v(\lambda)=\lambda q_v+(1-\lambda)r_v ,
+\]
+then by the original hash. This preserves every unequal count.
+Without cycles the mixture uses position, while pure cycles fall back
+to the hash. We selected the weight on the 977 labeled June development
+sources using the original design weights.
+
+\begin{table}[H]\centering\small
+\caption[Choosing a weight for cycles]{June NDCG@10. Endpoints use only position or only cycles to resolve ties.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Cycle weight & 0 & .25 & .50 & .75 & 1\\ \midrule
+Development score & .745479 & .755563 & .764095 & \key{.768127} & .766089\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption[Breaking ties after the July analysis]{Full-graph NDCG@10 on each month's labeled sources. The position row keeps unequal counts fixed. The original additive position prior could reorder close positive counts.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Count tie rule & August & September & October & November\\ \midrule
+Original hash & .7096 & .7033 & .7119 & .6916\\
+Position & .7168 & .7155 & .7300 & .7100\\
+Short cycles & .7388 & .7300 & .7378 & .7227\\
+75\% cycles, 25\% position & \key{.7398} & \key{.7320} & \key{.7431} & \key{.7290}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The mixture gained 0.0287--0.0374 over the hash, but only
+0.0010--0.0063 over cycles alone. In August, unseen-pair recall rose
+from 0.2654 for Count to 0.3974 for the mixture. Standalone cycles
+still recovered more (0.4307) because they could freely displace
+previously observed links.
+
+July motivated the rules and is omitted here. All four later months
+had already been studied. These comparisons suggest what to test next
+on fresh sources, with separate accounting for the cost of cycle data.
+
+\clearpage
+\section{How much does embedding training matter?}\label{sec:directed}
+
+The walk can move only along directed links. Yet the similarity of
+two input vectors is symmetric. A natural alternative is to match an
+input vector to the output vector learned for a context token,
+\[
+ s_{\rm io}(u,v)=\frac{1}{3}\sum_{s\in\{17,29,43\}}
+ z_{u,s}^{\top}o_{v,s}.
+\]
+Swapping the articles can now change the score. The training window
+still includes contexts on both sides of each token. Its objective
+distinguishes co-occurrences from noise, so a larger dot product
+cannot be read as a calibrated next-click probability.
+
+\subhead{Two checks on the experiment}
+First, we regenerated the six walk corpora and retrained both models.
+Every two-epoch cosine ranking agreed with its archived ordering in
+all 503,674 positions. Unlike the eight-page example, the static and
+weighted walk matrices differed at all three seeds. For seed 43 the
+two corpora contained 10,290,400 and 10,301,245 tokens respectively.
+
+Second, we trained for four epochs on the same three weighted
+corpora, matching the walk hashes before comparison. Dimension,
+window, negative sampling, $p=1$ and $q=2$ stayed fixed. Each entry
+below ranks the mean of three scores before measuring NDCG.
+
+\begin{table}[H]\centering\small
+\caption[Embedding score and training budget]{Exploratory NDCG@10. Input--output uses the raw dot product. Four epochs reuse the same walks and extend the training schedule.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Walks & Score & Epochs & Aug & Sep & Oct & Nov\\ \midrule
+Static & Cosine & 2 & .2813 & .2725 & .2747 & .2667\\
+Static & Input--output & 2 & .1397 & .1328 & .1371 & .1310\\ \midrule
+Weighted & Cosine & 2 & .4249 & .4220 & .4280 & .4169\\
+Weighted & Input--output & 2 & .2288 & .2244 & .2297 & .2202\\
+Weighted & Cosine & 4 & .5024 & .4987 & .5077 & .4974\\
+Weighted & Input--output & 4 & .2951 & .2915 & .2982 & .2868\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Doubling the epochs raised weighted cosine NDCG by roughly 0.08
+in every month. The input--output score also improved, yet remained
+below cosine. Even the longer runs used one short walk per article
+and 32 dimensions. These comparisons characterize a small training
+budget. They leave open what longer paths, additional walks or
+forward-only contexts would achieve.
+
+\clearpage
+\section{Does a broader link index help Count?}\label{sec:sql}
+
+The budget study holds the static graph fixed. We now change the
+graph at full coverage. For each of the original 21,000 sources, we
+take the union of static and SQL targets from Section~\ref{sec:extract}.
+The panel grows from 503,674 to 2,372,304 candidate pairs. We keep
+the original sources even if their new degree exceeds 500. We rank
+every target by the same training counts and hash, including targets
+with no recorded clicks. Removing the added targets recovers the
+original order on every source.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth]{sql_comparison.pdf}
+\caption[Adding database links to static candidates]{Change in Count NDCG@10 on the same sources, union minus static text. The right panel is a subset of the left. Both use the same vertical scale.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption[What the expanded index can recover]{Monthly full-coverage comparison with unchanged ideal denominators. The oracle uses labels to order eligible targets. Count uses training data only.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Graph and rule & July & August & September & October & November\\ \midrule
+Static oracle & .8466 & .8523 & .8419 & .8517 & .8352\\
+Union oracle & .9796 & .9728 & .9693 & .9656 & .9605\\
+Static Count & .7012 & .7096 & .7033 & .7119 & .6916\\
+Union Count & .7867 & .7834 & .7847 & .7874 & .7741\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Of 4,718 mapped July pairs missing from static candidates, SQL added
+4,224. The weighted share of eligible pairs rose from 81.12\% to
+96.49\%. Count gained 0.0855 overall, improving on 1,095 sources and
+declining on 306. The oracle gained 0.1330. The difference measures
+how much more ordering error the expanded lists leave.
+
+For the 139 labeled sources with zero history, every candidate ties.
+Adding competitors can bury a hit under the hash rule. July NDCG
+fell from 0.2135 to 0.1207. The same direction holds for each month's
+zero-history group. This exploratory comparison shows why a richer
+index also needs a way to distinguish its new links.

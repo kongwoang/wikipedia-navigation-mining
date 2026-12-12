@@ -15,8 +15,8 @@ from wikinav.full_predict import diagnostics, features, order
 from wikinav.sparse_models import solve_ppr
 
 OUTPUT = Path(__file__).resolve().parents[1] / "reports/final_report_original_template/tables/example.tex"
-NODES = "UABCDEFG"
-ROWS = ("ABCDE", "UBF", "UC", "BE", "BF", "", "E", "UAD")
+NODES = "01234567"
+ROWS = ("12345", "026", "03", "25", "26", "", "5", "014")
 TRAIN = ((18, 0, 22, 0, 0), (12, 60, 0), (0, 0), (0, 0), (15, 0), (), (80,), (0, 37, 0))
 
 
@@ -38,10 +38,11 @@ def cosines(a, counts, targets, weighted):
         w = a.toarray() * (E["weight_mass"] / np.maximum(np.diff(a.indptr), 1))[:, None] + counts
         cdf = np.concatenate([i + np.cumsum(row[row > 0] / row.sum())
                               for i, row in enumerate(w) if row.sum()])
-    scores = []
+    scores, traces = [], []
     keys = list(map(str, range(a.shape[0])))
     for seed in E["seeds"]:
         paths = walks(a, seed, E["length"], E["p"], E["q"], cdf)
+        traces.append(paths.copy())
         corpus = [[keys[j] for j in row if j >= 0] for row in paths.tolist()]
         if seed == 17:
             np.testing.assert_array_equal(next(p for p in corpus if p[0] == "0"), list("020235"))
@@ -53,7 +54,7 @@ def cosines(a, counts, targets, weighted):
         v = model.wv[keys]
         v /= np.linalg.norm(v, axis=1, keepdims=True)
         scores.append(np.einsum("ij,j->i", v[targets], v[0]).astype(float))
-    return scores
+    return scores, traces
 
 
 def check_fixed_points(a, local, pr, q, hits, cycles, targets):
@@ -68,7 +69,7 @@ def check_fixed_points(a, local, pr, q, hits, cycles, targets):
             x = x[1:] / x[1:].sum()
         np.testing.assert_allclose(x, answer, atol=1e-9, rtol=0)
     mat = a.toarray().astype(float)
-    base = np.delete(np.arange(len(mat)), NODES.index("F"))
+    base = np.delete(np.arange(len(mat)), NODES.index("6"))
     _, _, vt = np.linalg.svd(mat[np.ix_(base, base)])
     np.testing.assert_allclose(np.abs(vt[0, targets]), hits, atol=1e-8, rtol=0)
     tri = [(x, y) for x in targets for y in range(len(mat)) if mat[x, y] and mat[y, 0]]
@@ -115,10 +116,13 @@ def render():
 
     ranks = {}
 
+    def display(perm):
+        return "$" + ",".join(perm) + "$"
+
     def score_row(key, title, values, digits=4):
         cells = ["$" + f"{x:.{digits}f}" + "$" for x in values]
         ranks[key] = title, rank(values)
-        macro(key, " & ".join([title, *cells, ranks[key][1]]) + r" \\")
+        macro(key, " & ".join([title, *cells, display(ranks[key][1])]) + r" \\")
 
     score_row("Count", "Count", f["count"], 0)
     score_row("Uniform", "Uniform", f["uniform"], 0)
@@ -139,7 +143,15 @@ def render():
     score_row("Borda", "Borda", 2*(len(targets)+1)-r-s, 0)
     score_row("Recip", "Reciprocal", 1/r + 1/s)
     for key, weighted in (("Static", False), ("Weighted", True)):
-        scores = cosines(a, counts, targets, weighted)
+        scores, traces = cosines(a, counts, targets, weighted)
+        if not weighted:
+            static = traces
+        else:
+            for seed, first, second in zip(E["seeds"], static, traces, strict=True):
+                same = np.array_equal(first, second)
+                if same != (seed == 43):
+                    raise ValueError(f"Unexpected walk agreement at seed {seed}")
+                print(f"Seed {seed} has {np.sum(np.all(first == second, axis=1))}/8 identical paths")
         for suffix, seed, values in zip(("One", "Two", "Three"), E["seeds"], scores, strict=True):
             score_row(key+suffix, str(seed), values)
         score_row(key, key + " mean", np.mean(scores, axis=0))
@@ -155,16 +167,16 @@ def render():
         path, _ = traverse(policy, 2601, list(range(len(NODES))), g["ptr"], g["edges"],
                            g["pop"].astype(int).tolist(), 1, [1, 4, 8])
         macro(key, " & ".join(NODES[i] for i in path) + r" \\")
-    # Only now introduce future labels, including the unreachable F.
-    labels = {"B": 30, "C": 12, "F": 10}
+    # Only now introduce future labels, including unreachable page 6.
+    labels = {"2": 30, "3": 12, "6": 10}
     for key, title, values in (("Raw", "Count", f["count"]), ("Walk", "Local PPR", q),
                                ("Mix", "CombSUM", m+q)):
         pred = rank(values)
-        metrics = evaluate_source("U", ROWS[0], pred, labels, recall_ks=(3,), rank_k=3).all_metrics
+        metrics = evaluate_source("0", ROWS[0], pred, labels, recall_ks=(3,), rank_k=3).all_metrics
         hits = [i for i, v in enumerate(pred, 1) if v in labels]
         ap = sum(k/i for k, i in enumerate(hits, 1)) / len(labels)
         cells = [metrics[k] for k in ("recall@3", "mass_recall@3", "mrr@3", "ndcg@3")]
-        macro(key+"Eval", " & ".join([title, pred, *(f"{x:.4f}" for x in [*cells, ap])]) + r" \\")
+        macro(key+"Eval", " & ".join([title, display(pred), *(f"{x:.4f}" for x in [*cells, ap])]) + r" \\")
     return "\n".join(lines) + "\n"
 
 

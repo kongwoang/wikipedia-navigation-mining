@@ -1,0 +1,139 @@
+\chapter{Derivations and Computational Costs}\label{app:cost}
+\section{Random walks and sparse computation}
+\subhead{Why the iteration settles}
+Filling each empty row with $r^\top$ gives a stochastic matrix.
+Its transpose cannot increase an $L_1$ distance. Therefore
+$\|T(x)-T(y)\|_1\leq\alpha\|x-y\|_1$. For $\alpha<1$ the fixed
+point is unique. By summing the geometric tail, the distance from
+$x$ to this fixed point is at most $\|T(x)-x\|_1/(1-\alpha)$.
+This bound also applies to the local walk.
+
+\subhead{PageRank on the complete graph}
+In \path{course_graph.py} the reverse index supplies in-degrees in
+$O(n+m)$ preparation time. Each PageRank iteration makes a sparse
+matrix--vector product. Over $T$ iterations this costs $O(T(n+m))$
+time and $O(n+m)$ storage. The full run took 92 iterations. We
+reuse the resulting scores for all sources, paying $O(k)$ to read a
+row of candidate values.
+
+\subhead{From local rows to a sparse solve}
+For any vertex set $W$, write $n_W=|W|$, $m_W$ for its internal
+edges and $L_W=\sum_{v\in W}d^+(v)$ for the row entries inspected
+when all rows are available. A small induced graph may still require
+reading a large number of external links. In \path{full_predict.py}
+a dictionary maps global to local IDs. Constructing the induced
+matrix takes expected $O(n_W+L_W)$ time. Then
+\path{sparse_models.py} uses $O(T(n_W+m_W))$ time and
+$O(n_W+m_W+T)$ space including its residual trace.
+
+\subhead{Why rows outside a neighborhood still matter}
+For example, page 1 has three links but only two survive in the
+local graph around page 0. Both retained links have probability
+$1/2$ in its local transition row. A partial row normalized by the
+global degree would silently lose one third of its probability.
+
+\clearpage
+\section{The cost of a reverse neighborhood}
+
+For a source with five outgoing links, local PPR always has six
+vertices. Rooted HITS can grow far beyond six. A page may receive
+many incoming links while offering few outgoing ones. The chosen
+base controls both the evidence available to a ranker and its cost.
+
+\begin{table}[H]\centering\small
+\caption[Which pages enter the computation?]{Graph scopes for $0$. All four systems return scores for the same five destinations.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
+\toprule
+Method & Vertices & Edges & Includes $7$ & Includes $6$\\ \midrule
+Global PageRank & 8 & 18 & Yes & Yes\\
+Local PPR & 6 & 12 & No & No\\
+Global HITS & 8 & 18 & Yes & Yes\\
+Rooted HITS & 7 & 15 & Yes & No\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{What the implementation actually scans}
+The rooted HITS base for page 0 retains 15 edges. To build it,
+\path{course_graph.py} inspects 17 row entries before rejecting the
+two edges to $6$. The other missing edge, $6\to 5$, lies in a row
+that the algorithm never reads. Filtering a subgraph can therefore
+be more expensive than counting its internal links suggests.
+
+For global HITS, $T$ iterations take $O(T(n+m))$ time and
+$O(n+m)$ space. For rooted HITS, let $b=1+d^+(u)+d^-(u)$
+count ID occurrences before deduplication. Sorting and merging
+these IDs costs $O(b\log b)$. Row extraction and sparse iteration give
+\[
+ O\bigl(b\log b+L_W+T(n_W+m_W)\bigr)
+ \quad\text{time per source.}
+\]
+A shared reverse index costs $O(n+m)$ space. A reusable array of
+$n$ integers maps global IDs to local offsets. The temporary row
+copy, masked edge lists and current vectors take $O(n_W+L_W)$
+additional space. Only touched entries of the mapping need resetting.
+
+\subhead{How large are the queries on Wikipedia?}
+Across 21,000 sources the median base contained 16 pages. The
+largest contained 110,259, and the maximum iteration count was
+607. These two maxima need not come from the same source.
+The cap of 500 outgoing neighbors protects the PPR solve. It places
+no comparable upper bound on the incoming neighborhood of HITS.
+For this reason a service estimating capacity should examine large
+queries alongside the median.
+
+\clearpage
+\section{Sampling, optimization and discovery}
+\subhead{Why rejection sampling works}
+After the first step, the chance of proposing and accepting $x$ on
+one attempt is proportional to $w_{vx}\alpha_{p,q}(t,x)/M$.
+Conditioning on acceptance cancels the common bound $M$. Here
+the configured biases give acceptance of at least $1/2$, so the expected number of trials is at
+most two. The code batches active walks and skips the acceptance
+draw on the first step. Each walk stops at a dangling article.
+
+In \path{course_walks.py} static proposals index a CSR row directly.
+For weighted proposals a cumulative array stores the row ID plus
+the cumulative probability. Binary search locates the sampled edge.
+This avoids a separate distribution for every ordered pair of states.
+
+With maximum out-degree $\Delta$, at most $n(\ell-1)$ accepted
+steps and the stated biases, an upper bound on expected walk time
+is $O(n\ell(1+\Delta))$ for static proposals and
+$O(n\ell(1+\Delta+\log m))$ for weighted ones after preprocessing.
+The $\Delta$ term bounds the reverse-edge membership test.
+
+\subhead{Training cost}
+Let $N$ be walk tokens, $w$ the radius, $d$ the dimension, $K$ the
+negative count, $e$ the epochs and $P$ the scored pairs. Training
+and scoring per seed cost $O(eNw(K+1)d+Pd)$ time. Storage is
+$O(n+m+n\ell+nd+P)$ with a padded path matrix of length $\ell$.
+A static proposal costs $O(1)$ and a weighted one $O(\log m)$,
+plus the cost of testing the reverse edge on later steps. Each run uses one worker, a fixed window and no frequent-token subsampling.
+
+\subhead{Frontier costs}
+
+Let $B$ denote the budget and $L_B$ the number of outgoing edges
+read across the fetched rows. At most $n$ IDs can be waiting. The
+actual number of heap entries can be larger because an observed
+inlink changes a page's priority. A new entry supersedes the old
+one. Since priorities only increase, the better entry wins first.
+The simulator discards entries for already fetched pages when they
+reach the head.
+
+\begin{table}[H]\centering\small
+\caption[Crawl costs after catalog preparation]{Worst-case bounds for one traversal including visited flags, pending IDs and restart scans. $h=\log(2+n+L_B)$.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Policy & Time & Extra space\\ \midrule
+Breadth-first & $O(n+L_B)$ & $O(n)$\\
+Random frontier & $O(n+L_B)$ expected & $O(n)$\\
+Observed inlinks & $O(n+(B+L_B)h)$ & $O(n+L_B)$\\
+Prior traffic & $O(n+L_B+n\log(2+n))$ & $O(n)$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The seeded catalog takes $O(n\log n)$ time to sort. Its restart cursor
+advances at most $n$ times. Direct selection aggregates $L$ training
+pairs and sorts stably in $O(L+n\log n)$ time with $O(n)$ extra space.

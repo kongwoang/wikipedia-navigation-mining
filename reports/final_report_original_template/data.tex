@@ -189,6 +189,56 @@ added after the snapshot, a template-generated link or a title mismatch
 could each leave a transition without a static edge.
 
 \clearpage
+\subsection{Which missing links can a second extractor recover?}\label{sec:extract}
+
+The 15.05\% shortfall in Figure~\ref{fig:boundary} concerns the original
+core. Across all mapped training pairs, the corresponding fraction is
+$2{,}647{,}518/16{,}577{,}924=15.97\%$. To distinguish a limitation of
+static text from other explanations, we compared two representations
+of links from the 1 May dump \cite{dump}.
+
+\subhead{A second inventory from the same dump}
+We joined the target ID of each \path{pagelinks} row to
+\path{linktarget}, retained article-to-article links, mapped titles
+through the original redirect index and removed self-links. We
+deduplicated on the ordered pair of article IDs. One pair therefore
+contributes its traffic at most once, even if several aliases resolve
+to that target.
+
+\begin{table}[H]\centering\small
+\caption[Recovering pairs absent from static text]{Mapped training pairs across the edition. Percentages use the original missing pairs or their transitions as denominators.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Status in May SQL & Pairs & Share & Transitions & Share\\ \midrule
+Present & 34,958 & 97.31\% & 2,593,598 & 97.96\%\\
+Still missing & 968 & 2.69\% & 53,920 & 2.04\%\\ \midrule
+Total & 35,926 & 100\% & 2,647,518 & 100\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Links introduced by templates are one plausible source of the gap.
+A database row supplies neither a screen position nor evidence that
+a particular reader saw a link. We retain wikitext order where it
+exists and give SQL-only links no invented position. Section~\ref{sec:sql}
+evaluates the union with Count, which requires no position.
+
+\subhead{Checking the May revision IDs against HTML}
+We selected the ten articles with the highest missing March--May
+volume, breaking ties by ID. For each source we requested the
+\href{https://vi.wikipedia.org/w/rest.php/v1/revision/75020782/html}{revision HTML}
+using its May snapshot revision ID, verified that ID in the response,
+and resolved article anchors against the same title map. HTML contained
+324 of the 518 absent pairs, accounting for 207,091 of 231,197
+transitions. Results varied sharply. The main page exposed only one
+of its 140 missing pairs, while revision 75011666 exposed 57 of 58.
+
+These are selected cases. Rendering an old revision in December may
+use newer templates. Neither this check nor SQL establishes the exact
+page shown to a reader at click time. The archived revision IDs and
+response digests make changes on a later request detectable.
+
+\clearpage
 \section{Time split and sampling}
 
 \begin{figure}[H]
@@ -242,3 +292,52 @@ no March--April history. Sampling 16,000 such sources for July yielded
 only 139 labels under the new window and exclusions. We kept the
 original draw. The resulting uncertainty is important when interpreting
 an apparent advantage on these sources.
+
+\clearpage
+\subsection{Vietnamese titles and the composition of the sample}
+
+A title may use precomposed characters or separate combining marks.
+We replace underscores with spaces and normalize Clickstream titles
+to Unicode NFC before joining both endpoints to the May index.
+The static link parser also decodes entities, trims whitespace, drops
+fragments and capitalizes the initial letter. Redirects point to
+canonical article IDs. We preserve tone marks.
+
+\subhead{Can spelling explain 94,098 unmatched transitions?}
+Only the source failed to resolve for 41,805 transitions, only the
+target for 35,592, and both for 16,701. NFC cannot move a tone from
+one vowel to another, as in \vi{hoà} and \vi{hòa}. We separately tested
+initial capitalization and moving the five tones to the first vowel
+in lowercase \emph{oa}, \emph{oe} and \emph{uy}, including initial
+capitals. We required a unique destination ID for any new match.
+Folding tones produced 36 ambiguous keys. Neither test recovered a
+complete pair. These narrow checks leave title changes and aliases
+outside the index unresolved.
+
+\begin{table}[H]\small\centering
+\caption[Article markers and selection into July]{First matching template family in May text. Share is design-weighted among labeled July sources. Last columns give within-group NDCG@10. Position denotes the original Count+Position rule.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Marker & Graph & Draw & Labeled & Share & Count & Position\\ \midrule
+Taxonomy & 793,053 & 2,407 & 53 & 1.99\% & .7151 & .7267\\
+Geography & 141,703 & 2,439 & 37 & 1.20\% & .6722 & .6935\\
+Biography & 34,096 & 1,527 & 438 & 10.82\% & .7981 & .8006\\
+No match & 331,278 & 14,627 & 3,376 & 85.98\% & .6891 & .7033\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We searched case-folded wikitext for selected taxobox, geographic
+and biographical templates in that order. These markers miss many
+articles and do not measure article length or quality. Taxonomy
+markers occur on 61.0\% of the graph, yet account for just 1.99\%
+of the weighted July estimate. The fish examples illustrate an
+eligibility problem. They cannot characterize the average query.
+
+\subhead{A more efficient future draw}
+The zero-history stratum used 76.2\% of the draw for 3.6\% of the
+observed July sources. A new study could stratify these articles by
+pre-period page views and estimate label rates from earlier months.
+Oversampling promising groups while keeping every inclusion probability
+positive would allow new inverse-probability weights. The current
+139 observations cannot establish precise differences by topic.
