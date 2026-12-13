@@ -1,0 +1,85 @@
+\section{How much of Wikipedia must we fetch?}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{budget.pdf}
+\caption[Budget curves by crawl policy]{July retention with closed lists. Dashed lines connect measurements beyond 100,000. The ring marks four nearly coincident endpoints after catalog restarts.}
+\label{fig:budget}
+\end{figure}
+
+On the original seven budgets, prior traffic first passed 90\% at
+100,000 pages. There it retained $0.6401/0.7012=91.29\%$ of Count.
+The next observation was at 500,000. To narrow this gap, we replayed
+the same 40 orders at 24 budgets. The old masks agreed at all 280
+checkpoints and every original monthly mean agreed within $10^{-12}$.
+
+\begin{table}[H]\centering\small
+\caption[First sustained 90 percent checkpoints]{July retention relative to full static Count. The first closed checkpoint uses the mean and shows the worst run there. All ten gives the first closed budget at which all runs pass. Each threshold must hold at all larger tested budgets.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Frontier rule & Closed & Mean & Worst & All ten & Open mean\\ \midrule
+Prior traffic & 75,000 & 90.15\% & 89.88\% & 100,000 & 75,000\\
+Observed inlinks & 175,000 & 90.40\% & 89.97\% & 200,000 & 150,000\\
+Breadth-first & 275,000 & 92.94\% & 89.43\% & 300,000 & 250,000\\
+Random frontier & 375,000 & 90.83\% & 89.71\% & 400,000 & 350,000\\
+\bottomrule
+\end{tabular*}
+\label{tab:refined}
+\end{table}
+
+Every 90\% crossing preceded the first restart. No frontier emptied
+through 450,000 pages. At 475,000, runs had used 1,478--3,132 extra
+starts. At 500,000 (38.46\% of all articles), they had used
+18,122--21,607. All four policies then reached about 98.95\% of
+weighted labeled sources. Their convergence depends on catalog
+access. Requiring all ten runs to pass added 25,000 visits for
+each policy. Section~\ref{sec:catalog} examines direct selection
+and the effect of changing the reference score.
+
+
+\section{Where crawl priority changes the outcome}
+
+\begin{table}[H]
+\caption[Four policies at 100,000 pages]{July results at equal page budgets. Reach is the weighted percentage of labeled sources fetched. Text is the mean uncompressed wikitext size in decimal GB.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Policy & Reach & Closed & Open & Gain & Text (GB)\\ \midrule
+Random frontier & 47.40\% & 0.2045 & 0.3356 & $+0.1311$ & 1.19\\
+Breadth-first & 55.82\% & 0.3343 & 0.4079 & $+0.0736$ & 1.35\\
+Observed inlinks & 79.03\% & 0.5171 & 0.5680 & $+0.0508$ & 1.66\\
+Prior traffic & 89.88\% & 0.6401 & 0.6419 & $+0.0018$ & 1.55\\
+\bottomrule
+\end{tabular*}
+\label{tab:policies100}
+\end{table}
+
+Opening the destination set helps the random-frontier crawler most.
+Its closed lists cover only 22.40\% of weighted July traffic. Opening
+them raises that share to 41.94\%. The traffic-informed crawler
+already covers 76.86\% before opening and 77.87\% afterwards. The
+same eligibility rule has little room to recover traffic there.
+
+
+\subhead{What if the service needs 95\%?}
+On the same grid, the traffic and observed-inlink policies both first retain 95\% on average at 250,000 visits. The advantage at 90\% disappears at this higher target. Requiring every run to sustain 95\% takes 300,000 visits with traffic and 275,000 with observed inlinks. Breadth-first search first reaches 95\% on average at 325,000 and the random frontier at 425,000.
+
+\subhead{Could the changing Main Page drive this advantage?}
+We removed the 17,221 mapped training transitions from \vi{Trang Chính}
+to 140 targets when computing incoming popularity. July Popularity
+changed from 0.20738 to 0.20748 and Count+Popularity by less than
+0.00001. At 100,000 static visits, all ten traffic runs retained their
+closed and open scores. This check holds source counts and labels fixed.
+
+
+BFS was especially sensitive to initial pages. Across ten runs its
+closed score spans 0.2704 to 0.3675. The observed-inlinks policy spans 0.5156 to
+0.5189. The gain from opening BFS is much more stable than its
+absolute score because the two systems share exactly the same
+visited pages in each run.
+
+The traffic-informed policy reached 89.88\% of labeled sources yet
+only 21.95\% of all sampled sources after weighting. Its strong result
+reflects concentration on pages with observable activity. It offers
+much less evidence for service on arbitrary articles.

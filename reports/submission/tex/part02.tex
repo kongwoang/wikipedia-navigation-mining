@@ -1,0 +1,68 @@
+\chapter{Literature review}
+\section{What monthly transitions can tell us}
+A monthly Clickstream record combines a referring page, a destination and a count \cite{clickstream}. The two paths $a\to b\to c$ and $d\to b\to e$ generate the same pair counts as $a\to b\to e$ and $d\to b\to c$. These data therefore support a first-order estimate for $b$ but cannot distinguish readers by the route they took.
+Singer et al.\ showed that the benefit of longer memory depends on state definition \cite{singer}. Across eight editions, Arora et al.\ found that simulations from aggregate clicks approximate several measures from observed sequences \cite{arora}. Server logs include many single-page visits \cite{piccardi}. In goal-directed games players often seek prominent hubs early \cite{wayfinding}. We condition instead on an internal transition with a published count.
+
+\section{Which links look useful?}
+Lamprecht et al.\ and Dimitrov et al.\ relate reading behavior to article structure, position and semantic similarity \cite{lamprecht,dimitrov}. We use first occurrence in wikitext as a proxy for visibility and shuffle that order as a control. PageRank measures global prominence, whereas personalized restarts and short cycles favor a source-specific relationship \cite{pagerank,ppr,cyclerank}. A comparison of link and content methods for Wikipedia highlights the distinction between proximity and similarity \cite{schwarzer}. DeepWalk and node2vec learn from sampled contexts \cite{deepwalk,node2vec}. Dallmann et al.\ found that the choice of walk source changes how learned representations compare with counts \cite{dallmann}. We compare the scores on identical destinations.
+
+\section{What does a limited crawl leave out?}
+An editor may never have inserted a useful link \cite{missing,placement}. A crawler can also miss a link that is already present. Only the latter loss can be fixed by changing the crawl alone.
+\begin{table}[H]
+\caption[How research objectives differ]{How the evaluation target changes the interpretation of a sample.}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.55cm}YY@{}}
+\toprule
+Research objective & What is measured & What remains open here\\ \midrule
+Crawl priority \cite{cho,najork} & Speed of reaching important pages & Are the sources with future traffic reached?\\[3pt]
+Graph sampling \cite{leskovec,kurant} & Preservation or distortion of graph statistics & Which direct destinations become ineligible?\\[3pt]
+Graph ranking \cite{holzmann} & Stability of PageRank on incomplete graphs & Does a changed score affect the next month's ranking?\\[3pt]
+Item evaluation \cite{sampled} & Metric behavior when alternatives are sampled & What happens if relevant items themselves are missing?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kurant et al.\ showed how incomplete traversal can favor high-degree
+nodes under a random graph model \cite{kurant}. Leskovec and Faloutsos
+found that a good sampling method depends on the graph properties
+one wants to preserve \cite{leskovec}. Holzmann et al.\ studied how
+a partial crawl changes PageRank order \cite{holzmann}. These results
+motivate separate measurements of source reach, target eligibility and
+ranking quality.
+
+Evaluation choices can also affect the comparison. Krichene and
+Rendle showed that sampling alternatives can change the apparent
+ordering of recommenders \cite{sampled}. Ji et al.\ demonstrated how
+ignoring the global timeline can expose recommenders to future data
+\cite{leakage}. We use the same future labels for every candidate set
+and one calendar split for all sources. The question we address is how
+much the three mechanisms contribute under a common, explicit page
+budget on Vietnamese Wikipedia.
+
+\section{What transfers from cold-start research?}
+
+A recommender often has to rank an item with little historical activity.
+Kula combined item metadata with interactions to learn representations
+for this setting \cite{kula}. Volkovs et al.\ trained a model to work
+even when preference information was withheld \cite{dropout}. Both
+approaches suggest a testable question for Wikipedia. When local
+counts are scarce, can a feature already present in the article help
+order its links?
+
+The analogy has limits. A newly created item in a catalog can be
+identified from its creation date. In Clickstream, an established article
+can have no published outgoing count in a given window. Moreover,
+publication acts on individual pairs. A source with one recorded pair
+can still have many links with unrecorded traffic. We distinguish
+missing source history from missing pair history throughout.
+
+\subhead{Two competing explanations}
+Suppose a graph score improves on a tied list for sources with zero
+counts. The gain could reflect a source-specific relationship between
+two articles. It could also reflect a preference for destinations that
+attract traffic from almost everywhere. Work on inherited popularity
+bias in cold-start recommendation illustrates how these preferences
+can persist in new models \cite{meehan}. We include an incoming-traffic
+prior as a competing explanation and report a direct comparison.
+\subhead{The gap addressed here}
+We measure how much of a full ranking survives a page budget and separate missed starting pages from ineligible destinations. We then compare ranking signals on a fixed set and repeat the strongest tie rule on previously unsampled sources. This design connects crawl priority to observed behavior under one calendar split.

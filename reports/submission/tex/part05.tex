@@ -1,0 +1,95 @@
+\section{How much behavior can the graph explain?}
+
+A monthly Clickstream row records a referrer, a destination, a
+transition type and a count \cite{clickstream}. We retain the
+\texttt{link} type. The smallest published count in each file was ten.
+We check for duplicate raw keys, normalize titles and merge aliases
+after mapping. Throughout this report, a click denotes one recorded
+transition in this aggregate data.
+
+\begin{table}[H]
+\caption[Training traffic reconciliation]{March--May 2026 training ledger. The last two rows partition the retained traffic.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Operation & Transitions\\ \midrule
+Input of type \texttt{link} & 16,672,141\\
+Remove unresolved endpoints & $-94,098$\\
+Remove self-transitions & $-119$\\ \midrule
+\textbf{Mapped traffic on 218,318 distinct pairs} & \textbf{16,577,924}\\
+\quad Present in the graph (182,392 pairs) & 13,930,406\\
+\quad Absent from the graph (35,926 pairs) & 2,647,518\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Two directions of missingness}
+The graph contains a corresponding edge for 84.03\% of mapped traffic.
+Reversing the denominator gives a different result. Only 182,392 of
+9,632,559 edges have a published count, leaving 98.11\% without one.
+Low traffic, the publication threshold and mapping can all produce
+zeros. The count of zero supplies no direct evidence that readers
+avoided a link.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{boundary.pdf}
+\caption[Traffic inside and outside the core]{Partition of 5,104,662 mapped transitions from the same 9,947 core sources. Percentages use traffic as the denominator.}
+\label{fig:boundary}
+\end{figure}
+
+Figure~\ref{fig:boundary} isolates two causes of incomplete coverage.
+Allowing targets outside the core raises the share from 34.12\% to
+84.95\%. Most of the remaining gap can be addressed by supplementing
+static links with the May database tables (Section~\ref{sec:extract}).
+Edits and unresolved titles can still leave missing pairs.
+
+
+\subsection{Which missing links can a second extractor recover?}\label{sec:extract}
+
+The 15.05\% shortfall in Figure~\ref{fig:boundary} concerns the original
+core. Across all mapped training pairs, the corresponding fraction is
+$2{,}647{,}518/16{,}577{,}924=15.97\%$. To distinguish a limitation of
+static text from other explanations, we compared two representations
+of links from the 1 May dump \cite{dump}.
+
+\subhead{A second inventory from the same dump}
+We joined the target ID of each \path{pagelinks} row to
+\path{linktarget}, retained article-to-article links, mapped titles
+through the original redirect index and removed self-links. We
+deduplicated on the ordered pair of article IDs. One pair therefore
+contributes its traffic at most once, even if several aliases resolve
+to that target.
+
+\begin{table}[H]\centering\small
+\caption[Recovering pairs absent from static text]{Mapped training pairs across the edition. Percentages use the original missing pairs or their transitions as denominators.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Status in May SQL & Pairs & Share & Transitions & Share\\ \midrule
+Present & 34,958 & 97.31\% & 2,593,598 & 97.96\%\\
+Still missing & 968 & 2.69\% & 53,920 & 2.04\%\\ \midrule
+Total & 35,926 & 100\% & 2,647,518 & 100\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Links introduced by templates are one plausible source of the gap.
+A database row supplies neither a screen position nor evidence that
+a particular reader saw a link. We retain wikitext order where it
+exists and give SQL-only links no invented position. Section~\ref{sec:sql}
+evaluates the union with Count, which requires no position.
+
+\subhead{Checking the May revision IDs against HTML}
+We selected the ten articles with the highest missing March--May
+volume, breaking ties by ID. For each source we requested the
+\href{https://vi.wikipedia.org/w/rest.php/v1/revision/75020782/html}{revision HTML}
+using its May snapshot revision ID, verified that ID in the response,
+and resolved article anchors against the same title map. HTML contained
+324 of the 518 absent pairs, accounting for 207,091 of 231,197
+transitions. Results varied sharply. The main page exposed only one
+of its 140 missing pairs, while revision 75011666 exposed 57 of 58.
+
+These are selected cases. Rendering an old revision in December may
+use newer templates. Neither this check nor SQL establishes the exact
+page shown to a reader at click time. The archived revision IDs and
+response digests make changes on a later request detectable.

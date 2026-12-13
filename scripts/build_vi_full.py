@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 from wikinav.utils import file_digest
-from wikinav.vi_expansion_data import ordered_links
+from wikinav.wikitext import ordered_links
 from wikinav.vi_study import ARCHIVE, RAW, CATALOG, PREPARED, verify_file
 
 DUMP = RAW / ARCHIVE

@@ -1,0 +1,69 @@
+\chapter{Discussion and Conclusion}
+\section{Where should the next unit of effort go?}
+
+\begingroup\setlength{\intextsep}{6pt}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{gaps.pdf}
+\caption[Components of the shortfall from a perfect ranking]{July gap $1-D$ at 100,000 visits with Count. The segments are $O-D$, $F-O$, $H-F$ and $1-H$. The first four rows use static links. The last row repeats the traffic crawl on the union. The two small admission gains are 0.0018 and 0.0014.}
+\label{fig:gaps}
+\end{figure}
+\endgroup
+
+\subhead{When the crawler misses sources}
+BFS loses 0.2933 points to missed sources. Prioritizing observed
+inlinks raised closed NDCG by 0.1829. Edition-wide traffic added
+another 0.1230. A service that reads the current page on demand can
+skip discovery if resolved titles suffice.
+
+\subhead{When the index misses links}
+With static links the traffic crawler loses 0.1534 to missing targets
+and 0.1454 to ordering. We reran all ten starts on the union of
+61,355,544 links. No run restarted. The crawler reached 90.04\% of
+weighted labeled sources. Closed, open, full and oracle scores were
+0.7277, 0.7291, 0.7867 and 0.9796. Both visits and lists can change.
+Section~\ref{sec:sql} isolates the candidate change.
+
+\subhead{When the index is nearly complete}
+On the union, absent targets cost only 0.0204. Ordering costs 0.1929,
+or 71\% of the gap. Count scores higher but the ceiling rises faster.
+These losses bound potential improvements under fixed conditions.
+
+\finding{\textbf{Recommendation.} Keep wikitext order, add
+\path{pagelinks} joined to \path{linktarget} and check revision
+HTML where rendering matters. Then prioritize ranking ties and
+monitor sources without history (Section~\ref{sec:holdout}).}
+
+
+\section{Limits of the evidence}
+
+\subhead{Which reader behavior is observable?}
+Clickstream aggregates readers and suppresses small counts.
+Unpublished links can still receive clicks. Our estimates concern
+sources with a published internal transition in the evaluation month.
+They cannot identify individual paths, click-through rates or how a
+different interface would affect behavior.
+
+\subhead{Which articles and dates are represented?}
+The original analysis excludes the retrospectively selected core
+and sources outside the 5--500 static degree range. The new draw
+also excludes both original panels. Its estimates refer to the
+remaining population. The two panels share the same months, graph
+and possible targets. The local prediction digest records the
+evaluation sequence. It provides no external preregistration.
+Edits, redirects and template changes also separate the May
+inventory from the choices readers actually saw.
+
+\subhead{How transferable are the budgets?}
+Page counts omit latency, cache hits, bytes and the cost of
+maintaining a title index or an edition-wide link graph. All 24
+budget checkpoints use static links. The union experiment repeats
+only the traffic policy at 100,000 visits. Estimating its threshold
+requires a new budget sweep. The tie rules using cycles also require
+access to other articles' link rows.
+
+
+\subhead{What the two budgets buy}
+The closed crawler needs a local copy of a page before recommending it. Its first 90\% mean requires 75,000 visits, or 5.77\% of the edition. A title-only service can bypass discovery and fetch all 42,238 sources with observed training traffic, or 3.25\% of articles. It gets higher retention but deliberately leaves every source without published history unserved. Neither strategy offers broad coverage of the catalog.
+
+A service that promises a useful list on a previously unseen article should track the zero-history stratum separately. It can fetch the source on demand and start from its text order. Using return cycles additionally requires a link index. For an offline mirror, a stricter retention threshold changes the choice of crawl order because the benefit from prior traffic diminishes near 95\%.

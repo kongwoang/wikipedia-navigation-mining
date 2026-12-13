@@ -1,0 +1,79 @@
+\chapter{Results and Analysis}\label{ch:results}
+\section{The three primary comparisons}
+
+Of 21,000 sampled sources, 3,904 had published July labels. On these
+sources, changing the eligibility of destinations had the clearest
+effect. The evidence for using local structure to adjust the ordering
+of a fixed candidate set was weaker.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{primary.pdf}
+\caption[Primary contrasts and adjusted intervals]{July paired differences with 98.33\% bootstrap intervals. Positive values favor the proposed change. RQ2 compares the gains in two history groups.}
+\label{fig:primary}
+\end{figure}
+
+\subhead{RQ1. Does PPR improve the order of tied links?}
+Full-graph Count scored 0.7012 and Count+PPR scored 0.6988.
+The estimated change was $-0.0024$, with an adjusted interval of
+$[-0.0093,+0.0042]$. A small benefit remains compatible with these
+data. The interval also includes a loss.
+
+\subhead{RQ2. Does local connectivity help more with sparse history?}
+For sources below 100 training transitions, the score changed from
+0.5786 to 0.5737. For sources with at least 100, it changed from
+0.8180 to 0.8179. Subtracting the changes before rounding gives
+$-0.0049$ with interval $[-0.0193,+0.0088]$. There is no clear
+advantage in the sparse group.
+
+\subhead{RQ3. How much does an open list recover?}
+At 100,000 BFS pages, changing from closed to open increased the
+mean from 0.3343 to 0.4079. The difference of \key{+0.0736} has an
+adjusted interval of $[+0.0665,+0.0810]$. Every one of the ten starts
+showed a positive mean change, ranging from 0.0688 to 0.0781.
+
+\finding{The gain amounts to about one fifth of the gap to full Count.
+The other four fifths require reaching additional sources.}
+
+
+\section{Ranking the same destinations}
+
+We first remove crawler coverage from the comparison. All eight
+methods receive the same 503,674 source--destination candidates
+across the 21,000 evaluation articles. In July, 81.12\% of weighted
+labeled pairs and 79.89\% of weighted traffic were eligible.
+
+\begin{table}[H]
+\caption[Full-graph model comparison]{July results at rank ten. The first three metrics use all 3,904 labeled sources. New-pair recall uses the 1,500 with at least one destination unobserved from that source during training.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & NDCG & Recall & MRR & New-pair recall\\ \midrule
+Uniform & 0.2073 & 0.3420 & 0.2264 & 0.2681\\
+Popularity & 0.2074 & 0.3601 & 0.1975 & 0.2572\\
+Local PPR & 0.1763 & 0.3044 & 0.1828 & 0.2467\\ \midrule
+Count & 0.7012 & 0.6961 & 0.7769 & 0.2311\\
+Count+Pop & 0.6966 & 0.6890 & 0.7717 & 0.2138\\
+Count+PPR & 0.6988 & 0.6921 & 0.7732 & 0.2184\\
+Count+Shuffled & 0.6989 & 0.6952 & 0.7728 & 0.2313\\
+Count+Position & \key{0.7142} & \key{0.7248} & \key{0.7796} & \key{0.3289}\\
+\bottomrule
+\end{tabular*}
+\label{tab:ranking}
+\end{table}
+
+\begingroup\tolerance=1000\spaceskip=.30em plus .31em minus .07em\relax
+The structural prior also faces a more targeted test. Compared with
+Count+Pop, Count+PPR gained 0.0022 NDCG points, with a pointwise
+95\% interval of $[-0.0022,+0.0064]$. The comparison offers little
+evidence for preferring the local walk over a simple traffic prior.\par
+\endgroup
+
+\subhead{Why can Count lose to Uniform on new pairs?}
+A history-based ranking gives priority to every candidate with a
+positive count. Previously unseen pairs must compete for the remaining
+slots. A uniform ordering ignores the advantage of returning traffic,
+so it can recover more novel pairs while losing substantially on overall
+NDCG. In the busiest stratum, Count's MRR is 0.9860 but its new-pair
+recall is only 0.0101. Finding one familiar destination early and
+discovering new ones are very different objectives.

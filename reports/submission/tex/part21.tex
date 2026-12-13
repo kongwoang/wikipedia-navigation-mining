@@ -1,0 +1,86 @@
+\section{Additional analyses}\label{sec:additional}
+\subsection{What if we fetch the busiest sources directly?}\label{sec:catalog}
+
+With catalog access we can fetch articles directly in decreasing
+order of mapped outgoing training volume. Ties follow the same ten
+seeded catalog orders. Beyond 42,238 sources the remaining counts
+are zero. This changes both access and the signal. The frontier
+policy uses incoming traffic among discovered pages.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.70\linewidth]{catalog.pdf}
+\caption[Direct selection and traffic-guided discovery]{July share of full Count. Both policies receive the same page budget. The dotted line marks 90\%. The second marker is at 42,238 pages.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption[Direct selection by outgoing traffic]{Direct selection only. Reach covers all weighted evaluation sources or the labeled subset. The last two columns give score retention.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Pages & All reached & Labeled reached & Closed & Open\\ \midrule
+42,238 & 9.75\% & 89.09\% & 81.14\% & 96.68\%\\
+50,000 & 10.29\% & 89.16\% & 81.24\% & 96.70\%\\
+100,000 & 13.84\% & 89.57\% & 81.96\% & 96.82\%\\
+500,000 & 42.66\% & 92.97\% & 88.12\% & 97.86\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 100,000 pages direct selection scores higher with open lists
+(0.6789 versus 0.6419) but lower with closed lists (0.5747 versus
+0.6401). Popular sources can point to rarely visited destinations.
+
+\subhead{Why is skipping every source without history so cheap?}
+At 42,238 visits the omitted group has 10.91\% of the weighted
+labeled mass. Its Count score is only 0.2135. Losing that entire
+group costs $0.1091\times0.2135/0.7012\simeq3.32\%$ of the reference.
+If we use short cycles only for this group, its score rises to
+0.4221 and the full reference to 0.7240. The same open numerator
+then retains $0.6779/0.7240=93.64\%$. This sensitivity check changes
+the denominator only. A retention threshold depends on the reference
+ranker and says little about coverage of arbitrary pages.
+
+
+\subsection{When high prestige performs below chance}\label{sec:prestige}
+
+Uniform in Table~\ref{tab:ranking} uses a single hash order. To
+remove the luck of that draw, consider a uniform permutation of the
+$k$ candidates at source $u$. Every slot has expected gain equal to
+the mean of their July gains $g_{uv}=\log_2(1+y_{uv})$. By linearity,
+\[
+ \mathbb E[\mathrm{NDCG@10}_u]=
+ \frac{\sum_{v\in C(u)}g_{uv}}{k\,\mathrm{IDCG@10}_u}
+ \sum_{i=1}^{\min(k,10)}\frac{1}{\log_2(i+1)} .
+\]
+The denominator still includes all published destinations. The
+weighted expectation is \key{0.2027} in July. Uniform realized 0.2073.
+
+\begin{table}[H]\centering\small
+\caption[Prestige versus a random permutation]{Exploratory July contrasts. The first five rows use the exact random expectation. The last two break Count ties and compare with Count (0.7012). Intervals are pointwise 95\% from 5,000 paired stratified resamples.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Rule & NDCG & Difference & Interval\\ \midrule
+In-degree & .0911 & $-.1115$ & $[-.1166,-.1064]$\\
+PageRank & .0889 & $-.1138$ & $[-.1187,-.1091]$\\
+Global HITS & .0954 & $-.1073$ & $[-.1127,-.1018]$\\
+Local PPR & .1763 & $-.0263$ & $[-.0329,-.0196]$\\
+Lowest PageRank first & .3610 & $+.1584$ & $[+.1491,+.1677]$\\ \midrule
+Count, high PageRank first & .6845 & $-.0167$ & $[-.0219,-.0117]$\\
+Count, low PageRank first & .7248 & $+.0235$ & $[+.0169,+.0304]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Why can a positive correlation mislead?}
+Across articles, PageRank and incoming traffic are positively
+correlated. Within the links on a given page, a broad reference
+article may attract many links and few transitions from that source.
+For instance, \vi{Thực vật có hoa} receives 265,430 links and only
+164 published incoming transitions in training. This is a possible
+mechanism. The data cannot tell whether readers saw each link.
+
+All three global rules and local PPR fell below the random expectation
+in each month. Reversing PageRank helped even within count ties.
+This is a result about ordering existing links. It says little about
+which pages to fetch, where popularity can still improve source reach.
+We chose the reversal after inspecting July, so we also evaluate it
+on separate sources in Section~\ref{sec:holdout}.

@@ -1,0 +1,89 @@
+\section{Where the breadth-first crawl loses score}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{decomposition.pdf}
+\caption[Decomposition of the BFS score gap]{July Count at 100,000 pages, averaged across ten starts. The full reference uses the identical source weights.}
+\label{fig:decomp}
+\end{figure}
+
+The initial shortfall is $0.70121-0.33427\approx0.36694$. Relaxing
+the destination requirement recovers 0.07359 points, about one fifth
+of the gap. The remaining \key{79.95\%} corresponds to the 0.29335 points
+lost on unreached sources. This is a share of the score gap. The
+weighted fraction of labeled sources missed is 44.18\%. Their mean
+full score across missed source--run pairs is $0.29335/0.4418\approx
+0.664$. Multiplying these two quantities recovers $F-O$ by definition.
+
+\begin{table}[H]
+\caption[Candidate coverage and ceilings under BFS]{Coverage, achievable ceiling and realized Count score on July labels. Both BFS conditions reach the same 55.82\% of weighted labeled sources.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+System & Pairs covered & Traffic covered & Ceiling & NDCG\\ \midrule
+Closed & 40.65\% & 44.34\% & 0.3939 & 0.3343\\
+Open & 53.39\% & 56.66\% & 0.4836 & 0.4079\\
+Full graph & 81.12\% & 79.89\% & 0.8466 & 0.7012\\
+\bottomrule
+\end{tabular*}
+\label{tab:eligibility}
+\end{table}
+
+The open system's \emph{actual} score exceeds the closed system's
+\emph{oracle} score by about 0.0140. Even a perfect reordering of the
+closed list cannot match Count with the wider list at this budget.
+
+\subhead{What if we also download the missing neighborhoods?}
+For reached, labeled sources only, we kept targets open and compared
+two versions of Count+PPR. Treating unseen rows as empty gave 0.7301.
+Reading all local rows gave 0.7316, a gain of 0.00151. To complete
+neighborhoods for all reached evaluation sources would require a mean
+of 27,757 extra pages, about 326 MB of wikitext per run. Both scores
+condition on successful discovery and therefore exceed some averages
+that penalize missed sources.
+
+
+\section{One gain and one failure on real articles}
+
+Across starts, opening the list raised July NDCG for an average of
+939.7 sources per run and lowered it for 79.1. The following examples
+were selected after evaluation to illustrate both mechanisms. They
+use the same BFS run, seed 2601 at 100,000 pages, and the same topic
+area. An unpublished July observation has no recorded count.
+
+\begin{table}[H]
+\caption[Two July rankings from the same crawl]{Leading candidates for the two source articles. Excluded means the destination was outside the fetched set.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Destination & Train & July & Closed rank & Open rank\\ \midrule
+\multicolumn{5}{@{}l}{\textbf{Source A}\enspace \vi{Cá thái dương}\quad (30 of 32 targets fetched)}\\[3pt]
+\vi{Họ Cá mặt trăng} & 60 & 41 & Excluded & 1\\
+\vi{Bộ Cá nóc} & 13 & Unpublished & 1 & 2\\ \midrule
+\multicolumn{5}{@{}l}{\textbf{Source B}\enspace \vi{Cá lăng chấm}\quad (11 of 13 targets fetched)}\\[3pt]
+\vi{Chi Cá lăng} & 37 & Unpublished & Excluded & 1\\
+\vi{Họ Cá lăng} & 11 & 12 & 1 & 2\\
+\bottomrule
+\end{tabular*}
+\label{tab:cases}
+\end{table}
+
+\subhead{Source A. A missing target takes the top spot}
+The source in Figure~\ref{fig:fish} had only one published July
+destination. The closed system fetched 93.75\% of all its targets
+yet scored zero. The source text already contained the missing title.
+Once the index resolved it, the 60 training transitions were enough
+to move it into first place. NDCG rose from 0 to 1.
+
+\subhead{Source B. Historical popularity displaces a hit}
+The closed system put the only July destination first. Opening the list
+brought in a stronger historical competitor with 37 transitions. This
+destination had no published July count. The relevant target fell one
+place, so the score dropped from 1 to $1/\log_2(3)=0.6309$. Both
+lists retained perfect recall at ten. Rank-sensitive evaluation reveals
+a loss that recall alone misses.
+
+\finding{\textbf{Why the examples differ.} Adding a candidate can only
+maintain or increase the best score attainable with perfect information.
+A real ranking uses past counts and can move the next month's best
+destination down. The paired comparison includes both outcomes.}

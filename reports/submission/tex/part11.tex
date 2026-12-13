@@ -1,0 +1,99 @@
+\section{Crawling Algorithms}\label{sec:crawl}
+
+The simulator reveals a page's outgoing row only when the crawler
+fetches it. A frontier holds discovered IDs awaiting a visit. The
+budget counts distinct fetched articles, including initial pages and
+restarts. All crawlers share a catalog of article IDs, names and
+redirects. No policy sees evaluation membership, future labels or
+full-graph in-degrees.
+
+\begin{table}[H]
+\caption[Crawl policies and information access]{The four frontier rules in \path{full_crawl.py}. The priority rules resolve ties by catalog order.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}Y>{\raggedright\arraybackslash}p{4.25cm}@{}}
+\toprule
+Policy & Selection rule & Implementation\\ \midrule
+Breadth-first & Oldest waiting ID & First-in, first-out queue\\[3pt]
+Random frontier & Uniform draw among waiting IDs & Array with swap removal\\[3pt]
+Observed inlinks & Most distinct fetched pages linking to the ID & Heap with increasing priorities\\[3pt]
+Prior traffic & Largest historical incoming total $b_v$ & Heap with fixed priorities\\
+\bottomrule
+\end{tabularx}
+\label{tab:policies}
+\end{table}
+
+\begin{procedurebox}{Discover articles under a fixed page budget}
+\Require Ordered catalog, number of starts $r$, policy, budget $B\geq r$
+\State $S\gets\varnothing$, frontier $F\gets\varnothing$, observed counts $a\gets0$
+\For{$i=1,\dots,B$}
+  \If{$i\leq r$}
+    \State $u\gets$ catalog entry $i$
+  \ElsIf{$F$ has a waiting page}
+    \State $u\gets$ next page selected from $F$ by the policy
+  \Else
+    \State $u\gets$ first catalog ID outside $S$ and record one restart
+  \EndIf
+  \State Remove $u$ from the waiting set if present and add it to $S$
+  \ForAll{$v$ in the newly revealed row of $u$ in first-occurrence order}
+     \If{$v\notin S$}
+        \State $a_v\gets a_v+1$ for observed inlinks
+        \State Insert $v$ if new, or refresh its priority when $a_v$ changes
+     \EndIf
+  \EndFor
+  \State Save the prefix at each requested checkpoint
+\EndFor
+\end{procedurebox}
+
+Only the prior-traffic crawler can read $b_v$ to decide which article
+to fetch. After discovery all four policies may use the same historical
+counts for ranking. This separation lets us estimate the value of using
+traffic during discovery.
+
+
+\subsection{A complete traversal with one restart}
+
+Use the eight-page graph, a single start $p_0$, catalog order
+$p_0,p_1,p_2,p_3,p_4,p_5,p_6,p_7$ and seed 2601. After reading $p_0$ all five
+destinations enter the frontier. BFS takes $p_1$ first, while the traffic
+policy takes $p_5$ because $b_5=80$. Its next choice is $p_2$ with 75.
+The observed-inlink rule initially faces a five-way tie.
+
+\begin{table}[H]\centering\small
+\caption[Traversal traces on eight articles]{Fetch order from the simulator. The first four visits define one illustrative budget. All policies restart to reach $p_7$.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{\qquad}cccc@{}}
+\toprule
+Policy & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\ \midrule
+BFS & \toyFIFO
+Random frontier & \toyRandom
+Observed inlinks & \toyObserved
+Prior traffic & \toyTraffic
+\bottomrule
+\end{tabular*}
+\end{table}
+
+After $p_0,p_1,p_2,p_3$, candidate $p_5$ has two observed inlinks, from
+$p_0$ and $p_3$. Candidate $p_4$ has only one because $p_7$ has yet to
+be seen. The priority queue takes $p_5$ next. BFS keeps $p_4$ ahead.
+No other page points to $p_7$, so reaching it requires catalog access.
+
+\subhead{What a four-page budget changes}
+At budget four BFS has fetched $\{p_0,p_1,p_2,p_3\}$. Its closed Count
+list for $p_0$ is $p_3,p_1,p_2$. The traffic policy has fetched $\{p_0,p_5,p_2,p_1\}$,
+yielding $p_1,p_5,p_2$. Both open systems can still return $p_3,p_1,p_4,p_5,p_2$. Fetching
+the globally popular destination early can exclude the best historical
+destination from the closed answer.
+
+\subhead{A direct catalog baseline}
+When past counts cover the whole edition, we can bypass the
+frontier. For every catalog ID $u$ compute the outgoing total
+$a_u=\sum_v c_{uv}$ over all mapped training pairs, including those
+outside the extracted link graph. Sort by decreasing $a_u$ and take
+the first $B$ IDs. The seeded catalog order breaks ties and fills all
+remaining places after the 42,238 positive totals. Every chosen ID
+counts as one fetch. This rule has no mandatory starts or restarts.
+
+The frontier policy with traffic instead prioritizes \emph{incoming}
+counts $b_v$ among discovered links. Direct selection changes both
+the search space and the direction of traffic. It tests the value of
+a practical alternative when a catalog is available. The comparison
+cannot isolate either design choice on its own.

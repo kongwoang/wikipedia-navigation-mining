@@ -1,0 +1,108 @@
+\chapter{Methodology}\label{ch:methods}
+\expandafter\def\csname vertexU\endcsname{0}
+\expandafter\def\csname vertexA\endcsname{1}
+\expandafter\def\csname vertexB\endcsname{2}
+\expandafter\def\csname vertexC\endcsname{3}
+\expandafter\def\csname vertexD\endcsname{4}
+\expandafter\def\csname vertexE\endcsname{5}
+\expandafter\def\csname vertexF\endcsname{6}
+\expandafter\def\csname vertexG\endcsname{7}
+\newcommand{\vid}[1]{\ensuremath{p_{\csname vertex#1\endcsname}}}
+\section{Problem Formulation}\label{sec:task}
+
+Write $G=(V,E)$ for the May snapshot, $n=|V|$ and $m=|E|$.
+The binary matrix $A$ has $A_{uv}=1$ if $u$ links to $v$.
+Its row sum $d^+(u)$ counts choices and its column sum $d^-(v)$
+counts distinct referring pages. We remove self-links and keep the
+first occurrence of a repeated link. The direct candidate set is
+$C(u)=\{v:A_{uv}=1\}$, with size $k=d^+(u)$.
+
+Let $c_{uv}$ be the published March--May transition count after
+mapping titles. A zero means we have no published count for this
+pair. A positive count can occur outside $E$ because the graph and
+the observations have different coverage. We keep these observations
+when aggregating incoming traffic $b_v=\sum_x c_{xv}$. Local count
+models use only $m_u=\sum_{v\in C(u)}c_{uv}$.
+
+\subsection{One graph for every method}\label{sec:toy}
+
+Consider eight synthetic articles $p_0$ through $p_7$. Subscripts of matrices and vectors use the index alone. From $p_0$ we can recommend
+five destinations. The example separates three kinds of evidence.
+For $p_0$, $p_3$ has the largest count. Page $p_2$ has the most
+incoming links and page $p_5$ receives the most incoming traffic.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[rootpage] (u) at (0,0) {$p_0$};
+\foreach \v/\y/\c in {A/2.4/18,B/1.2/0,C/0/22,D/-1.2/0,E/-2.4/0}{
+  \node[focuspage] (\v) at (3.8,\y) {\vid{\v}};
+  \draw[flow] (u)--node[pos=.65,fill=white,inner sep=1.6pt]{\c} (\v);
+}
+\node[anchor=west] at (5,0) {
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Page & Outgoing links (count) & $d^-$ & $b_v$\\ \midrule
+$p_0$ & $p_1$(18), $p_2$(0), $p_3$(22), $p_4$(0), $p_5$(0) & 3 & 12\\
+$p_1$ & $p_0$(12), $p_2$(60), $p_6$(0) & 2 & 55\\
+$p_2$ & $p_0$(0), $p_3$(0) & 4 & 75\\
+$p_3$ & $p_2$(0), $p_5$(0) & 2 & 22\\
+$p_4$ & $p_2$(15), $p_6$(0) & 2 & 0\\
+$p_5$ & None & 3 & 80\\
+$p_6$ & $p_5$(80) & 2 & 0\\
+$p_7$ & $p_0$(0), $p_1$(37), $p_4$(0) & 0 & 0\\
+\bottomrule
+\end{tabular}};
+\end{tikzpicture}
+\caption[Eight articles and their directed links]{The query row and all 18 directed edges. The order within each row is the first occurrence in the source. Parentheses give synthetic training counts.}
+\label{fig:toy}
+\end{figure}
+
+\section{Markov Chain and Behavioral Models}\label{sec:markov}
+
+A first-order Markov chain assumes that the distribution of the next
+state depends on the current article alone,
+\[
+ \Pr(X_{t+1}=v\mid X_t=u,\ldots,X_0)
+   =\Pr(X_{t+1}=v\mid X_t=u)=P_{uv}.
+\]
+Clickstream gives monthly pair counts. It cannot tell us whether the
+same reader arrived at $u$ from a particular earlier page. The model
+therefore describes one observed step among eligible links.
+
+\subhead{Why ranking by Count is a probability model}
+For $m_u>0$, maximize the conditional multinomial log likelihood
+$\sum_{v\in C(u)}c_{uv}\log P_{uv}$ subject to $\sum_v P_{uv}=1$
+and $P_{uv}\geq 0$. For each positive count the Lagrange equation is
+$c_{uv}/P_{uv}=\lambda$. Summing yields $\lambda=m_u$. Zero-count
+cells receive zero mass at the maximum. Hence
+\[
+ \widehat P_{uv}=c_{uv}/m_u,\qquad
+ \widehat P_{0,\cdot}=(0.45,0,0.55,0,0).
+\]
+Division by 40 preserves order. At $m_u=0$ there is no unique
+estimate. Count then returns the common tie order.
+
+
+\subsection{Backing off when a row is sparse}
+
+Count gives $p_2,p_4,p_5$ the same score even though $p_5$ has 80 recorded
+visits from $p_6$. To make that evidence usable, allocate $\mu$
+additional observations according to a prior. First smooth the
+incoming counts by one so that a destination such as $p_4$ can receive
+positive probability. Then mix with a uniform distribution,
+\[
+ b_u^+(v)=\frac{b_v+1}{\sum_{x\in C(u)}(b_x+1)},\qquad
+ \pi_u(v)=\frac{1-\eta}{k}+\eta b_u^+(v).
+\]
+For $m_u+\mu>0$ the backoff estimate is
+\[
+ M_u(v)=\frac{c_{uv}+\mu\pi_u(v)}{m_u+\mu}.
+\]
+With positive history this is a convex combination of the empirical
+row and the prior. The prior's share $\mu/(m_u+\mu)$ shrinks as
+evidence accumulates. At $\mu=10$ it falls from $1/2$ after ten
+events to $1/101$ after a thousand.
+
+\toytable{A fixed hash breaks ties. Backoff uses $\mu=10$ and $\eta=1$ on the same graph.}{\toyUniform\toyPop\toyCount\toyMarkov}

@@ -1,0 +1,95 @@
+\section{How history changes the comparison}
+
+\begin{table}[H]
+\caption[July scores by training history]{Design-weighted NDCG@10 within each stratum. The weight column gives the stratum's share of the labeled estimate after correcting for selection.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+History & Labeled & Weight & Count & Count+PPR & Count+Position\\ \midrule
+0 & 139 & 10.91\% & 0.2135 & 0.1937 & 0.2775\\
+1--99 & 940 & 37.87\% & 0.6838 & 0.6832 & 0.6960\\
+100--999 & 1,836 & 42.56\% & 0.8071 & 0.8071 & 0.8104\\
+$\geq 1,000$ & 989 & 8.65\% & 0.8712 & 0.8710 & 0.8713\\
+\bottomrule
+\end{tabular*}
+\label{tab:history}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{history.pdf}
+\caption[Prior effects by history stratum]{Each row corresponds to the same training stratum in Table~\ref{tab:history}. Differences are computed before rounding.}
+\label{fig:history}
+\end{figure}
+
+June validation selected $\tau=1$ for the local walk. At this scale
+the prior only orders tied counts. In the July sample, adding PPR
+improved the score on 259 sources and reduced it on 323. The other
+3,322 scores were unchanged to $10^{-12}$. A change in the ranking
+below ten, or among destinations with no published July traffic, can
+leave the metric unchanged.
+
+\subhead{Why weighting matters}
+Count scores 0.7726 if every labeled article in the sample counts
+equally. Correcting for the sampling design yields 0.7012. Giving
+additional weight to evaluation traffic raises the score to 0.8376.
+These summaries respectively describe the observed draw, the
+estimated labeled source population and the sources behind large
+volumes of traffic.
+
+The training data give a reason to expect this difference. Among
+42,238 sources with mapped history, just 423 accounted for 30.58\%
+of recorded transitions. A traffic-weighted average favors the
+sources where pair history is most useful.
+
+
+\section{Why link order deserves a separate test}
+
+The position prior uses the first occurrence of each distinct resolved
+target, ranked consecutively in wikitext order. It weights the first
+twice as much as the second and ten times as much as the tenth.
+Shuffling assigns the same weights to targets in a deterministic
+within-source permutation. This control preserves the concentration
+of the prior and its selected mass $\tau=10$.
+
+\begin{table}[H]
+\caption[Position controls and uncertainty]{July differences for Count+Position on identical candidates. Intervals are pointwise 95\% estimates for secondary comparisons.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Comparator & NDCG difference & Interval\\ \midrule
+Count & $+0.0130$ & $[+0.0065,+0.0194]$\\
+Count+Shuffled & $+0.0153$ & $[+0.0092,+0.0217]$\\
+Count+Pop & $+0.0175$ & $[+0.0118,+0.0235]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Which sources account for the gain?}
+In an exploratory breakdown we multiply each stratum's change by
+its share of the weighted labeled sample. The 139 zero-history
+sources contribute $0.1091\times0.0640\approx0.0070$ points.
+The next 940 contribute about 0.0046 points. Together the two strata
+account for \key{89.4\%} of the overall 0.01296-point gain. This
+percentage describes the observed decomposition. Only five sources
+from the zero-history stratum have labels in all five months.
+
+\begin{table}[H]
+\caption[Recall at different display depths]{Pair recall at three depths and mean per-source traffic recall at ten, on the July full graph.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & Recall@5 & Recall@10 & Recall@20 & Traffic@10\\ \midrule
+Count & 0.6238 & 0.6961 & 0.7557 & 0.7180\\
+Count+PPR & 0.6200 & 0.6921 & 0.7507 & 0.7150\\
+Count+Position & 0.6358 & 0.7248 & 0.7748 & 0.7462\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Position helps across the three depths. Its advantage in new-pair
+recall is 9.78 percentage points, compared with a rise of 0.0027 in
+MRR on all labeled sources. This pattern is consistent with improved
+retrieval beyond the first hit. Introductory text can also mention
+especially relevant concepts, so the comparison cannot establish what
+would happen if editors moved the links.

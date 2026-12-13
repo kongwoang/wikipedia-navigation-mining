@@ -1,0 +1,60 @@
+\section{Which signals rank the next article well?}\label{sec:comparison}
+
+\begin{table}[H]
+\caption[Retrieval and ranking on the July panel]{Exploratory comparison on 3,904 labeled July sources. All measures except MAP use a cutoff of ten. The last column is recall for destinations without a published training count from the same source, on 1,500 eligible sources.}
+\centering\small
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Method & NDCG & Precision & Recall & F1 & MAP & Unseen\\
+\midrule
+Uniform & .2073 & .0994 & .3420 & .1295 & .1789 & .2681\\
+In-degree & .0911 & .0514 & .1859 & .0682 & .1041 & .1727\\
+PageRank & .0889 & .0506 & .1857 & .0676 & .1014 & .1745\\
+Global HITS & .0954 & .0524 & .1932 & .0701 & .1061 & .1778\\
+Rooted HITS & .2661 & .1254 & .4081 & .1612 & .2226 & .3125\\
+Local PPR & .1763 & .0907 & .3044 & .1176 & .1588 & .2467\\
+Short cycles & .4437 & .1879 & .6018 & .2401 & .3696 & \key{.4452}\\
+Node2vec & .2736 & .1260 & .4083 & .1613 & .2303 & .3085\\
+Weighted node2vec & .4192 & .1707 & .5306 & .2166 & .3565 & .3406\\
+\midrule
+Markov backoff & .6966 & .2462 & .6890 & .3013 & .6456 & .2138\\
+CombSUM & .6878 & .2378 & .6796 & .2937 & .6331 & .2059\\
+Borda & .3340 & .1565 & .4838 & .1966 & .2731 & .2338\\
+Reciprocal & .5016 & .2093 & .6526 & .2678 & .4051 & .2124\\
+Count & .7012 & .2462 & .6961 & .3021 & .6487 & .2311\\
+Count+Position & \key{.7142} & \key{.2527} & \key{.7248} & \key{.3115} & \key{.6572} & .3289\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{course_effects.pdf}
+\caption[Changes under matched inputs]{First method minus second. Lines show individual 95\% percentile intervals from 5,000 paired resamples within traffic strata. These exploratory intervals have no family-wise adjustment.}
+\end{figure}
+
+Rooted HITS gained 0.1707 over global HITS. Weighted node2vec
+gained 0.1456 over static walks, yet trailed Markov by 0.2774. The best result on previously unobserved
+pairs came from short cycles. Recovering these pairs and ranking
+all transitions favor different signals.
+
+
+\subhead{Where graph scope matters}
+PageRank and in-degree tied on 73.1\% of sources. Switching from
+global to rooted HITS improved 65.8\% of sources. Both HITS methods
+use the same authority update. Their difference lies in which pages
+cast votes. The comparison isolates the effect of restricting the base
+under this particular expansion rule. It leaves open whether a smaller
+sample of parents would achieve similar gains.
+
+\subhead{What click weighting recovers}
+Weighting walks helped on 2,562 sources relative to static walks.
+Against Markov, only 224 benefited. In the weighted sampler, clicks
+affect simulated contexts alongside many other edges. A query's
+original click proportions can be lost during sampling or cosine
+scoring. The experiment measures the combined effect of these steps.
+
+
+\subhead{Limits of the comparison}
+The trained scores use a small budget. Averaging three seeds gives 0.4192 with traffic weights. An exploratory four-epoch run on the same weighted walks raised cosine NDCG by about 0.08 on later months. The directed input--output dot product still trailed cosine. The evidence concerns these settings only. Short cycles and rooted HITS require additional link rows, so we cannot transfer their full-graph scores to a budgeted crawl.

@@ -24,3 +24,9 @@ reports/reproduced/
 # Optional extraction audit environment and private PPTX staging
 .audit-venv/
 .chart-data-*/
+
+# Filled from the pre-evaluation archive by scripts/verify_release.py
+/docs/VIWIKI_FULL_PROTOCOL.md
+/docs/VIWIKI_COURSE_V2.md
+
+/reports/submission/tex/Group01_Finalreport.*

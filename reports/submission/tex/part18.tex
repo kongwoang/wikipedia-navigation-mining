@@ -1,0 +1,65 @@
+\section{Do the results persist over time?}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.70\linewidth]{months.pdf}
+\caption[Five months of fixed predictions]{Monthly paired changes with pointwise 95\% intervals. Both priors are compared with Count on the full graph. BFS uses 100,000 pages.}
+\label{fig:months}
+\end{figure}
+
+\begin{table}[H]
+\caption[Monthly ranking quality]{Design-weighted NDCG@10 on that month's labeled sources. The final column is the BFS gain from opening the target list.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Month & Labeled & Count & Count+PPR & Count+Position & BFS gain\\ \midrule
+July & 3,904 & 0.7012 & 0.6988 & 0.7142 & $+0.0736$\\
+August & 3,922 & 0.7096 & 0.6999 & 0.7165 & $+0.0733$\\
+September & 3,793 & 0.7033 & 0.6985 & 0.7156 & $+0.0757$\\
+October & 3,684 & 0.7119 & 0.7091 & 0.7300 & $+0.0764$\\
+November & 3,628 & 0.6916 & 0.6918 & 0.7102 & $+0.0759$\\
+\bottomrule
+\end{tabular*}
+\label{tab:months}
+\end{table}
+
+\begingroup\tolerance=1000\spaceskip=.30em plus .31em minus .07em\relax
+All August intervals are pointwise 95\%, without adjustment. BFS gained $+0.0733$ with
+interval $[+0.0675,+0.0794]$. The local walk scored lower than Count
+in August, with a change of $-0.0097$ and interval
+$[-0.0161,-0.0036]$. The August sparse-minus-rich interaction was
+also negative at $-0.0193$ with interval $[-0.0323,-0.0070]$.
+By November both differences were close to zero.
+Link position had a positive point estimate in all five months.\par
+\endgroup
+
+On the finer grid the closed thresholds in Table~\ref{tab:refined}
+persisted through November except for BFS, which passed at 250,000
+in November. On the original grid, prior traffic
+retained 91.29--92.65\% of each month's reference at 100,000 pages.
+This stability is relative. For example, its absolute score was lower
+in November than in October despite the higher November ratio.
+The denominator also changed.
+
+
+\section{Following the same articles for five months}
+
+The main monthly comparison includes every source with labels that
+month. It mixes two kinds of change. A given source may become
+harder to predict, and a different set of sources may receive labels.
+To separate these effects descriptively, we re-aggregated the frozen
+scores on the \key{2,916 sources} with labels in every month.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.70\linewidth]{panel.pdf}
+\caption[Fixed and changing sets of sources]{Exploratory comparison with the original design weights. The intermittent group contains the month's labeled sources outside the common panel.}
+\label{fig:panel}
+\end{figure}
+
+The recurring sources' score fell at every step, from 0.8007 to 0.7814.
+Over the same period the aggregate score fell from 0.7012 to 0.6916
+and briefly reached 0.7119 in October. The common group's share of
+labeled design weight rose from 59.96\% in July to 66.93\% in November.
+
+As membership depends on future activity, this panel helps explain the trend but cannot guide discovery.

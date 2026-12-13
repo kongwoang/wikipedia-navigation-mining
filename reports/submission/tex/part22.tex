@@ -1,0 +1,90 @@
+\subsection{Using short cycles to break count ties}\label{sec:blend}
+
+Two July observations suggest combining the signals. Unseen pairs
+provided 98\% of the position gain. Short cycles recovered 44.52\%
+of these pairs at ten, compared with 32.89\% for Count+Position.
+Can we preserve the advantage of repeated traffic while using cycles
+to fill the remaining slots?
+
+For each source divide cycle credit by its sum across candidates to
+obtain $q_v$, setting all values to zero when no cycle exists. Let
+$r_v$ be the normalized reciprocal first position. Sort first by
+decreasing count, then by decreasing
+\[
+ s_v(\lambda)=\lambda q_v+(1-\lambda)r_v ,
+\]
+then by the original hash. This preserves every unequal count.
+Without cycles the mixture uses position, while pure cycles fall back
+to the hash. We selected the weight on the 977 labeled June development
+sources using the original design weights.
+
+\begin{table}[H]\centering\small
+\caption[Breaking ties after the July analysis]{Full-graph NDCG@10 on each month's labeled sources. The position row keeps unequal counts fixed. The original additive position prior could reorder close positive counts.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Count tie rule & Aug & Sep & Oct & Nov\\ \midrule
+Original hash & .7096 & .7033 & .7119 & .6916\\
+Low PageRank first & .7247 & .7261 & .7317 & .7079\\
+Position & .7168 & .7155 & .7300 & .7100\\
+Short cycles & .7388 & .7300 & .7378 & .7227\\
+75\% cycles, 25\% position & \key{.7398} & \key{.7320} & \key{.7431} & \key{.7290}\\
+\midrule
+Mix minus cycles & .0010 & .0021 & .0052 & .0063\\
+Lower 95\% limit & $-.0015$ & $-.0010$ & .0021 & .0027\\
+Upper 95\% limit & .0037 & .0051 & .0085 & .0101\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The mix gained 0.0287--0.0374 over the hash. Its paired interval
+against cycles includes zero in August and September. Only the
+October and November intervals exclude zero. These pointwise limits
+use the 5,000 stratified draws in Section~\ref{sec:inference}, without
+adjustment for multiple comparisons. July motivated this analysis.
+The four later months were also familiar.
+
+After the count lookup, position requires only the source page.
+PageRank needs an edition-wide score and cycles require other link
+rows. In August the mix recovered 39.74\% of unseen pairs, versus
+26.54\% for Count and 43.07\% for unconstrained short cycles.
+
+\subsection{Does a broader link index help Count?}\label{sec:sql}
+
+The budget study holds the static graph fixed. We now change the
+graph at full coverage. For each of the original 21,000 sources, we
+take the union of static and SQL targets from Section~\ref{sec:extract}.
+The panel grows from 503,674 to 2,372,304 candidate pairs. We keep
+the original sources even if their new degree exceeds 500. We rank
+every target by the same training counts and hash, including targets
+with no recorded clicks. Removing the added targets recovers the
+original order on every source.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.70\linewidth]{sql_comparison.pdf}
+\caption[Adding database links to static candidates]{Change in Count NDCG@10, union minus static. Whiskers show paired pointwise 95\% intervals. The right panel uses only sources without history.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption[What the expanded index can recover]{Full coverage with fixed ideal denominators. Limits are paired pointwise 95\% intervals for union minus static.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Graph and rule & Jul & Aug & Sep & Oct & Nov\\ \midrule
+Static oracle & .8466 & .8523 & .8419 & .8517 & .8352\\
+Union oracle & .9796 & .9728 & .9693 & .9656 & .9605\\
+Gain, lower limit & .1215 & .1101 & .1163 & .1032 & .1135\\
+Gain, upper limit & .1449 & .1313 & .1391 & .1249 & .1369\\ \midrule
+Static Count & .7012 & .7096 & .7033 & .7119 & .6916\\
+Union Count & .7867 & .7834 & .7847 & .7874 & .7741\\
+Gain, lower limit & .0756 & .0641 & .0717 & .0651 & .0722\\
+Gain, upper limit & .0961 & .0838 & .0913 & .0862 & .0927\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+SQL recovered 4,224 of 4,718 missing mapped July pairs. Weighted
+eligibility rose from 81.12\% to 96.49\%. Count gained 0.0855 overall
+(1,095 gains, 306 losses), below the oracle gain of 0.1330.
+For the 139 labeled sources without history, every candidate ties.
+Their lists grew from 4,547 to 10,934 pairs ($2.40\times$, compared
+with $4.71\times$ across the panel). Hash ordering pushed useful
+links down. July NDCG fell from 0.2135 to 0.1207.

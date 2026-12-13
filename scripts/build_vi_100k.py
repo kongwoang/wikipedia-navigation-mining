@@ -11,7 +11,7 @@ from pathlib import Path
 import duckdb
 
 from wikinav.vi_study import ARCHIVE, CATALOG, PREPARED, RAW, verify_file
-from wikinav.vi_expansion_data import ordered_links
+from wikinav.wikitext import ordered_links
 from wikinav.utils import file_digest
 
 OUT = Path("data/processed/viwiki-100000")

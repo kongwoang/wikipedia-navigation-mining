@@ -1,0 +1,58 @@
+\section{Conclusion}
+At 100,000 BFS visits, admitting unfetched targets recovered 0.0736
+July NDCG points. Missed sources accounted for four fifths of the
+gap to full Count. The first sustained 90\% closed means occurred at
+75,000 visits with traffic and 175,000 with observed inlinks. With
+resolved titles, direct selection retained 96.68\% at 42,238 visits,
+partly because Count performs poorly on the omitted sources.
+
+Local PPR only broke ties. Its July gain was inconclusive. In
+August the gain was $-0.0097$ and the sparse-minus-rich interaction
+was $-0.0193$. Both unadjusted intervals excluded zero.
+
+Adding database links raised the July ceiling from 0.8466 to 0.9796.
+Ordering became the largest remaining loss for the traffic crawler.
+In November on separate sources, prioritizing static links within
+ties and using cycles and position improved full-coverage union
+Count by 0.0320. The evidence for adding position to static cycles
+alone remains inconclusive on this panel.
+
+\section{Team responsibilities}\label{sec:replay}
+
+\begin{table}[H]\small
+\caption[Team work allocation]{Assigned responsibilities for the study and additional analyses. The shares describe workload allocation.}
+\begin{tabularx}{\linewidth}{@{}p{4.0cm}rYY@{}}
+\toprule
+Member & Share & Primary responsibility & Cross-check\\ \midrule
+Pham Cong Hoang \newline\textbf{Team leader} & 25\% & Lead the study, define contrasts, assess uncertainty and edit the report. & Verify crawl comparisons and the score decomposition.\\[6pt]
+Nguyen Hoang Quan & 25\% & Resolve titles, build both graphs and audit coverage and Main Page traffic. & Check the time split, weights and intervals.\\[6pt]
+Doan Hai Dang & 25\% & Implement link scores, embeddings and the two tie rules on the union. & Check parser outputs and missing edges.\\[6pt]
+Nguyen Ba Dat & 25\% & Run budget and union crawls, replay predictions and prepare figures. & Check the worked example and ranking tables.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Reproducing the evaluation}
+\textbf{Source code.} \url{https://github.com/kongwoang/wikipedia-navigation-mining}
+
+\textbf{Evaluation results.} Chapter~\ref{ch:results} reports the primary contrasts, sensitivity checks and the test on separate sources. The public repository contains the
+\href{https://github.com/kongwoang/wikipedia-navigation-mining/blob/viwiki/reports/final_report_original_template/tables/contrasts.csv}{paired estimates}
+and \href{https://github.com/kongwoang/wikipedia-navigation-mining/blob/viwiki/reports/final_report_original_template/tables/panel.csv}{monthly panel}.
+The \href{https://github.com/kongwoang/wikipedia-navigation-mining/tree/viwiki/reports/final_report_original_template/tables/followup}{follow-up tables} contain the expanded study.
+\begin{table}[H]\small
+\caption{How to trace a reported result to its inputs. File paths below are relative to the study tables directory.}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Question & Evidence & Check\\ \midrule
+Do links resolve useful ties? & \path{contrasts.csv} & Filter the July rows and use the family-adjusted bounds for the three planned comparisons.\\[4pt]
+How many visits are enough? & \path{followup/budget_runs.csv} & For each July policy, average the ten retention values at each budget. Scan from the highest budget down until the mean falls below 90\%.\\[4pt]
+What can a larger graph recover? & \path{followup/sql_ceiling.csv} & Compare the same source and ideal denominator under the static and combined inventories.\\[4pt]
+Does the rule transfer? & \path{followup/holdout_seal.json} and \path{followup/heldout_november.csv} & Verify the frozen contrast and compare paired differences on the new November draw.\\
+\bottomrule
+\end{tabularx}\end{table}
+
+\subhead{Independent checks}
+We use the same source weights, candidate IDs and ideal denominator for each comparison. For example, at 100,000 breadth-first visits the gap from closed to full is $0.7012-0.3343=0.3669$. The gain from opening lists and the score lost on missed sources sum to $0.0736+0.2933=0.3669$.
+
+The script \path{scripts/verify_method_example.py} checks the eight-page calculation against the implementation. The example is synthetic. The July estimates use the evaluation articles, and the November replication keeps a separate set of source IDs. All reported thresholds refer to measured checkpoints.
+\subhead{Using the evidence}
+The measured threshold depends on who must be served and on the quality of the reference rule. A system intended for all articles should publish reach alongside the score and test new sources without training traffic. A system that already has the database links can instead assess how much of the remaining ranking loss it recovers with a better tie rule. The next measurement should repeat the complete budget sweep on that larger graph.

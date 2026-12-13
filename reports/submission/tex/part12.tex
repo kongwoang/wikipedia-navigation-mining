@@ -1,0 +1,81 @@
+\chapter[Experimental Setup and Evaluation Metrics]{Experimental Setup and Evaluation Metrics}\label{ch:setup}
+\section{Which comparisons answer each question?}
+
+
+\begin{table}[H]\centering\small
+\caption[Design of the three primary comparisons]{The common outcome is July NDCG@10. Differences are paired at the source level.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.8cm}Y@{}}
+\toprule
+Question & What varies & What stays fixed\\ \midrule
+RQ1 & PPR versus hash within count ties & Source, all candidates and order between distinct counts\\[4pt]
+RQ2 & RQ1 gain for $<100$ versus $\geq 100$ events & Scorers and graph, with the split defined by training traffic\\[4pt]
+RQ3 & Open versus closed lists & Same source, 100,000 BFS pages, Count and run seed\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The June development set has 977 labeled articles. The 21,000 evaluation sources have 503,674 candidate pairs. We saved complete rankings and eligibility masks before scoring and kept them fixed across the five evaluation months. A check of all 503,674 positions confirmed that PPR changed only count ties.
+
+The three July contrasts are primary. The denser budget sweep, course algorithms and additional analyses are exploratory. Section~\ref{sec:holdout} tests frozen predictions on new source IDs in a month already seen.
+
+\section{Choosing parameters and fixing the crawl}
+
+We maximize design-weighted June NDCG@10. Within $10^{-12}$ of the maximum we favor the smallest prior mass, the first Markov grid point and the largest Markov share in fusion. The original prior grid omitted zero. Count was evaluated separately for comparison.
+
+\begin{table}[H]\centering\small
+\caption[Parameter choices using June labels]{The Markov grid uses all twelve combinations of mass and mixture. Fusion uses the selected Markov vector.}
+\begin{tabularx}{\linewidth}{@{}lYrr@{}}
+\toprule
+Rule & Values tried & Selected & June NDCG\\ \midrule
+Count (reference) & No prior & 0 & .726069\\
+Count+Pop & $\tau\in\{1,10,100,1000\}$ & 10 & .727361\\
+Count+PPR & Same masses & 1 & .729289\\
+Count+Position & Same masses & 10 & .745558\\
+Markov & $\mu\in\{0,10,100,1000\}$,\newline $\eta\in\{0,.5,1\}$ & $(10,1)$ & .727361\\
+Fusion & $\lambda\in\{0,.25,.5,.75,1\}$ & 1 & .727361\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The June gain for PPR was 0.003220 over Count. Masses 1 and 10
+differed by only 0.00000652. The grid supports little precision about
+the optimal mass. Shuffled position reuses the position setting.
+
+\subhead{Matched starts and repeated budgets}
+For each seed from 2601 to 2610 we order catalog IDs by seeded SHA-256 and fetch the first 20. The four policies receive the same starts. Links enter in first-occurrence order with article ID breaking ties. The random frontier uses PCG64. The seven original prefixes contain 1,000, 5,000, 10,000, 25,000, 50,000, 100,000 and 500,000 articles. A follow-up adds 42,238, 75,000 and every 25,000 from 125,000 to 475,000. Each budget uses a prefix of the same run.
+
+\section{Weighting and uncertainty}\label{sec:inference}
+
+The sample deliberately allocates more slots per population member
+to busy sources. Let $N_h$ denote stratum size and $n_h$ the number
+drawn before checking for labels. Each drawn article $u$ in that
+stratum represents $w_u=N_h/n_h$ articles. With $I_u$ indicating
+a published evaluation label, the estimate for a source metric $m_u$ is
+\[
+ \widehat\mu(m)=\frac{\sum_u w_u I_u m_u}{\sum_u w_u I_u}.
+\]
+A sampled zero-history article represents roughly 20.33 articles,
+compared with 2.265 in the busiest stratum. The weights correct the
+sampling design. They cannot recover the behavior of the unlabeled
+population. We also report equal weights on the labeled sample and
+weights proportional to $w_u$ times evaluation traffic.
+
+\subhead{How the intervals were computed}
+For each month we drew 5,000 bootstrap replicates using PCG64 with
+seed 962026. Each replicate samples $n_h$ sources with replacement
+within each stratum, including unlabeled sources. All models share
+the draw. For the crawl comparison we also sample ten runs with
+replacement and apply that same run selection across sources. We keep
+June parameters fixed. No replicate had an undefined contrast.
+
+For the three July comparisons we use Bonferroni-adjusted percentile
+intervals with tails $0.05/6$ and $1-0.05/6$. A positive claim requires
+the adjusted lower endpoint to exceed zero. The supplementary comparisons use
+pointwise 95\% intervals from paired source resamples. These intervals reflect source
+and seed variation conditional on this graph. They do not account for
+all dependence caused by shared targets or common events.
+
+\finding{\textbf{Decision rule for the budget study.} At each checkpoint
+we average closed NDCG across seeds and divide by full-graph Count.
+A policy passes at its first checkpoint at or above 90\% if it also
+passes every larger measured checkpoint.}

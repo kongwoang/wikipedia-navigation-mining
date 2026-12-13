@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
-wikinav = "wikinav.cli:main"
+wikinav = "wikinav.budgets:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

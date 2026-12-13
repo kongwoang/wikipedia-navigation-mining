@@ -1,0 +1,102 @@
+\section{Time split and sampling}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,box/.style={align=center,minimum height=1.35cm,rounded corners=2pt,text width=2.48cm,fill=pale}]
+\node[box] (a) at (0,0) {\textbf{Mar--May}\\Train};
+\node[box] (b) at (3.13,0) {\textbf{Jun}\\Tune};
+\node[box,fill=sea,text=white] (c) at (6.26,0) {\textbf{Jul}\\Primary test};
+\node[box,fill=lightsea] (d) at (9.39,0) {\textbf{Aug}\\Replication};
+\node[box,fill=lightsea] (e) at (12.52,0) {\textbf{Sep--Nov}\\Later tests};
+\foreach \i/\j in {a/b,b/c,c/d,d/e} {\draw[->,ink,thick] (\i.east)--(\j.west);}
+\draw[ink] (4.83,-.86)--(4.83,-1)--(13.93,-1)--(13.93,-.86);
+\node[font=\footnotesize,text=ink] at (9.38,-1.32) {Same rankings and crawl orders throughout};
+\end{tikzpicture}
+\caption[Calendar split and prediction freeze]{All months are in 2026. June tunes the models on separate development sources.}
+\label{fig:timeline}
+\end{figure}
+
+The training months already show turnover. Of May traffic, 11.67\%
+came from pairs absent in April, but only 2.72\% came from previously
+unobserved sources. A familiar source can acquire a new destination.
+We therefore evaluate such pairs separately.
+
+\subhead{Who enters the evaluation?}
+We restricted the population to articles with 5--500 distinct direct
+targets and excluded the 9,947 historical core IDs, including 800
+previously evaluated sources. The lower bound avoids extremely short
+lists and the upper bound limits local graph size. We stratified by
+mapped outgoing training traffic, including pairs without a static edge.
+A SHA-256 ordering of salted IDs within each stratum selected development
+and evaluation sources without replacement, before outcome filtering.
+
+\begin{table}[H]
+\caption[Source populations and July observability]{Source counts by training history. The final column divides labeled July sources by sampled evaluation sources.}
+\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+History & Population & Dev & Evaluation & July labels & Rate\\ \midrule
+0 & 325,206 & 4,000 & 16,000 & 139 & 0.87\%\\
+1--99 & 20,860 & 500 & 2,000 & 940 & 47.00\%\\
+100--999 & 12,004 & 500 & 2,000 & 1,836 & 91.80\%\\
+$\geq 1,000$ & 2,265 & 250 & 1,000 & 989 & 98.90\%\\ \midrule
+Total & 360,335 & 5,250 & 21,000 & 3,904 & 18.59\%\\
+\bottomrule
+\end{tabular*}
+\label{tab:sampling}
+\end{table}
+
+A planning check had found May labels for 1.23\% of articles with
+no March--April history. Sampling 16,000 such sources for July yielded
+only 139 labels under the new window and exclusions. We kept the
+original draw. The resulting uncertainty is important when interpreting
+an apparent advantage on these sources.
+
+
+\subsection{Vietnamese titles and the composition of the sample}
+
+A title may use precomposed characters or separate combining marks.
+We replace underscores with spaces and normalize Clickstream titles
+to Unicode NFC before joining both endpoints to the May index.
+The static link parser also decodes entities, trims whitespace, drops
+fragments and capitalizes the initial letter. Redirects point to
+canonical article IDs. We preserve tone marks.
+
+\subhead{Can spelling explain 94,098 unmatched transitions?}
+Only the source failed to resolve for 41,805 transitions, only the
+target for 35,592, and both for 16,701. NFC cannot move a tone from
+one vowel to another, as in \vi{hoà} and \vi{hòa}. We separately tested
+initial capitalization and moving the five tones to the first vowel
+in lowercase \emph{oa}, \emph{oe} and \emph{uy}, including initial
+capitals. We required a unique destination ID for any new match.
+Folding tones produced 36 ambiguous keys. Neither test recovered a
+complete pair. These narrow checks leave title changes and aliases
+outside the index unresolved.
+
+\begin{table}[H]\small\centering
+\caption[Article markers and selection into July]{First matching template family in May text. Share is design-weighted among labeled July sources. Last columns give within-group NDCG@10. Position denotes the original Count+Position rule.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Marker & Graph & Draw & Labeled & Share & Count & Position\\ \midrule
+Taxonomy & 793,053 & 2,407 & 53 & 1.99\% & .7151 & .7267\\
+Geography & 141,703 & 2,439 & 37 & 1.20\% & .6722 & .6935\\
+Biography & 34,096 & 1,527 & 438 & 10.82\% & .7981 & .8006\\
+No match & 331,278 & 14,627 & 3,376 & 85.98\% & .6891 & .7033\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We searched case-folded wikitext for selected taxobox, geographic
+and biographical templates in that order. These markers miss many
+articles and do not measure article length or quality. Taxonomy
+markers occur on 61.0\% of the graph, yet account for just 1.99\%
+of the weighted July estimate. The fish examples illustrate an
+eligibility problem. They cannot characterize the average query.
+
+\subhead{A more efficient future draw}
+The zero-history stratum used 76.2\% of the draw for 3.6\% of the
+observed July sources. A new study could stratify these articles by
+pre-period page views and estimate label rates from earlier months.
+Oversampling promising groups while keeping every inclusion probability
+positive would allow new inverse-probability weights. The current
+139 observations cannot establish precise differences by topic.

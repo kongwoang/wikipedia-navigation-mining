@@ -40,7 +40,24 @@ def verify(path, expected):
     check(digest(path) == expected, f"SHA-256 mismatch for {path.relative_to(ROOT)}")
 
 
+def restore_protocols():
+    """Restore the original two hashed research inputs without replacing local edits."""
+    plans = {"VIWIKI_FULL_PROTOCOL.md": RUN / "freeze.json",
+             "VIWIKI_COURSE_V2.md": COURSE / "seal.json"}
+    with zipfile.ZipFile(ROOT / "data/versions/protocols.zip") as archive:
+        for name, manifest in plans.items():
+            target = ROOT / "docs" / name
+            expected = read(manifest)["sha256"][f"docs/{name}"]
+            data = archive.read(name)
+            check(hashlib.sha256(data).hexdigest() == expected, f"Protocol mismatch: {name}")
+            if not target.exists():
+                with target.open("xb") as stream:
+                    stream.write(data)
+            verify(target, expected)
+
+
 def verify_source():
+    restore_protocols()
     panel = read(PANEL / "manifest.json")
     seal = read(RUN / "freeze.json")
     evaluation = read(RUN / "evaluation.json")

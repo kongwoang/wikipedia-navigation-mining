@@ -1,0 +1,77 @@
+\chapter{Data Collection and Exploratory Analysis}
+\section{From article text to a directed graph}
+An article ID defines a vertex. A link to another ID defines a directed edge. Repeated links to the same destination yield one choice. We keep its frequency and first position separately.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+ cell/.style={rounded corners=3pt,fill=pale,draw=ink!40,align=center,minimum height=1.26cm,text width=4cm},
+ arrow/.style={->,thick,ink!75}]
+\node[cell] (raw) at (0,1) {May XML snapshot\\Articles and aliases};
+\node[cell] (click) at (0,-1) {Monthly Clickstream\\Title pairs and counts};
+\node[cell] (graph) at (5.3,1) {Parse and resolve links\\Keep first positions};
+\node[cell] (pair) at (5.3,-1) {Resolve title pairs\\Sum repeated IDs};
+\node[cell,fill=lightsea,draw=sea] (joint) at (10.6,0) {Join by article IDs\\Check coverage};
+\draw[arrow](raw)--(graph);
+\draw[arrow](click)--(pair);
+\draw[arrow,dashed](raw.south east)--(pair.north west);
+\draw[arrow](graph.east)--(joint.west);
+\draw[arrow](pair.east)--(joint.west);
+\end{tikzpicture}
+\caption[From text and counts to comparable pairs]{Two observations of navigation. The dashed arrow supplies the same May title and redirect index to every month. Unmatched pairs survive the coverage audit.}
+\label{fig:join}
+\end{figure}
+
+We extracted non-redirect articles in namespace zero from the 1 May
+2026 Wikimedia dump \cite{dump}. Of 313,885 redirect pages, 293 did
+not resolve to an article ID. We parsed static wikilinks, excluded
+templates, references, fragment-only links and non-article targets,
+resolved aliases, and removed self-links. The 11,785,220 retained
+occurrences yielded \key{9,632,559 directed edges} among
+\key{1,300,130 articles}. Following the distinction made in
+WikiLinkGraphs \cite{wikilinkgraphs}, we treat the choice of parser
+as part of the graph definition. A rendered page may expose additional
+routes.
+
+\section{What the smaller collections overrepresent}
+
+We compute incoming and outgoing degrees on the full May graph for each collection.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.70\linewidth]{degree.pdf}
+\caption[Out-degree across three collections]{Each curve gives the fraction of its collection with at least $k$ distinct targets. Only 28.45\% of all articles have five or more.}
+\label{fig:degree}
+\end{figure}
+
+\begin{table}[H]
+\caption[Article selection and representativeness]{Median degrees, fraction of sources with mapped March--May traffic, and share of global PageRank.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Collection & Out-degree & In-degree & Active & PageRank share\\ \midrule
+Original 9,947 & 30 & 50 & 52.00\% & 31.75\%\\
+Enriched 100,000 & 16 & 11 & 42.24\% & 61.56\%\\
+All 1,300,130 & 2 & 0 & 3.25\% & 100.00\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+A December API crawl of 10,000 revisions supplied 9,947 articles in the May core. These account for under 1\% of articles and nearly one third of PageRank. The enriched set includes both ends of each mapped training pair by design. Its traffic coverage cannot predict what a crawler would discover in 100,000 visits.
+
+\section{Connectivity, prominence and traffic}
+
+If we ignore edge direction, 1,298,138 articles belong to a single
+weakly connected component (99.85\%). Requiring a directed path in
+both directions reduces the largest component to 468,016 articles
+(36.00\%). Only 10.86\% of edges have a reverse edge. The graph
+includes 701,339 articles with no incoming link and 4,215 with no
+outgoing link, including 1,964 isolated vertices. A crawler following
+only outgoing edges cannot discover a zero-in-degree article unless
+it starts there or obtains its ID elsewhere.
+
+Global PageRank measures prominence under a random walk with restarts (Section~\ref{sec:pr}). Its rank correlation with published incoming traffic falls from 0.357 over all articles to 0.163 among the 69,373 with incoming traffic.
+For example, \vi{Thực vật có hoa} ranked first by PageRank and had
+265,430 incoming links but just 164 recorded transitions in. Conversely,
+\vi{Lê Minh Hưng} had 70 incoming links and 44,529 transitions in.
+These counts exclude direct visits and external referrals.

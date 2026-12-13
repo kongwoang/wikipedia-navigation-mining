@@ -1,0 +1,82 @@
+\section{PageRank and Personalized PageRank}\label{sec:pr}
+
+In-degree gives every referring page one vote. PageRank asks how often
+a random surfer would arrive at a page \cite{pagerank,course}. A page
+with many links divides its influence among them. The sole link from
+Page $p_6$ transfers all its following probability to $p_5$, whereas page $p_0$ divides
+its share five ways.
+
+Let $P_{ij}=A_{ij}/d^+(i)$ for a nonempty row and zero otherwise.
+Let $z_i$ indicate an empty row. The restart vector $r$ is nonnegative
+and sums to one. For a column vector $x$ of probability masses,
+one step with continuation probability $\alpha$ is
+\[
+ T(x)=\alpha P^\top x+
+  \underbrace{(1-\alpha+\alpha z^\top x)}_{\text{restart and dangling mass}}r .
+\]
+Each nonempty row returns its full following mass through links. A
+dangling page returns that share through $r$. Consequently
+$\mathbf{1}^\top T(x)=1$. Global PageRank sets $r=\mathbf{1}/n$
+and $\alpha=0.85$. The second term gives every vertex positive mass.
+
+\begin{procedurebox}{Power iteration for global PageRank}
+\Require Directed CSR matrix $A$ with $n$ rows
+\State $x\gets\mathbf{1}/n$, \quad $d_i\gets\sum_j A_{ij}$, \quad $\alpha\gets0.85$
+\For{$t=1,\dots,500$}
+   \State $f_i\gets x_i/\max(1,d_i)$ for all $i$
+   \State $\beta\gets(1-\alpha+\alpha\sum_{i:d_i=0}x_i)/n$
+   \State $y\gets\alpha A^\top f+\beta\mathbf{1}$
+   \If{$\|y-x\|_1<10^{-11}$\enspace}
+      \State \Return $y$
+   \EndIf
+   \State $x\gets y$
+\EndFor
+\State Report nonconvergence
+\end{procedurebox}
+
+\subsection{Restarting at the current article}
+
+Personalized PageRank (PPR) concentrates restarts near the query
+\cite{ppr}. Our variant also changes the graph. First form the induced
+subgraph on $W_u=\{u\}\cup C(u)$. Remove edges leaving $W_u$,
+renormalize every surviving row, and send dangling mass to $u$.
+With $\alpha=1/2$ and $r=e_u$, solve $x=T(x)$. The source
+cannot recommend itself, so use the conditional probability
+\[
+ Q_u(v)=x_v/\sum_{w\in C(u)}x_w,\quad v\in C(u).
+\]
+
+
+\textbf{Two steps from $p_0$.}
+The local graph excludes pages $p_6$ and $p_7$. The row of $p_1$ now divides
+its mass between $p_0$ and $p_2$, and the only surviving link from $p_4$
+goes to $p_2$. Starting at $p_0$ gives
+\[
+ x^{(1)}=(.5,.1,.1,.1,.1,.1),\qquad
+ x^{(2)}=(.60,.05,.15,.075,.05,.075).
+\]
+For example, $p_2$ receives
+$\tfrac12(.5/5+.1/2+.1/2+.1)=.15$ from $p_0,p_1,p_3,p_4$.
+After 23 updates $x_0=0.58651$ and $x_2=0.12512$. Removing the
+source gives $Q_{p_0}(p_2)=0.30260$.
+
+\toytable{Changing graph scope, continuation and restart together.}{\toyPR\toyPPR}
+
+Page $p_2$ now leads. Three choices changed simultaneously, so
+this comparison alone cannot isolate the effect of personalization.
+
+\subsection{Adding a prior to Count}
+
+A prior can separate those ties. It can also overturn evidence when
+its weight is large. The original study combines the count with a
+probability vector $\pi$ on the same destinations,
+\[
+ s_\tau(u,v)=c_{uv}+\tau\pi_u(v).
+\]
+Dividing by $m_u+\tau$ would convert the result into a probability
+without changing the order. We use incoming traffic $b_u^+$, local
+PPR $Q_u$, or first-occurrence position. For position $j=1,\ldots,k$,
+the prior is $\pi_j=(1/j)/Z_k$, where $Z_k=\sum_{i=1}^k1/i$.
+
+When $\tau=1$, all direct destinations in this local walk receive a strictly positive share smaller than one. Their bonuses cannot reverse distinct integer counts. Equal counts are ordered by $Q$ and any residual ties by the same hash. With the larger position mass selected in June, close positive counts can also change order.
+\toytable{Combining Count with incoming traffic, local connectivity or source order.}{\toyPlusPop\toyPlusPPR\toyPosition\toyShuffle}

@@ -1,0 +1,89 @@
+\section{HITS}\label{sec:hits}
+
+An overview article can point to many useful resources. Conversely,
+a specialist article can receive links from many such overviews.
+Hyperlink-Induced Topic Search (HITS) assigns each page two scores,
+a hub score $h$ for linking and an authority score $a$ for being linked
+\cite{hits,course}. On a chosen graph with adjacency $A_W$, the updates
+are
+\[
+ h^{(t+1)}=A_W a^{(t)},\qquad
+ \widetilde a^{(t+1)}=A_W^\top h^{(t+1)},\qquad
+ a^{(t+1)}=\frac{\widetilde a^{(t+1)}}{\|\widetilde a^{(t+1)}\|_2}.
+\]
+A hub accumulates the authorities it cites. Each cited page then
+receives that hub's entire value. HITS does not divide that value
+by the number of outgoing links.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\foreach \id/\y/\h in {U/1.8/5,A/.6/3,C/-.6/2,D/-1.8/2}{
+ \node[page] (\id) at (2,\y) {\vid{\id}};
+ \node[anchor=east] at (1.4,\y) {$h_{\csname vertex\id\endcsname}=\h$};
+}
+\node[focuspage] (b) at (6.1,0) {$p_2$};
+\foreach \id in {U,A,C,D}{\draw[flow] (\id)--(b);}
+\node[anchor=west,align=left] at (7.1,0) {\textbf{First authority update}\\[5pt]
+$\widetilde a_2=5+3+2+2=12$\\[5pt]
+$\widetilde a_5=5+2+1=8$\\[5pt]
+\textcolor{muted}{Before common normalization}};
+\end{tikzpicture}
+\caption[Hub contributions to an authority]{On the eight-page graph, starting from ones makes each first hub score its out-degree. All four hubs linking to $p_2$ contribute.}
+\end{figure}
+
+In Lecture 05 the query supplies a root set that expands through
+incoming and outgoing links \cite{course}. In navigation the current
+article already supplies the root $\{u\}$. For rooted HITS we use
+$W=\{u\}\cup C(u)\cup\{x:x\to u\}$. Global HITS uses $W=V$.
+Both return authority only for $C(u)$.
+
+\section{CycleRank}\label{sec:cycle}
+
+An article can share a short, directed loop with the current page.
+CycleRank uses such returns as evidence of query-specific relevance
+\cite{cyclerank}. We restrict the search to simple cycles of two or
+three edges through $u$. Each distinct cycle $\gamma$ gives every
+other member the same credit,
+\[
+ s_{\rm cyc}(u,v)=
+ \sum_{\substack{\gamma\ni u,v\\|\gamma|\in\{2,3\}}}
+   e^{-|\gamma|},\qquad v\in C(u).
+\]
+The return link $v\to u$ makes a two-edge cycle worth $e^{-2}$
+or 0.13534. One triangle contributes $e^{-3}$ or 0.04979. A single
+return pair therefore outweighs two triangles but falls short of three.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\node[rootpage] (a) at (0,0) {$p_0$};
+\node[focuspage] (b) at (3,0) {$p_1$};
+\draw[flow] (a) to[bend left=32] (b);
+\draw[focusflow] (b) to[bend left=32] (a);
+\node[align=center] at (1.5,-2.1) {\textbf{Two edges}\\$p_1$ receives $e^{-2}$};
+\draw[ink!30] (5,-2.3)--(5,1.7);
+\node[rootpage] (u) at (6.5,-.4) {$p_0$};
+\node[focuspage] (d) at (9.45,1.25) {$p_4$};
+\node[focuspage] (v) at (12.4,-.4) {$p_2$};
+\draw[flow] (u)--(d);
+\draw[flow] (d)--(v);
+\draw[focusflow] (v)--(u);
+\node[align=center] at (9.45,-2.1) {\textbf{Three edges}\\$p_4$ and $p_2$ each receive $e^{-3}$};
+\end{tikzpicture}
+\caption[Two sources of cycle credit]{The final green edge returns to $p_0$. The score includes both intermediate vertices of a triangle when both are candidates.}
+\end{figure}
+
+\subhead{Counting the paths by hand}
+There are two reciprocal pairs, $p_0\to p_1\to p_0$ and $p_0\to p_2\to p_0$.
+The three triangles all return through $p_2$,
+\[
+ p_0\to p_1\to p_2\to p_0,\quad p_0\to p_3\to p_2\to p_0,\quad
+ p_0\to p_4\to p_2\to p_0.
+\]
+Thus page $p_2$ receives $e^{-2}+3e^{-3}=0.28470$ while $p_1$ receives
+$e^{-2}+e^{-3}=0.18512$. Article $p_5$ receives no credit because
+it has no outgoing edge. It led the global PageRank ranking.
+
+\toytable{Short return paths on the same graph.}{\toyCycles}
+
+\toytable{Authority on the whole graph and on the source with its immediate neighbors.}{\toyGlobal\toyRoot}
+To find triangles through $u$, collect its incoming neighbors and scan edges $a\to b$ out of $a\in C(u)$. If $b$ links back to $u$, the edge closes a triangle. The test uses rows beyond the source.

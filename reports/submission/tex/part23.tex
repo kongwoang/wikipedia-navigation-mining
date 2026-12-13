@@ -1,0 +1,103 @@
+\subsection{Keeping the original links first within ties}\label{sec:tiers}
+
+Suppose the static list has five links. A database join adds twenty,
+all with zero training count. If the source has no history, hashing
+all 25 can push any original link beyond rank ten. We can prevent
+that displacement by retaining the original order at the head of
+the list. When some counts are positive, the same preference applies
+only within ties. An SQL-only link with 20 transitions still precedes
+a static link with ten.
+
+\subhead{Two rules that share the same candidate set}
+For each union target, first sort by decreasing count and then put
+static targets ahead of SQL-only targets at each count. Static means
+extracted from wikitext. It does not certify that a link was visible
+in the article body. We compare two ways to finish the ordering.
+
+\begin{enumerate}
+\item \textbf{Static first, hash.} Use the original deterministic hash
+within each group. This isolates the effect of preserving the
+provenance of a link.
+\item \textbf{Static first, mix.} For static links reuse the 75\%
+cycle and 25\% position scores computed entirely on the original graph.
+For SQL-only links use short cycles on the union. Their first
+position is unknown. Break remaining ties by the original hash.
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\caption[Link provenance and count ties]{July mechanism check at full coverage. Changes count individual zero-history sources relative to the indicated static ordering.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrlrr@{}}
+\toprule
+Candidate order & All & No history & Reference & Wins & Losses\\ \midrule
+Union, hash & .7867 & .1207 & Static hash & 5 & 51\\
+Static first, hash & .8017 & .2135 & Static hash & 0 & 0\\
+Static first, mix & .8377 & .4311 & Static hash & 74 & 23\\
+Static first, mix & .8377 & .4311 & Static mix & 4 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{Exactly what does the rule guarantee?}
+For a source without history the static list is a prefix under its
+\emph{matching} tie rule. Every original gain keeps its rank. New
+links can only add nonnegative gain in vacant slots and IDCG is
+unchanged. This proves nondecreasing NDCG against the matching static
+order. Changing from hash to mix can itself hurt a source, as the
+23 losses illustrate. Against static mix (0.4238), the gain was
+0.0073, with paired 95\% interval $[0.0012,0.0149]$.
+
+July is reused here to explain a mechanism. The next section evaluates
+the rules on a different set of sources.
+
+
+\section{A November test on separate sources}\label{sec:holdout}
+
+\subhead{What was fixed before scoring?}
+We excluded the 9,947 historical articles and the original development
+and evaluation panels. Of the 334,085 remaining eligible articles,
+we selected 21,000 by a salted hash within training strata. We
+recorded the seven top-ten predictions per source, input hashes,
+primary contrast, two secondary contrasts and bootstrap plan in
+commit \texttt{7acfae9} before scoring the new draw. The SHA-256 of
+the prediction archive starts with \texttt{8e01fc877df16eab}.
+December is reserved for later scoring with the same predictions.
+
+\begin{table}[H]\centering\small
+\caption[Composition of the separate source sample]{Sampling from the residual population. Each weight is the population divided by the draw in that row.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Prior transitions & Remaining & Draw & Labeled & Weight\\ \midrule
+0 & 305,206 & 16,000 & 98 & 19.0754\\
+1--99 & 18,360 & 2,000 & 750 & 9.1800\\
+100--999 & 9,504 & 2,000 & 1,780 & 4.7520\\
+1,000 or more & 1,015 & 1,000 & 976 & 1.0150\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption[Contrasts fixed for the separate sample]{Weighted November NDCG@10 with full candidate access. The first three rows use 3,604 labeled sources. Intervals are paired, pointwise and unadjusted.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Comparison & Base & New & Gain & 95\% interval\\ \midrule
+Union hash to static first, mix & .7827 & .8147 & .0320 & $[.0234,.0406]$\\
+Union hash to static first, hash & .7827 & .7938 & .0110 & $[.0068,.0152]$\\
+Static cycles to static mix & .7208 & .7224 & .0016 & $[-.0013,.0050]$\\ \midrule
+First row, no history only & .1337 & .3119 & .1782 & $[.1048,.2512]$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subhead{What transferred to the new sources?}
+The primary comparison improved 373 sources, hurt 169 and tied on
+3,062. The 98 labeled sources without history saw 49 gains and 13
+losses. Preserving link provenance alone helped on average. The
+secondary comparison of static mix with cycles still allows a small
+loss. We cannot attribute the entire primary gain to position.
+
+The evaluation uses new source IDs in a familiar month. Events and
+destinations can affect both panels. Each bootstrap draw resamples
+the entire new sample within strata before filtering for labels.
+Intervals omit the finite population correction, a limitation when
+nearly all of the busiest stratum was sampled.

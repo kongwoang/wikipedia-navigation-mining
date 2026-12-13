@@ -1,0 +1,79 @@
+\chapter{Introduction}
+
+\subhead{Abstract}
+How much of Vietnamese Wikipedia must a crawler visit to rank a reader's next article?
+We link 1.30 million articles from May 2026 to monthly Clickstream counts. Count ranks targets by the number of published transitions from the current source during March--May. With a local copy required for each destination, a crawler guided by past traffic first retained 90\% of the full historical ranking score at 75,000 visits on average. At 100,000 visits it retained 91.29\% while reaching only 21.95\% of eligible sources. When titles suffice, directly fetching 42,238 sources with past traffic retained 96.68\%. These figures measure performance on sources with published July transitions. Personalized PageRank had no clear benefit in July and reduced the August score. Adding database links raised the ranking ceiling but diluted useful links on sources without history. On a separate November sample, preferring article-text links within count ties and using short cycles and position improved NDCG@10 by 0.0320.
+
+\textbf{Source code}\enspace\url{https://github.com/kongwoang/wikipedia-navigation-mining}\par
+\textbf{Evaluation}\enspace\hyperref[ch:results]{Results and analysis, Chapter~\ref*{ch:results}}\quad$\cdot$\quad
+\href{https://github.com/kongwoang/wikipedia-navigation-mining/tree/viwiki/reports/final_report_original_template/tables}{Evaluation tables and follow-up analyses}
+
+\section{What a crawler knows after one visit}
+
+A web crawler retrieves a page, extracts its links and decides which
+page to retrieve next. A reader makes a different choice among the
+same links. This project connects \emph{web structure mining}, which
+studies the network of available links, with \emph{web usage mining},
+which studies the transitions readers actually make.
+
+Consider the Vietnamese Wikipedia article \vi{Cá thái dương}. Its May
+revision contained 32 distinct outgoing article links. In one simulated
+crawl, we fetched the source and 30 of those destinations. The two
+remaining pages accounted for a small fraction of its links. Yet one
+of them, \vi{Họ Cá mặt trăng}, was the only destination with a
+published transition count from this source in July.
+
+A \emph{closed} system admits only fetched destinations. An
+\emph{open} system admits every direct title it can resolve through
+a shared index. Both need the source itself. The choice depends on
+whether the service needs a copy of the target page.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small,
+ box/.style={rounded corners=3pt,draw=ink!45,fill=pale,minimum height=1.05cm,text width=3.2cm,align=center},
+ note/.style={font=\footnotesize,text=muted,align=center}]
+\node[box] (s) at (0,0) {Fetched source\\\vi{Cá thái dương}};
+\node[box] (d) at (5,0.95) {30 fetched\\Closed and open};
+\node[box,fill=lightsea,draw=sea] (x) at (5,-.95) {2 unfetched\\Open only};
+\draw[->,ink,thick] (s.east) -- (d.west);
+\draw[->,sea,thick] (s.east) -- (x.west);
+\node[note,anchor=west,text width=4.9cm] (a) at (7.5,.95) {No published July transitions\\from this source};
+\node[note,anchor=west,text width=4.9cm,text=sea] (b) at (7.5,-.95) {41 published transitions to\\\vi{Họ Cá mặt trăng}};
+\draw[->,ink!60] (d.east)--(a.west);
+\draw[->,sea] (x.east)--(b.west);
+\end{tikzpicture}
+\caption[One example of a missing destination]{One source in the July evaluation. BFS reached 30 of its 32 direct targets by page 100,000 (seed 2601). The omitted pair had 60 published transitions during training.}
+\label{fig:fish}
+\end{figure}
+
+
+No ordering of the 30 downloaded destinations in
+Figure~\ref{fig:fish} could recover the July target. On other pages,
+admitting a new link can push a relevant one down the list.
+
+\section{Research questions and contributions}
+
+\subhead{RQ1. Can local link structure break count ties better?}
+The original contrast compares Count with Count plus a local
+Personalized PageRank (PPR) prior. June selected one unit of
+prior mass. Every candidate receives strictly between zero and one
+unit, so no two unequal integer counts can switch places. The test
+therefore asks whether PPR orders ties better than a fixed hash.
+Other ways of using links can change the answer.
+
+\subhead{RQ2. Does the effect change with source history?}
+We compare the same gain below 100 published training transitions
+and at or above 100. The first group includes established articles
+with no published history. The absence of a public count tells us
+neither the age of a page nor how many people read it.
+
+\subhead{RQ3. How large is the gain from admitting unfetched targets?}
+We measure open minus closed NDCG after 100,000 breadth-first
+visits. We hold the start set, fetched sources, historical scores and
+tie rule fixed. Eligible coverage can only increase. A ranking metric
+can fall if the newly admitted pages displace better answers.
+
+\subhead{How the three questions fit together}
+A crawler first has to find the source. The application then decides which destinations qualify. Finally, a ranking rule determines what a reader sees first. We vary one decision at a time. After the primary tests we compare authority, paths, embeddings and link position to identify what helps when the past counts tie.
+\textbf{Reading the results.} NDCG@10 rewards frequent destinations that appear early in the first ten suggestions. Retention is the score divided by full-graph Count. Reach is the fraction of sources visited. High retention can coexist with low reach.

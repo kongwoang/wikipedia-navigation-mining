@@ -1,0 +1,133 @@
+\documentclass[11pt]{extreport}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}
+\usepackage{newpxtext}
+\usepackage[paperwidth=250mm,paperheight=353mm,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=22pt,headsep=7mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newpxmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont={bf,color=ink},skip=4pt]{caption}
+\usepackage{float}
+\usepackage[chapter]{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{184863}
+\definecolor{sea}{HTML}{147569}
+\newcommand{\vi}[1]{{\fontencoding{T5}\fontfamily{cmr}\selectfont #1}}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage[skip=5pt plus 1pt,indent=0pt]{parskip}
+\usepackage[nottoc]{tocbibind}
+\usepackage{xurl}
+\usepackage[unicode]{hyperref}
+
+\input{metadata}
+\hypersetup{
+    colorlinks=true,
+    citecolor=black,
+    urlcolor=ink,
+    linkcolor=black,
+    pdftitle={\ProjectTitle},
+    pdfauthor={\ProjectAuthors},
+    pdfsubject={Web Mining IT4868E, Group 01}
+}
+\graphicspath{{report_assets/}}
+\setcounter{tocdepth}{1}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\titleformat{\chapter}[display]{\normalfont\bfseries}
+    {\large\chaptertitlename\ \thechapter}{5pt}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\renewcommand{\bibname}{References}
+\setlength{\emergencystretch}{1.4em}
+\urlstyle{same}
+
+\newcommand{\projecturl}{https://github.com/kongwoang/wikipedia-navigation-mining}
+% These definitions support the diagrams and labels in the expanded study.
+\usepackage{etoolbox}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{muted}{HTML}{526779}
+\definecolor{lightsea}{HTML}{ECF6F3}
+\definecolor{pale}{HTML}{EFF4F7}
+\newcommand{\subhead}[1]{\subsection*{#1}}
+\newcommand{\finding}[1]{\par #1\par}
+\newcommand{\key}[1]{\textbf{#1}}
+
+\input{tables/example}
+\newenvironment{procedurebox}[1]{%
+  \begin{algorithm}[H]\small\caption{#1}\begin{algorithmic}[1]}{%
+  \end{algorithmic}\end{algorithm}}
+\newcommand{\toytable}[2]{%
+  \begin{table}[H]\centering\small
+  \caption{#1}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
+  \toprule
+  Rule & $p_1$ & $p_2$ & $p_3$ & $p_4$ & $p_5$ & Order\\ \midrule
+  #2
+  \bottomrule
+  \end{tabular*}\end{table}}
+\tikzset{
+  page/.style={draw=ink,fill=pale,circle,minimum size=8mm,inner sep=1pt,thick},
+  rootpage/.style={page,fill=ink,text=white},
+  focuspage/.style={page,fill=lightsea,draw=sea},
+  flow/.style={->,>=Stealth,thick,ink},
+  focusflow/.style={flow,sea,very thick}
+}
+
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textbf{Wikipedia Navigation Mining}}
+\fancyhead[R]{\small\color{muted}Web Mining \enspace / \enspace IT4868E \enspace / \enspace Group 01}
+\fancyfoot[L]{\small\color{muted}\nouppercase{\leftmark}}
+\fancyfoot[R]{\color{ink}\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ink!33}\leaders\hrule height\headrulewidth\hfill}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{}
+\fancypagestyle{plain}{}
+\titleformat{\chapter}[hang]{\color{ink}\LARGE\bfseries}{\thechapter}{.65em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{6pt}
+\titleformat{\section}{\color{ink}\Large\bfseries}{\thesection}{.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{3pt}
+\titleformat{\subsection}{\color{sea}\large\bfseries}{\thesubsection}{.6em}{}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\setlength{\intextsep}{7pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\raggedbottom
+\begin{document}
+\input{cover}
+\pagestyle{fancy}
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+
+\renewcommand{\normalsize}{\fontsize{10.65pt}{12.75pt}\selectfont\abovedisplayskip=6pt\belowdisplayskip=6pt\abovedisplayshortskip=3pt\belowdisplayshortskip=4pt}
+\normalsize
+
+\clearpage\input{part01}
+\clearpage\input{part02}
+\clearpage\input{part04}
+\clearpage\input{part05}
+\clearpage\input{part06}
+\clearpage\input{part07}
+\clearpage\input{part08}
+\clearpage\input{part09}
+\clearpage\input{part10}
+\clearpage\input{part11}
+\clearpage\input{part12}
+\clearpage\input{part13}
+\clearpage\input{part14}
+\clearpage\input{part15}
+\clearpage\input{part16}
+\clearpage\input{part17}
+\clearpage\input{part18}
+\clearpage\input{part19}
+\clearpage\input{part21}
+\clearpage\input{part22}
+\clearpage\input{part23}
+\clearpage\input{part24}
+\clearpage\input{part25}
+\input{references}\end{document}
